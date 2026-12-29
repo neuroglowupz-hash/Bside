@@ -1,0 +1,139 @@
+/* Tokens */
+:root {
+  --paper: #f6f1e3;
+  --paper-bright: #fbf8ef;
+  --ink: #3b2a20;
+  --ink-soft: #6f5d4e;
+  --olive: #6b7a3a;
+  --rose: #b5626b;
+  --navy: #33486b;
+  --tokyo: #d9632b;
+  --serif: var(--font-instrument, "Instrument Serif"), "Playfair Display", "Bitstream Charter", Cambria, Georgia, serif;
+  --hand: var(--font-caveat, "Caveat"), "Reenie Beanie", "Segoe Print", "Bradley Hand", cursive;
+  --mono: var(--font-courier, "Courier Prime"), "Space Mono", "Courier New", "Courier 10 Pitch", Courier, monospace;
+  --cutout: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.22));
+  --torn-a: polygon(0% 1.2px, 4% 2.7px, 8% 1.8px, 12% 3.0px, 16% 3.1px, 20% 0.3px, 24% 0.1px, 28% 4.2px, 32% 1.3px, 36% 1.2px, 40% 5.0px, 44% 2.4px, 48% 4.2px, 52% 2.4px, 56% 3.2px, 60% 0.8px, 64% 3.2px, 68% 4.3px, 72% 2.6px, 76% 3.7px, 80% 3.4px, 84% 0.3px, 88% 3.8px, 92% 3.0px, 96% 1.5px, 100% 0.2px, 96% calc(100% - 4.3px), 92% calc(100% - 2.4px), 88% calc(100% - 3.6px), 84% calc(100% - 4.4px), 80% calc(100% - 3.6px), 76% calc(100% - 4.6px), 72% calc(100% - 2.0px), 68% calc(100% - 4.0px), 64% calc(100% - 2.2px), 60% calc(100% - 4.7px), 56% calc(100% - 4.4px), 52% calc(100% - 0.5px), 48% calc(100% - 0.7px), 44% calc(100% - 1.1px), 40% calc(100% - 4.8px), 36% calc(100% - 2.2px), 32% calc(100% - 3.1px), 28% calc(100% - 1.5px), 24% calc(100% - 2.5px), 20% calc(100% - 1.9px), 16% calc(100% - 1.8px), 12% calc(100% - 2.9px), 8% calc(100% - 2.9px), 4% calc(100% - 4.5px), 0% calc(100% - 3.4px));
+  --torn-b: polygon(0% 1.8px, 4% 2.2px, 8% 3.7px, 12% 1.9px, 16% 2.0px, 20% 2.3px, 24% 0.7px, 28% 2.0px, 32% 2.5px, 36% 3.2px, 40% 0.4px, 44% 1.2px, 48% 0.4px, 52% 3.2px, 56% 2.8px, 60% 0.2px, 64% 3.9px, 68% 3.9px, 72% 2.6px, 76% 2.5px, 80% 0.6px, 84% 0.1px, 88% 2.1px, 92% 0.2px, 96% 0.8px, 100% 1.0px, 96% calc(100% - 0.1px), 92% calc(100% - 1.9px), 88% calc(100% - 1.8px), 84% calc(100% - 3.4px), 80% calc(100% - 2.1px), 76% calc(100% - 2.6px), 72% calc(100% - 2.0px), 68% calc(100% - 2.6px), 64% calc(100% - 1.8px), 60% calc(100% - 1.1px), 56% calc(100% - 4.0px), 52% calc(100% - 4.0px), 48% calc(100% - 3.4px), 44% calc(100% - 2.8px), 40% calc(100% - 1.3px), 36% calc(100% - 0.9px), 32% calc(100% - 1.2px), 28% calc(100% - 0.3px), 24% calc(100% - 3.1px), 20% calc(100% - 1.6px), 16% calc(100% - 3.4px), 12% calc(100% - 1.5px), 8% calc(100% - 3.8px), 4% calc(100% - 3.4px), 0% calc(100% - 0.0px));
+  --torn-tape: polygon(3% 0, 100% 4%, 97% 22%, 100% 40%, 96% 61%, 100% 80%, 97% 100%, 0 96%, 4% 74%, 0 55%, 3% 34%, 0 16%);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: var(--mono); font-size: 15px; line-height: 1.5; color: var(--ink); background: #d9ddc3; overflow-x: clip; }
+img, canvas { display: block; max-width: 100%; }
+h1, h2 { font-weight: 400; font-family: var(--serif); line-height: 1.05; text-wrap: balance; }
+ul { list-style: none; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; background: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px dashed var(--navy); outline-offset: 3px; }
+
+/* Film grain over everything */
+.grain { position: fixed; inset: 0; z-index: 90; pointer-events: none; background: var(--noise); }
+
+.cut { filter: var(--cutout); }
+.art { user-select: none; pointer-events: none; height: auto; }
+
+/* ───────── Frame ───────── */
+.stage { min-height: 100dvh; position: relative; overflow-x: clip; }
+.backdrop { display: none; }
+.sheet { position: relative; isolation: isolate; width: 100%; max-width: 430px; margin: 0 auto; overflow: hidden; overflow: clip; }
+.stage > .sheet { min-height: 100dvh; }
+.page { position: relative; }
+.scenery { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scenery .art { position: absolute; max-width: none; }
+
+@media (min-width: 700px) {
+  .backdrop { display: block; position: fixed; inset: -40px; filter: blur(7px) saturate(0.92); }
+  .stage > .sheet { box-shadow: 0 30px 80px rgba(40, 25, 10, 0.38); }
+}
+
+/* ───────── Theme backdrops ───────── */
+
+/* 1. Open Journal: graph paper, ferns, an open cream notebook */
+.theme-open_journal .backdrop,
+.sheet.theme-open_journal {
+  background-color: #d9ddc3;
+  background-image:
+    linear-gradient(rgba(92, 108, 60, 0.17) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(92, 108, 60, 0.17) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.sheet.theme-open_journal > .page {
+  margin: 12px 10px 14px;
+  padding: 0 8px;
+  border-radius: 6px 14px 14px 6px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 26px), rgba(100, 70, 35, 0.055) calc(50% - 6px), rgba(80, 52, 24, 0.17) 50%, rgba(255, 255, 255, 0.55) calc(50% + 3px), transparent calc(50% + 24px)),
+    repeating-linear-gradient(transparent 0 27px, rgba(96, 124, 150, 0.15) 27px 28px),
+    var(--crinkle),
+    var(--paper);
+  box-shadow: 0 2px 0 #e9e1cb, 0 4px 0 #ded5bc, 0 14px 28px rgba(50, 38, 12, 0.28);
+}
+.fern-1 { width: 120px; left: -44px; top: 250px; transform: rotate(24deg); }
+.fern-2 { width: 130px; right: -50px; top: 980px; transform: rotate(-28deg) scaleX(-1); }
+.sheet.theme-open_journal > .scenery { z-index: 2; }
+
+/* 2. Summer Clothesline: sky, clouds, green hills */
+.theme-summer_clothesline .backdrop {
+  background: radial-gradient(ellipse at 20% 18%, #fff 0 5%, transparent 14%), radial-gradient(ellipse at 82% 30%, #fff 0 4%, transparent 13%),
+    linear-gradient(#74b2e5, #c5e3f6 55%, #b4cf7a 56%, #6f9a42);
+}
+.sheet.theme-summer_clothesline {
+  background: radial-gradient(circle at 85% 40px, rgba(255, 246, 200, 0.95) 0, rgba(255, 240, 180, 0.45) 60px, transparent 200px),
+    linear-gradient(#7ab5e6 0, #a9d3f2 420px, #d3e9f8 900px, #e4f0e0 100%);
+}
+.sheet.theme-summer_clothesline > .page { padding: 0 16px 120px; }
+.cloud-1 { width: 230px; left: -70px; top: 76px; }
+.cloud-2 { width: 190px; right: -60px; top: 250px; }
+.cloud-3 { width: 250px; left: -110px; top: 760px; opacity: 0.9; }
+.hills { width: 100%; left: 0; bottom: -2px; }
+
+/* 3. Y2K Daisy Desk: lawn, denim, silver and pastel blue */
+.theme-y2k_daisy .backdrop,
+.sheet.theme-y2k_daisy { background: var(--lawn) repeat, #5c8b33; background-size: 220px 220px; }
+.sheet.theme-y2k_daisy > .page { padding: 0 14px; }
+.big-daisy.d1 { width: 110px; right: -38px; top: 190px; }
+.big-daisy.d2 { width: 90px; left: -36px; top: 640px; }
+.big-daisy.d3 { width: 120px; right: -48px; top: 1120px; }
+
+/* 4. 2007 Tokyo Zine: golden hour around a cream magazine page */
+.theme-tokyo_zine .backdrop,
+.sheet.theme-tokyo_zine {
+  background: radial-gradient(circle at 78% 120px, #fff0b8 0, rgba(255, 214, 130, 0.6) 110px, transparent 320px),
+    linear-gradient(165deg, #f6cf85, #e88f4a 46%, #b8542f 100%);
+}
+.sheet.theme-tokyo_zine > .page {
+  margin: 14px 14px 16px;
+  padding: 0 14px;
+  background: var(--crinkle), #f8f1df;
+  box-shadow: 0 14px 30px rgba(70, 30, 10, 0.3);
+}
+.sheet.theme-tokyo_zine > .scenery { z-index: 2; }
+.zine-star.z1 { width: 62px; right: -12px; top: 150px; transform: rotate(14deg); filter: var(--cutout); }
+.zine-star.z2 { width: 42px; left: -8px; top: 520px; transform: rotate(-18deg); filter: var(--cutout); }
+.zine-flower { width: 76px; right: -26px; top: 860px; filter: var(--cutout); }
+
+/* ───────── Shared paper controls ───────── */
+.tape { position: absolute; width: 78px; height: 24px; top: -11px; left: calc(50% - 39px); z-index: 3; transform: rotate(-3deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 12%, transparent 30% 70%, rgba(255, 255, 255, 0.18)), rgba(228, 208, 150, 0.72);
+  clip-path: var(--torn-tape); }
+.stamp-button {
+  font-family: var(--mono); font-weight: 700; font-size: 14px; color: #fdf6e6; background: #9d4a45;
+  padding: 10px 16px; min-height: 44px; border-radius: 6px; white-space: nowrap;
+  box-shadow: inset 0 0 0 2px #9d4a45, inset 0 0 0 3.5px rgba(255, 244, 224, 0.75), 0 3px 0 #6f312e, 0 7px 12px rgba(60, 25, 15, 0.26);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.stamp-button:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 2px #9d4a45, inset 0 0 0 3.5px rgba(255, 244, 224, 0.75), 0 0 0 #6f312e; }
+.stamp-button:disabled { opacity: 0.55; }
+.paper-button { font-size: 14px; padding: 10px 14px; min-height: 44px; background: var(--paper-bright); border: 1.5px dashed rgba(59, 42, 32, 0.45); border-radius: 6px; }
+.paper-button.wide { width: 100%; }
+.line-input { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; padding: 8px 2px; border-bottom: 1.5px dashed rgba(59, 42, 32, 0.45); }
+.line-input::placeholder, textarea::placeholder, input::placeholder { color: rgba(59, 42, 32, 0.48); }
+.form-note { font-size: 13px; min-height: 1.5em; color: var(--ink-soft); }
+.text-link { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

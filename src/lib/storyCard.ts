@@ -1,0 +1,372 @@
+import { clothespin, hills, lawn, cloud, fern, paperStar, plumeria, satinBow, uri, waxSeal } from "./art";
+import { paintDoodle } from "./doodle";
+import { SLAM_FIELDS, type Photo, type Profile, type QuizScore, type ThemeId, type WallEntry } from "./types";
+
+export const CARD_W = 1080;
+export const CARD_H = 1920;
+
+const load = (src: string) =>
+  new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    if (!src.startsWith("data:")) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+
+type Ctx = CanvasRenderingContext2D;
+
+function shadow(ctx: Ctx, on: boolean) {
+  ctx.shadowColor = on ? "rgba(0,0,0,0.26)" : "transparent";
+  ctx.shadowBlur = on ? 34 : 0;
+  ctx.shadowOffsetY = on ? 16 : 0;
+}
+
+function sheetOfPaper(ctx: Ctx, x: number, y: number, w: number, h: number, fill: string) {
+  shadow(ctx, true);
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y, w, h);
+  shadow(ctx, false);
+}
+
+/** Draw an image so it fills the box, trimming the long side. */
+function cover(ctx: Ctx, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const scale = Math.max(w / img.width, h / img.height);
+  const sw = w / scale;
+  const sh = h / scale;
+  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+}
+
+function fit(ctx: Ctx, text: string, max: number) {
+  if (ctx.measureText(text).width <= max) return text;
+  let out = text;
+  while (out.length && ctx.measureText(`${out}…`).width > max) out = out.slice(0, -1);
+  return `${out}…`;
+}
+
+async function background(ctx: Ctx, theme: ThemeId) {
+  const paint = async (markup: string, x: number, y: number, w: number, h: number) => {
+    const img = await load(uri(markup));
+    if (img) ctx.drawImage(img, x, y, w, h);
+  };
+  if (theme === "summer_clothesline") {
+    const sky = ctx.createLinearGradient(0, 0, 0, CARD_H);
+    sky.addColorStop(0, "#79b4e6");
+    sky.addColorStop(0.6, "#cfe7f7");
+    sky.addColorStop(1, "#eef5dc");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    await paint(cloud(), -60, 80, 520, 260);
+    await paint(cloud(), 660, 250, 480, 240);
+    await paint(cloud(), 40, 900, 360, 180);
+    await paint(hills(), 0, CARD_H - 478, CARD_W, 478);
+  } else if (theme === "y2k_daisy") {
+    const tile = await load(uri(lawn()));
+    ctx.fillStyle = "#5c8b33";
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    if (tile) for (let y = 0; y < CARD_H; y += 440) for (let x = 0; x < CARD_W; x += 440) ctx.drawImage(tile, x, y, 440, 440);
+  } else if (theme === "tokyo_zine") {
+    const dusk = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
+    dusk.addColorStop(0, "#f7d08a");
+    dusk.addColorStop(1, "#d9632b");
+    ctx.fillStyle = dusk;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    sheetOfPaper(ctx, 60, 60, CARD_W - 120, CARD_H - 120, "#f8f1df");
+  } else {
+    ctx.fillStyle = "#d9ddc3";
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+    ctx.strokeStyle = "rgba(92,108,60,0.18)";
+    ctx.lineWidth = 2;
+    for (let v = 0; v < CARD_H; v += 54) {
+      ctx.beginPath(); ctx.moveTo(0, v); ctx.lineTo(CARD_W, v); ctx.moveTo(v, 0); ctx.lineTo(v, CARD_H); ctx.stroke();
+    }
+    sheetOfPaper(ctx, 55, 70, CARD_W - 110, CARD_H - 140, "#f6f1e3");
+    const spine = ctx.createLinearGradient(CARD_W / 2 - 60, 0, CARD_W / 2 + 60, 0);
+    spine.addColorStop(0, "rgba(90,60,30,0)");
+    spine.addColorStop(0.5, "rgba(90,60,30,0.13)");
+    spine.addColorStop(1, "rgba(90,60,30,0)");
+    ctx.fillStyle = spine;
+    ctx.fillRect(CARD_W / 2 - 60, 70, 120, CARD_H - 140);
+    await paint(fern(), -20, 1380, 250, 458);
+  }
+}
+
+async function fonts() {
+  const root = getComputedStyle(document.documentElement);
+  const serif = root.getPropertyValue("--serif").trim() || "serif";
+  const hand = root.getPropertyValue("--hand").trim() || "cursive";
+  const mono = root.getPropertyValue("--mono").trim() || "monospace";
+  await Promise.all(
+    [`italic 72px ${serif}`, `56px ${hand}`, `36px ${mono}`].map((f) => document.fonts.load(f).catch(() => [])),
+  );
+  return { serif, hand, mono };
+}
+
+/** Break text into lines no wider than max, splitting very long words. */
+function wrap(ctx: Ctx, text: string, max: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (let word of text.split(/\s+/).filter(Boolean)) {
+    while (ctx.measureText(word).width > max) {
+      let cut = word.length - 1;
+      while (cut > 1 && ctx.measureText(word.slice(0, cut)).width > max) cut--;
+      if (line) { lines.push(line); line = ""; }
+      lines.push(word.slice(0, cut));
+      word = word.slice(cut);
+    }
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > max) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** One wall note as a story, with the page's link under it. */
+export async function drawNoteCard(canvas: HTMLCanvasElement, profile: Profile, entry: WallEntry) {
+  canvas.width = CARD_W;
+  canvas.height = CARD_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser cannot draw the card.");
+  const { serif, hand, mono } = await fonts();
+  const { theme } = profile;
+  await background(ctx, theme);
+
+  const busy = theme === "y2k_daisy" || theme === "summer_clothesline";
+  if (busy) sheetOfPaper(ctx, 130, 150, 820, 170, "#fbf7ea");
+  ctx.textAlign = "center";
+  ctx.fillStyle = theme === "tokyo_zine" ? "#c2521f" : "#3b2a20";
+  ctx.font = `italic 72px ${serif}`;
+  ctx.fillText(fit(ctx, `a note for ${profile.display_name || profile.username}`, 760), CARD_W / 2, 262);
+
+  const paper = entry.paper_style === "ticket" ? "#edd69f" : entry.paper_style === "postcard" ? "#fdfaf0" : "#fdf8e6";
+  ctx.save();
+  ctx.translate(CARD_W / 2, 900);
+  ctx.rotate((-2 * Math.PI) / 180);
+  sheetOfPaper(ctx, -420, -480, 840, 960, paper);
+  ctx.fillStyle = "rgba(228,208,150,0.85)";
+  ctx.fillRect(-130, -510, 260, 66);
+  ctx.strokeStyle = "rgba(96,124,150,0.22)";
+  ctx.lineWidth = 3;
+  for (let y = -330; y < 400; y += 96) { ctx.beginPath(); ctx.moveTo(-380, y); ctx.lineTo(380, y); ctx.stroke(); }
+
+  ctx.fillStyle = "#6f5d4e";
+  let top = -390;
+  if (entry.answer_to) {
+    ctx.font = `34px ${mono}`;
+    for (const line of wrap(ctx, `asked: ${entry.answer_to}`, 720).slice(0, 3)) { ctx.fillText(line, 0, top); top += 46; }
+  }
+  ctx.fillStyle = "#3b2a20";
+  if (entry.entry_type === "slam") {
+    for (const f of SLAM_FIELDS) {
+      const answer = entry.slam?.[f.key];
+      if (!answer || top > 300) continue;
+      ctx.fillStyle = "#6f5d4e";
+      ctx.font = `30px ${mono}`;
+      ctx.fillText(f.ask, 0, top);
+      ctx.fillStyle = "#3b2a20";
+      // Long answers are written smaller before they are ever cut.
+      let size = 60;
+      ctx.font = `${size}px ${hand}`;
+      while (size > 40 && ctx.measureText(answer).width > 720) ctx.font = `${(size -= 4)}px ${hand}`;
+      ctx.fillText(fit(ctx, answer, 720), 0, top + 66);
+      top += 144;
+    }
+  } else if (entry.entry_type === "doodle" && entry.doodle_data) {
+    const pad = document.createElement("canvas");
+    pad.width = 900;
+    pad.height = 600;
+    const p = pad.getContext("2d");
+    if (p) { paintDoodle(p, entry.doodle_data, 900, 600); ctx.drawImage(pad, -360, -270, 720, 480); }
+  } else {
+    let size = 104;
+    let lines: string[] = [];
+    do {
+      ctx.font = `${size}px ${entry.entry_type === "song" ? serif : hand}`;
+      lines = wrap(ctx, entry.content, 720);
+      size -= 8;
+    } while (lines.length * size * 1.25 > 560 && size > 48);
+    const step = (size + 8) * 1.2;
+    let y = -((lines.length - 1) * step) / 2 + 10;
+    for (const line of lines) { ctx.fillText(line, 0, y); y += step; }
+  }
+  ctx.fillStyle = "#6f5d4e";
+  ctx.font = `38px ${mono}`;
+  ctx.fillText(fit(ctx, `from ${entry.author_name || "anon"}`, 700), 0, 420);
+  ctx.restore();
+
+  const sticker = await load(uri(theme === "tokyo_zine" ? paperStar() : theme === "open_journal" ? waxSeal() : plumeria()));
+  if (sticker) { shadow(ctx, true); ctx.drawImage(sticker, 820, 1300, 190, 190); shadow(ctx, false); }
+
+  if (busy) sheetOfPaper(ctx, 130, 1560, 820, 230, "#fbf7ea");
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#3b2a20";
+  ctx.font = `italic 68px ${serif}`;
+  ctx.fillText("leave me one too", CARD_W / 2, 1660);
+  ctx.font = `40px ${mono}`;
+  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 1740);
+}
+
+/** "I scored 3 of 4", with the way to try it. */
+export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile, result: QuizScore) {
+  canvas.width = CARD_W;
+  canvas.height = CARD_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser cannot draw the card.");
+  const { serif, hand, mono } = await fonts();
+  await background(ctx, profile.theme);
+  sheetOfPaper(ctx, 130, 420, 820, 1000, "#fbf8ef");
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#3b2a20";
+  ctx.font = `italic 72px ${serif}`;
+  ctx.fillText("How well do I know", CARD_W / 2, 570);
+  ctx.fillText(fit(ctx, `${profile.display_name || profile.username}?`, 740), CARD_W / 2, 660);
+  ctx.fillStyle = "#9d4a45";
+  ctx.font = `italic 300px ${serif}`;
+  ctx.fillText(`${result.score}/${result.total}`, CARD_W / 2, 1040);
+  ctx.fillStyle = "#3b2a20";
+  ctx.font = `64px ${hand}`;
+  ctx.fillText(fit(ctx, result.player === "anon" ? "can you beat me?" : `${result.player} got this. can you?`, 740), CARD_W / 2, 1220);
+  ctx.font = `40px ${mono}`;
+  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 1340);
+}
+
+/** Up to six notes from the wall as one keepsake picture. */
+export async function drawWallPoster(canvas: HTMLCanvasElement, profile: Profile, entries: WallEntry[]) {
+  canvas.width = CARD_W;
+  canvas.height = CARD_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser cannot draw the card.");
+  const { serif, hand, mono } = await fonts();
+  await background(ctx, profile.theme);
+  sheetOfPaper(ctx, 130, 110, 820, 200, "#fbf7ea");
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#3b2a20";
+  ctx.font = `italic 80px ${serif}`;
+  ctx.fillText("what they wrote", CARD_W / 2, 205);
+  ctx.font = `36px ${mono}`;
+  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 272);
+  const papers = ["#fdf8e6", "#edd69f", "#f4e3da", "#e4ead6"];
+  entries.slice(0, 6).forEach((entry, i) => {
+    const x = 90 + (i % 2) * 480;
+    const y = 370 + Math.floor(i / 2) * 480;
+    ctx.save();
+    ctx.translate(x + 210, y + 215);
+    ctx.rotate(((i % 2 ? 2 : -2) * Math.PI) / 180);
+    sheetOfPaper(ctx, -210, -215, 420, 430, papers[i % papers.length]);
+    ctx.fillStyle = "#3b2a20";
+    ctx.font = `50px ${hand}`;
+    const words =
+      entry.content || (entry.entry_type === "slam" ? SLAM_FIELDS.map((f) => entry.slam?.[f.key]).filter(Boolean).join(". ") : "drew you something");
+    const lines = wrap(ctx, words, 360);
+    if (lines.length > 5) lines[4] = fit(ctx, `${lines[4]}…`, 360);
+    lines.slice(0, 5).forEach((line, n) => ctx.fillText(line, 0, -130 + n * 62));
+    ctx.fillStyle = "#6f5d4e";
+    ctx.font = `30px ${mono}`;
+    ctx.fillText(fit(ctx, `from ${entry.author_name || "anon"}`, 360), 0, 185);
+    ctx.restore();
+  });
+}
+
+export async function drawStoryCard(canvas: HTMLCanvasElement, profile: Profile, photos: Photo[]) {
+  canvas.width = CARD_W;
+  canvas.height = CARD_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser cannot draw the card.");
+
+  const { serif, hand, mono } = await fonts();
+  const { theme } = profile;
+  await background(ctx, theme);
+  const ink = theme === "y2k_daisy" ? "#fffdf2" : "#3b2a20";
+
+  // Name, on its own paper label where the backdrop is busy.
+  if (theme === "y2k_daisy") sheetOfPaper(ctx, 190, 100, 700, 200, "#fbf7ea");
+  ctx.textAlign = "center";
+  ctx.fillStyle = theme === "tokyo_zine" ? "#c2521f" : "#3b2a20";
+  ctx.font = `${theme === "tokyo_zine" ? 104 : 88}px ${serif}`;
+  ctx.fillText(fit(ctx, profile.display_name || profile.username, 640), CARD_W / 2, 205);
+  ctx.font = `34px ${mono}`;
+  ctx.fillStyle = "#3b2a20";
+  ctx.fillText(`@${profile.username}`, CARD_W / 2, 265);
+
+  const first = [...photos].sort((a, b) => a.position - b.position)[0];
+  const picture = first ? await load(first.image_url) : null;
+
+  if (theme === "summer_clothesline") {
+    ctx.strokeStyle = "#a9855a";
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(-20, 345);
+    ctx.quadraticCurveTo(CARD_W / 2, 455, CARD_W + 20, 345);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.translate(CARD_W / 2, 815);
+  ctx.rotate((-4 * Math.PI) / 180);
+  sheetOfPaper(ctx, -350, -440, 700, 890, "#fbf8ef");
+  if (picture) {
+    if (profile.analog_filter) ctx.filter = "sepia(0.12) contrast(1.06) saturate(1.1)";
+    cover(ctx, picture, -310, -400, 620, 690);
+    ctx.filter = "none";
+  } else {
+    ctx.fillStyle = "#4a3f36";
+    ctx.fillRect(-310, -400, 620, 690);
+  }
+  ctx.fillStyle = "#3b2a20";
+  ctx.font = `58px ${hand}`;
+  ctx.fillText(fit(ctx, first?.caption || "say something here", 620), 0, 385);
+  if (theme === "tokyo_zine") {
+    ctx.fillStyle = "rgba(233,214,160,0.82)";
+    ctx.fillRect(-120, -470, 240, 66);
+  }
+  ctx.restore();
+
+  const topper =
+    theme === "summer_clothesline" ? { src: clothespin(), x: CARD_W / 2 - 40, y: 310, w: 68, h: 184 }
+    : theme === "tokyo_zine" ? null
+    : { src: satinBow(), x: CARD_W / 2 - 180, y: 300, w: 300, h: 225 };
+  if (topper) {
+    const img = await load(uri(topper.src));
+    if (img) { shadow(ctx, true); ctx.drawImage(img, topper.x, topper.y, topper.w, topper.h); shadow(ctx, false); }
+  }
+
+  const sticker = await load(uri(theme === "tokyo_zine" ? paperStar() : theme === "open_journal" ? waxSeal() : plumeria()));
+  if (sticker) { shadow(ctx, true); ctx.drawImage(sticker, 830, 1180, 180, 180); shadow(ctx, false); }
+
+  const song = profile.pinned_song;
+  if (song) {
+    ctx.save();
+    ctx.translate(CARD_W / 2, 1445);
+    ctx.rotate((1.5 * Math.PI) / 180);
+    shadow(ctx, true);
+    ctx.fillStyle = theme === "tokyo_zine" ? "#f0dcc0" : "#c9c7ae";
+    ctx.beginPath();
+    ctx.roundRect(-390, -110, 780, 220, 34);
+    ctx.fill();
+    shadow(ctx, false);
+    const art = song.art ? await load(song.art) : null;
+    if (art) cover(ctx, art, -360, -80, 160, 160);
+    else {
+      ctx.fillStyle = "#5f5446";
+      ctx.fillRect(-360, -80, 160, 160);
+      ctx.fillStyle = "#e9dfc8";
+      ctx.beginPath(); ctx.arc(-280, 0, 46, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#33281f";
+    ctx.font = `56px ${serif}`;
+    ctx.fillText(fit(ctx, song.title, 500), -170, -10);
+    ctx.font = `32px ${mono}`;
+    ctx.fillText(fit(ctx, song.artist, 500), -170, 50);
+    ctx.restore();
+  }
+
+  if (theme === "y2k_daisy" || theme === "summer_clothesline") sheetOfPaper(ctx, 130, 1620, 820, 210, "#fbf7ea");
+  ctx.textAlign = "center";
+  ctx.fillStyle = theme === "y2k_daisy" ? "#3b2a20" : theme === "summer_clothesline" ? "#3b2a20" : ink;
+  ctx.font = `italic 64px ${serif}`;
+  ctx.fillText("leave a note on my wall", CARD_W / 2, 1710);
+  ctx.font = `38px ${mono}`;
+  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 1785);
+}

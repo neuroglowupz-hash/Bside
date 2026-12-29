@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* The scrapbook's own styles live in src/styles. These names make the same
+   colours and fonts available as Tailwind classes (bg-paper, font-hand). */
+@theme inline {
+  --color-paper: #f6f1e3;
+  --color-ink: #3b2a20;
+  --color-olive: #6b7a3a;
+  --color-rose: #b5626b;
+  --color-navy: #33486b;
+  --color-tokyo: #d9632b;
+  --font-serif: var(--serif);
+  --font-hand: var(--hand);
+  --font-mono: var(--mono);
+}

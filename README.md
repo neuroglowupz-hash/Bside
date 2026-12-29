@@ -1,36 +1,84 @@
-# bside (`bside.in`)
+# bside
 
-A tactile, quiet-luxury **Digital Scrapbook + Interactive Bio** for everyday people — inspired by darkroom photography, vinyl B-sides, and Swiss editorial minimalism.
+A scrapbook bio page: photos, one pinned song, link stamps and a wall that friends can sign, plus a
+question of the week, a time capsule, story cards for any note and a friends' photo roll.
+Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion and Supabase. Free tiers only.
 
-## Highlights
-- **3 Locked Curated Themes:** `Obsidian` (`#070707`), `Darkroom` (`#0C0A09` + film amber `#D6B28D`), and `Archive` (`#F4F2ED` archival paper light mode).
-- **Typography:** `Instrument Serif` (display names & editorial headlines), `Geist` (UI/body), and `Geist Mono` (handles, timestamps, micro-labels).
-- **Zero Paid APIs ($0 Forever):**
-  - Client-side Canvas image compression (`lib/image-compress.ts`: max `900px`, WebP `0.78`, target `<100KB`).
-  - Free Spotify & YouTube **oEmbed** metadata route (`/api/oembed`) to fetch real track title, artist, and album cover thumbnail without API keys.
-  - Inline monochrome finger-doodle drawing pad (`240×90px`, `touch-action: none`) stored as compact SVG path strings (`<3KB` text in Postgres).
-- **Tactile Polaroid Stack:** Drag/flick cycling with Framer Motion physics, tap-to-bring-front, full-screen darkroom lightbox, and optional monochrome film filter.
-- **B-Side Track Player:** Horizontal cassette/vinyl card with peeking spinning vinyl disc, animated equalizer bars, and inline Spotify/YouTube embed preview.
-- **The Wall:** Zero-login guestbook with 3 visitor modes (**Note**, **Song**, **Doodle**), 60s `localStorage` cooldown, profanity filter, pinning, and approval toggle.
-- **9:16 Instagram Story Card Studio:** Client-side `1080×1920` Canvas PNG generator with 2 templates (**Scrapbook Card** and **Wall Receipt** rendering real SVG doodles).
+**Not yet built with Next.js.** It was written where packages could not be downloaded, so run
+`npm install` and `npm run build` first and fix anything they report.
 
-## Routes
-- `/` — Minimal hero (*"Your personal B-side."*), live username claim bar, and embedded `@kai` artifact demo
-- `/[username]` — Public profile with living timezone clock, Polaroid deck, spinning vinyl track card, links row, The Wall, viral footer, dynamic OpenGraph/Twitter tags, and custom unclaimed 404 screen
-- `/edit` — Studio editor (`Edit | Preview` pill toggle on mobile, split-screen on desktop) with theme switcher, timezone picker, oEmbed track fetch, compressed uploads, wall moderation, and Story Card Studio
-- `/api/oembed` — Free server-side Spotify/YouTube oEmbed metadata proxy
-- `/auth/callback` — Supabase OAuth & Email Magic Link callback
+## Run it
 
-## Setup
+You need Node 20.9 or newer.
+
 ```bash
 npm install
 npm run dev
 ```
 
-Runs automatically in **Local Studio Mode** (`localStorage` seeded with `@kai`) when Supabase environment variables aren't configured.
+Open http://localhost:3000. With no keys it runs in **demo mode**: the sample page is at `/kai`
+(add `?theme=summer_clothesline`, `y2k_daisy` or `tokyo_zine`), and what you make in `/edit`
+is saved in your browser only.
 
-### Connecting Supabase (Free Tier)
-1. Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor (`profiles`, `scrapbook_photos`, `wall_entries`, RLS policies, approval trigger, and `bside-media` bucket).
-2. Enable **Google OAuth** and/or **Email Magic Link** under Authentication → Providers and add `https://your-domain/auth/callback` to Redirect URLs.
-3. Copy `.env.local.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL`.
-4. Deploy free on Vercel Hobby Tier.
+## Claim first, lock later
+
+Anyone can build a whole page and publish it with no login. It is kept in their browser
+(IndexedDB) while they build. On **Publish** the live site makes a Supabase anonymous account.
+**Lock this page to you** adds Google or an email code to that same account, so the page and its
+notes stay. `/admin` handles reports, suspensions, reserved names and verified badges.
+See "How ownership works" in [GO-LIVE.md](GO-LIVE.md).
+
+## What a page can do
+
+Photos (with an old camera date), pinned song, link stamps, "right now" card, birthday countdown,
+guestbook (notes, class chits, songs, doodles, slam book pages, owner replies and hearts, filters),
+question of the week, time capsule, friendship quiz with a score card, friends' photo roll, paper
+planes, visitor counter, story cards and a wall poster, WhatsApp invites, data download and page
+deletion. Run `supabase/schema.sql` again after updating; it is safe to repeat.
+
+## Songs
+
+- A Spotify or YouTube link fills the card at once and opens in a new tab. The live site also
+  fetches the real title and cover (free oEmbed) and adds a **Play it here** button.
+- Or pick an audio file from your phone (6 MB at most). It is public once published, so use only
+  music you are allowed to share.
+
+## Go live
+
+Follow [GO-LIVE.md](GO-LIVE.md): Supabase, Vercel and Google sign-in, all doable from a phone.
+To run live on your computer instead, copy `.env.example` to `.env.local`, fill in the two Supabase
+values and restart `npm run dev`.
+
+## How friends' posts are protected
+
+All of this is enforced by the database (`supabase/schema.sql`), not just the page.
+
+- Visitors can only add. A new page holds every note until the owner approves it
+  (the owner can switch that off for notes).
+- Friend photos always need approval and never show before the next day. Their files sit in a
+  private bucket, so an unapproved file cannot be opened by anyone else.
+- Anyone can report a note or photo. Three reports take it down until the owner looks; once the
+  owner approves it again, reports no longer hide it.
+- Sealed capsule notes cannot be read by visitors before the date. The owner can peek, to check them.
+- A wall takes at most 10 notes a minute, a roll holds at most 30 unapproved photos and takes
+  30 uploads a day.
+- The browser adds a 60 second wait and a basic bad-word filter. A script could skip those.
+- Links are only shown if they start with http or https.
+
+## Known limits
+
+- Spotify's free song lookup gives the title and cover, not the artist. Type the artist.
+- iPhones can't write WebP, so photos from them are saved as small JPEGs.
+- The wall shows the newest 60 notes and the roll the newest 24 photos.
+- Reports are not tied to a person, so one visitor could report something three times.
+
+## Where things are
+
+```
+src/app          pages: front, /[username], /edit, /admin, /api/oembed
+src/components   the scrapbook pieces (photos, song card, wall, studio, story card)
+src/lib          data, image shrinking, drawings, story card painting, all sticker art
+src/styles       paper, themes and layout
+supabase         schema.sql (the one file to paste into Supabase)
+public/sample    the painted sample photos
+```
