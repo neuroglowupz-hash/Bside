@@ -1,0 +1,76 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { isUsernameFree } from "@/lib/data";
+import { setItem } from "@/lib/device";
+import { cleanUsername, usernameProblem } from "@/lib/username";
+
+type Status = { kind: "idle" | "checking" | "free" | "no"; text: string; ideas?: string[] };
+
+const HINT: Status = { kind: "idle", text: "3 to 20 letters, numbers, dots or underscores." };
+
+/** A few close names to offer when the first choice has gone. */
+const ideasFor = (name: string) =>
+  [`${name}.b`, `its.${name}`, `${name}_`, `${name}.side`]
+    .map(cleanUsername)
+    .filter((n) => !usernameProblem(n));
+
+export function ClaimBar({ initial = "" }: { initial?: string }) {
+  const router = useRouter();
+  const [name, setName] = useState(cleanUsername(initial));
+  const [status, setStatus] = useState<Status>(HINT);
+
+  useEffect(() => {
+    if (!name) return setStatus(HINT);
+    const problem = usernameProblem(name);
+    if (problem) return setStatus({ kind: "no", text: problem });
+    setStatus({ kind: "checking", text: "Checking the name" });
+    let stale = false;
+    const id = window.setTimeout(async () => {
+      try {
+        const free = await isUsernameFree(name);
+        if (stale) return;
+        if (free) return setStatus({ kind: "free", text: `bside.in/${name} is free` });
+        const ideas: string[] = [];
+        for (const idea of ideasFor(name)) if (ideas.length < 3 && (await isUsernameFree(idea))) ideas.push(idea);
+        if (!stale) setStatus({ kind: "no", text: `bside.in/${name} is taken. Try one of these:`, ideas });
+      } catch {
+        if (!stale) setStatus({ kind: "no", text: "Could not check that name. Try again." });
+      }
+    }, 350);
+    return () => { stale = true; window.clearTimeout(id); };
+  }, [name]);
+
+  function claim(e: FormEvent) {
+    e.preventDefault();
+    if (status.kind !== "free") return;
+    setItem("bside:claim", name);
+    router.push(`/edit?claim=${encodeURIComponent(name)}`);
+  }
+
+  return (
+    <form className="claim" onSubmit={claim}>
+      <div className="pass cut">
+        <label className="pass-main">
+          <span className="pass-label">Boarding pass for your page</span>
+          <span className="pass-field">
+            <span className="pass-host">bside.in/</span>
+            <input value={name} placeholder="username" spellCheck={false} autoCapitalize="none" autoComplete="off" enterKeyHint="go" aria-label="Choose a username" onChange={(e) => setName(cleanUsername(e.target.value))} />
+          </span>
+        </label>
+        <button type="submit" className="pass-stub" disabled={status.kind !== "free"}>
+          <span>Claim</span>
+        </button>
+      </div>
+      <p className={`claim-note ${status.kind}`} role="status">{status.text}</p>
+      {!!status.ideas?.length && (
+        <p className="ideas">
+          {status.ideas.map((idea) => (
+            <button key={idea} type="button" onClick={() => setName(idea)}>{idea}</button>
+          ))}
+        </p>
+      )}
+    </form>
+  );
+}

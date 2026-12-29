@@ -1,0 +1,198 @@
+.profile { padding: 26px 0 26px; display: flex; flex-direction: column; gap: 30px; }
+
+/* ───────── Header ───────── */
+.who { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.avatar { width: 92px; height: 92px; border-radius: 48% 52% 50% 50%; background: #fdfaf1; padding: 6px; margin-bottom: 10px; transform: rotate(-3deg); }
+.avatar img, .avatar span { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.avatar span { display: grid; place-items: center; font: italic 40px var(--serif); background: #e6d9bd; }
+.handle { font-size: 14px; color: var(--ink-soft); }
+.who h1 { font-size: 46px; margin: 2px 0 4px; overflow-wrap: anywhere; }
+.status { font: italic 20px/1.3 var(--serif); max-width: 30ch; overflow-wrap: anywhere; }
+.clock { white-space: nowrap; }
+.who-stamp { position: absolute; width: 58px; right: 8px; top: 2px; transform: rotate(9deg); filter: var(--cutout); }
+.who-seal { position: absolute; width: 62px; left: 10px; top: 46px; transform: rotate(-12deg); filter: var(--cutout); }
+
+.ticket-to { align-self: flex-start; margin: -12px 0 -18px -14px; transform: rotate(-7deg); position: relative; z-index: 3; }
+.ticket-to span, .ticket-to small { display: block; }
+/* The mask sits on the inner paper so the shadow around it survives. */
+.ticket-to > div {
+  background: #e4c891; padding: 5px 20px 6px; text-align: center; line-height: 1.2;
+  -webkit-mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket-to span { font: italic 17px var(--serif); border-bottom: 1px dashed rgba(59, 42, 32, 0.5); }
+.ticket-to small { font-size: 10px; }
+
+.theme-summer_clothesline .who h1 { color: #1f3b5c; }
+.theme-summer_clothesline .handle, .theme-summer_clothesline .status { color: #24405f; }
+.theme-y2k_daisy .who {
+  padding: 18px 16px 16px; margin: 0 6px; border-radius: 16px;
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px), #5d7da3;
+  color: #fdf9ee; outline: 2px dashed rgba(255, 236, 180, 0.75); outline-offset: -8px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.theme-y2k_daisy .handle { color: #e6eefa; }
+.theme-y2k_daisy .who-seal { top: 16px; }
+.theme-tokyo_zine .who { align-items: flex-start; text-align: left; border-bottom: 3px double var(--tokyo); padding-bottom: 14px; }
+.theme-tokyo_zine .who h1 { font-size: 64px; line-height: 0.92; color: #c2521f; margin: 6px 0 8px; padding-right: 76px; }
+.theme-tokyo_zine .avatar { position: absolute; right: 0; top: -4px; width: 70px; height: 70px; transform: rotate(6deg); }
+.theme-tokyo_zine .handle { margin-top: 16px; }
+.theme-tokyo_zine .who-seal { display: none; }
+.theme-tokyo_zine .who-stamp { right: 84px; top: -12px; width: 44px; }
+
+/* ───────── Stickers around the photos ───────── */
+.collage { position: relative; }
+.stick { position: absolute; z-index: 14; filter: var(--cutout); }
+.stick-plumeria { width: 66px; right: -6px; bottom: -14px; transform: rotate(16deg); }
+.stick-star-a { width: 40px; left: -4px; top: -8px; transform: rotate(-14deg); }
+.stick-star-b { width: 28px; left: 30px; top: -18px; transform: rotate(20deg); }
+.stick-clover { width: 50px; left: -10px; bottom: -10px; transform: rotate(-22deg); }
+
+/* ───────── Photos ───────── */
+.shot { display: block; position: relative; overflow: hidden; background: #ddd2b8; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.warm .shot img { filter: sepia(0.12) contrast(1.06) saturate(1.1); }
+.shot::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 14px rgba(40, 20, 0, 0.28); pointer-events: none; }
+
+.pile { display: grid; justify-items: center; align-items: start; padding-top: 14px; min-height: 318px; }
+.pile-3 { min-height: 344px; }
+.polaroid { position: relative; display: block; width: 208px; padding: 11px 11px 8px; background: var(--paper-bright); text-align: center; touch-action: pan-y; }
+.pile > .polaroid { grid-area: 1 / 1; background: linear-gradient(160deg, #fffdf6, #f1e9d4); }
+.pile-1 > .polaroid { width: 264px; }
+.polaroid .shot { display: block; aspect-ratio: 1 / 1.06; }
+.caption { display: block; font-family: var(--hand); font-size: 22px; line-height: 1.15; padding-top: 7px; min-height: 40px; overflow-wrap: anywhere; }
+.bow { position: absolute; width: 96px; max-width: none; top: -30px; left: calc(50% - 48px); z-index: 3; transform: rotate(-3deg); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.25)); }
+.pin { position: absolute; width: 22px; top: -30px; left: calc(50% - 11px); z-index: 4; filter: drop-shadow(1px 3px 3px rgba(0, 0, 0, 0.3)); }
+.tape-1 { left: auto; right: -18px; transform: rotate(38deg); }
+.tape-2 { left: -18px; transform: rotate(-36deg); }
+
+.rope { height: 6px; background: repeating-linear-gradient(115deg, #c9a875 0 4px, #94703f 4px 7px); border-radius: 3px; box-shadow: 0 3px 4px rgba(0, 0, 0, 0.18); }
+.rope-photos { position: absolute; left: -30px; right: -30px; top: 30px; z-index: 0; transform: rotate(-1.2deg); }
+.theme-summer_clothesline .pile { padding-top: 30px; min-height: 340px; }
+
+.charm-line { position: relative; height: 92px; margin: -8px -20px -12px; }
+.charm-line .rope { position: absolute; inset: 14px 0 auto; transform: rotate(1.4deg); }
+.charm { position: absolute; top: 14px; width: 44px; transform-origin: top center; animation: sway 4.5s ease-in-out infinite alternate; }
+.charm .art { width: 44px; margin-top: -4px; filter: var(--cutout); }
+.charm .pin { width: 17px; top: -16px; left: 13px; }
+.c1 { left: 18%; } .c2 { left: 47%; top: 19px; animation-delay: -1.6s; } .c3 { left: 74%; top: 22px; animation-delay: -3s; }
+@keyframes sway { from { rotate: -4deg; } to { rotate: 4deg; } }
+
+/* Film strip */
+.strip-wrap { display: flex; justify-content: center; padding: 6px 0; }
+.strip { width: 214px; padding: 6px 22px; background: #1e1a17; rotate: -2deg; position: relative; touch-action: pan-y; }
+.strip::before, .strip::after { content: ""; position: absolute; top: 4px; bottom: 4px; width: 11px;
+  background: repeating-linear-gradient(transparent 0 6px, #efe6d0 6px 15px, transparent 15px 20px); }
+.strip::before { left: 5px; } .strip::after { right: 5px; }
+.frame { display: block; width: 100%; padding: 4px 0; text-align: left; }
+.frame .shot { aspect-ratio: 4 / 3.3; border-radius: 3px; }
+.edge { display: flex; justify-content: space-between; gap: 6px; color: #f2b65a; font-size: 9.5px; padding-top: 4px; line-height: 1.25; }
+.edge span:first-child { color: #f0e8d6; font-family: var(--hand); font-size: 14px; overflow-wrap: anywhere; }
+
+/* Flip phone */
+.desk { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.desk .strip { width: 138px; padding: 5px 17px; rotate: 4deg; }
+.desk .strip::before, .desk .strip::after { width: 9px; } .desk .strip::before { left: 3px; } .desk .strip::after { right: 3px; }
+.desk .edge { font-size: 8px; } .desk .edge span:first-child { font-size: 11.5px; }
+.phone { position: relative; width: 204px; flex: none; rotate: -3deg; }
+.desk.layout-polaroid .phone { width: 220px; }
+.lid, .keys { background: linear-gradient(105deg, #8d949b 0, #e9edf0 18%, #b9c0c6 42%, #f6f8f9 58%, #a9b0b7 80%, #d5dade 100%); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75), inset 0 0 0 3px rgba(90, 100, 110, 0.4); }
+.lid { padding: 8px 12px 16px; border-radius: 30px 30px 12px 12px; }
+.speaker { display: block; width: 46px; height: 6px; margin: 2px auto 8px; border-radius: 3px; background: #565d64; box-shadow: inset 0 1px 2px #222; }
+.screen { display: block; width: 100%; padding: 6px; background: #17191c; border-radius: 8px; color: #eef3f7; touch-action: pan-y; }
+.screen .shot { aspect-ratio: 3 / 3.9; border-radius: 3px; }
+.screen-caption { display: block; font-size: 10.5px; line-height: 1.3; padding: 5px 2px 1px; min-height: 19px; }
+.hinge { height: 14px; margin: 0 16px; background: linear-gradient(#7d858d, #e8ecef 45%, #6f777e); border-radius: 7px; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 12px 14px 18px; border-radius: 12px 12px 30px 30px; }
+.keys > * { display: grid; place-items: center; min-height: 19px; font-size: 9.5px; color: #3d454d; border-radius: 8px / 50%; background: linear-gradient(#fdfefe, #ccd2d7); box-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.35); }
+.keys > button { min-height: 32px; font-size: 15px; font-weight: 700; }
+.keys .ok { border-radius: 50%; width: 36px; justify-self: center; font-size: 11px; }
+.phone-bow { position: absolute; width: 66px; max-width: none; right: -18px; top: -14px; z-index: 3; rotate: 24deg; }
+.snaps { display: flex; flex-direction: column; gap: 18px; }
+.snaps .polaroid.mini { width: 118px; padding: 6px 6px 4px; rotate: 5deg; }
+.snaps .polaroid.mini:nth-child(2) { rotate: -6deg; }
+.mini .caption { font-size: 14px; min-height: 0; padding-top: 4px; }
+.mini .tape { width: 50px; height: 16px; left: calc(50% - 25px); top: -8px; }
+
+/* Zine plates */
+.zine { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+.plate { display: block; text-align: left; min-width: 0; touch-action: pan-y; }
+.plate-0 { grid-column: 1 / -1; }
+.plate .shot { border: 6px solid #fffdf5; aspect-ratio: 4 / 4.6; }
+.plate-0 .shot { aspect-ratio: 4 / 3.9; }
+.plate-line { display: flex; gap: 8px; align-items: baseline; padding-top: 6px; }
+.plate-no { font: 34px/1 var(--serif); color: #c2521f; }
+.plate-0 .plate-no { font-size: 58px; }
+.plate .caption { font: italic 16px/1.2 var(--serif); padding: 0; min-height: 0; }
+.plate-0 .caption { font-size: 22px; }
+
+/* Lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 18px; background: rgba(36, 24, 14, 0.84); }
+.polaroid.big { width: min(360px, 100%); padding: 14px 14px 10px; }
+.polaroid.big .shot { aspect-ratio: auto; background: #2a221b; }
+.polaroid.big img { width: 100%; height: auto; max-height: 62dvh; object-fit: contain; }
+.polaroid.big .caption { font-size: 28px; }
+.lightbox-bar { display: flex; gap: 10px; }
+.lightbox-bar button { color: #fdf6e6; border: 1.5px dashed rgba(253, 246, 230, 0.6); border-radius: 6px; padding: 10px 14px; min-height: 44px; }
+
+/* ───────── Pinned song ───────── */
+.song-wrap { position: relative; }
+.song-seal { position: absolute; width: 46px; top: -18px; right: -4px; z-index: 2; rotate: 14deg; filter: var(--cutout); }
+.song { display: flex; align-items: center; gap: 22px; padding: 14px; border-radius: 16px; text-decoration: none; rotate: 0.8deg;
+  background: var(--crinkle), rgba(184, 186, 158, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 0 30px rgba(255, 255, 255, 0.25); }
+.sleeve { position: relative; width: 92px; height: 92px; flex: none; }
+.cover { position: absolute; inset: 0; background: #cdbf9f; border-radius: 6px; overflow: hidden; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.disc { position: absolute; width: 84px; height: 84px; top: 4px; left: 24px; border-radius: 50%; transition: left 0.35s, rotate 0.6s;
+  background: radial-gradient(circle, #d8b98a 0 14%, #1d1916 15% 30%, #2d2723 31% 32%, #1d1916 33% 44%, #2d2723 45% 46%, #1d1916 47%); }
+.song:hover .disc { left: 34px; rotate: 90deg; }
+.song-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.song-title { font: 24px/1.1 var(--serif); overflow-wrap: anywhere; }
+.song-artist { font-size: 12.5px; overflow-wrap: anywhere; }
+.tracks { display: flex; align-items: center; gap: 2.5px; height: 24px; margin: 3px 0; }
+.tracks i { width: 2.5px; border-radius: 2px; background: rgba(59, 42, 32, 0.45); }
+.song-where { font-size: 11.5px; text-decoration: underline; text-underline-offset: 3px; }
+.play { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--paper-bright); position: relative; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); }
+.play::after { content: ""; position: absolute; left: 13px; top: 10px; border-left: 11px solid var(--ink); border-block: 7px solid transparent; }
+.theme-y2k_daisy .song { background-color: #dbe9f2; }
+.theme-tokyo_zine .song { background-color: #f0d9b8; border-radius: 4px; rotate: -0.8deg; }
+.theme-summer_clothesline .song { background-color: rgba(251, 247, 234, 0.9); }
+
+/* ───────── Link stamps ───────── */
+.stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; }
+.stamp-link { display: block; text-decoration: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22)); transition: translate 0.15s; }
+.stamp-link:nth-child(odd) { rotate: -4deg; } .stamp-link:nth-child(even) { rotate: 3deg; }
+.stamp-link:hover { translate: 0 -3px; }
+/* Perforations: a grid of punched holes, with the middle filled back in. */
+.stamp-paper { display: block; width: 70px; height: 80px; padding: 8px 8px 6px; background: #fbf7ea; text-align: center;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3px, #0000 96%, #000) -5px -5px / 10px 10px;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3px, #0000 96%, #000) -5px -5px / 10px 10px; }
+.stamp-art { display: grid; place-items: center; height: 50px; }
+.stamp-art .art { width: 38px; }
+.stamp-name { display: block; font-size: 9px; line-height: 16px; white-space: nowrap; overflow: hidden; }
+
+/* ───────── Footer ───────── */
+.made { text-align: center; font-size: 12px; }
+.made a { text-decoration: none; display: inline-block; padding: 7px 12px; background: rgba(251, 248, 239, 0.9); rotate: -1deg; }
+.made a:hover { text-decoration: underline; }
+
+/* ───────── Song player ───────── */
+button.play { border: 0; cursor: pointer; width: 46px; height: 46px; }
+button.play::after { left: 18px; top: 14px; border-left-width: 15px; border-block-width: 9px; }
+button.play.pause::after { left: 15px; top: 14px; width: 16px; height: 18px; border: 0; border-inline: 5px solid var(--ink); }
+.song.spinning .disc { left: 34px; animation: spin 2.4s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.song-stack { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.song-stack > .song { width: 100%; }
+.play-here { font-size: 12.5px; min-height: 36px; padding: 4px 14px; background: var(--paper-bright); border: 1.5px dashed rgba(59, 42, 32, 0.45); border-radius: 18px; }
+.player { width: 100%; border: 0; border-radius: 12px; }
+.player.spotify { height: 152px; }
+.player.youtube { aspect-ratio: 16 / 9; }
+
+.verified { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; text-decoration: none; padding: 3px 10px 3px 4px; margin-bottom: 6px; background: #eef2f8; color: var(--navy); border-radius: 16px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18); }
+.verified .art { width: 22px; }
+.theme-y2k_daisy .verified { color: var(--navy); }
+.report-page { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.report-page .quiet { align-self: center; font-size: 11px; background: rgba(251, 248, 239, 0.9); }
+.report-page .line-input { background: rgba(251, 248, 239, 0.95); padding-inline: 8px; }
+.report-page .form-note:empty { display: none; }
+.report-page .form-note { background: rgba(251, 248, 239, 0.95); padding: 3px 8px; }

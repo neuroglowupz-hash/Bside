@@ -1,0 +1,115 @@
+.wall { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 12px; }
+/* ───────── Writing ───────── */
+.writer-paper { display: flex; flex-direction: column; gap: 10px; padding: 18px 14px 14px; clip-path: var(--torn-a); background: var(--crinkle), var(--paper-bright); }
+/* A clip-path would clip the shadow too, so the shadow comes from the form. */
+.writer { filter: var(--cutout); position: relative; }
+.writer > .writer-paper.cut { filter: none; }
+.modes { display: flex; gap: 4px; }
+.modes button { flex: 1; font-size: 12.5px; min-height: 40px; padding: 6px 4px; background: #e6dcc2; border-radius: 8px 8px 2px 2px; white-space: nowrap; }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.writer textarea { width: 100%; resize: none; font: 24px/30px var(--hand); padding: 8px 10px; background: repeating-linear-gradient(transparent 0 29px, rgba(96, 124, 150, 0.3) 29px 30px) 0 8px; }
+.note-input.ticket { background: #f0dcae; border-radius: 8px; box-shadow: inset 0 0 0 3px #f0dcae, inset 0 0 0 4px rgba(59, 42, 32, 0.35); }
+.writer textarea.note-input.ticket { background: #f0dcae; }
+.writer textarea.note-input.postcard { background: #fdfbf3; box-shadow: inset 0 0 0 1px rgba(59, 42, 32, 0.25), inset 0 7px 0 #fdfbf3, inset 0 8px 0 rgba(181, 98, 107, 0.45); }
+.note-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.papers { display: flex; gap: 4px; }
+.papers button { padding: 4px 8px; min-height: 30px; border-bottom: 2px solid transparent; }
+.papers button[aria-pressed="true"] { border-bottom-color: var(--rose); font-weight: 700; }
+.send-row { display: flex; gap: 10px; align-items: flex-end; }
+
+/* Y2K: the paper comes out of a typewriter */
+.writer.typed .writer-paper { margin: 0 24px; padding-bottom: 46px; clip-path: var(--torn-b); }
+.typed .modes button { font-size: 11px; }
+.writer.typed .send-row { flex-direction: column; align-items: stretch; }
+.typewriter { width: 100%; margin-top: -34px; position: relative; z-index: 2; }
+
+/* Doodle pad */
+.pad canvas { width: 100%; aspect-ratio: 3 / 2; touch-action: none; cursor: crosshair; background: var(--crinkle), #f4ecd6; box-shadow: inset 0 0 0 1.5px rgba(59, 42, 32, 0.25); border-radius: 4px; }
+.inks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; }
+.ink { width: 30px; height: 30px; border-radius: 50% 46% 52% 48%; }
+.ink[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper-bright), 0 0 0 4px var(--ink); }
+.pad-action { font-size: 12px; min-height: 32px; padding: 4px 6px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ───────── What people left ───────── */
+.slips { columns: 2; column-gap: 12px; padding: 4px 2px 0; }
+.slips li { break-inside: avoid; position: relative; padding-bottom: 16px; }
+.slips li.wide { column-span: all; }
+.slip { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 14px 12px 10px; }
+.words { display: block; font: 21px/1.15 var(--hand); overflow-wrap: anywhere; }
+.signed { display: block; font-size: 10.5px; color: var(--ink-soft); padding-top: 8px; overflow-wrap: anywhere; }
+.slip-body { min-width: 0; }
+.scrap { clip-path: var(--torn-a); background: repeating-linear-gradient(transparent 0 23px, rgba(96, 124, 150, 0.25) 23px 24px) 0 12px, #fdf9ec; padding-block: 18px 14px; }
+.ticket { background: #edd69f; text-align: center; border-radius: 4px;
+  -webkit-mask: radial-gradient(circle 8px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 8px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.stub { font: italic 14px var(--serif); border-bottom: 1.5px dashed rgba(59, 42, 32, 0.45); margin-bottom: 8px; padding-bottom: 3px; }
+.postcard { background: var(--crinkle), #fdfaf0; padding: 18px 16px 12px; min-height: 104px; border-top: 6px solid transparent;
+  border-image: repeating-linear-gradient(135deg, #b5626b 0 10px, #fdfaf0 10px 18px, #33486b 18px 28px, #fdfaf0 28px 36px) 6; }
+.postcard .slip-body { padding-right: 62px; }
+.mini-stamp { position: absolute; width: 46px; right: 10px; top: 10px; rotate: 5deg; }
+.music { flex-direction: row; gap: 9px; align-items: flex-start; background: #d8ddc6; border-radius: 10px; font: 19px/1.15 var(--serif); }
+.music a, .music strong { font-weight: 400; overflow-wrap: anywhere; }
+.reel { width: 30px; height: 30px; flex: none; border-radius: 50%; background: radial-gradient(circle, #d8ddc6 0 12%, #b5626b 13% 36%, #2a241f 37%); }
+.drawing { background: #fdf9ec; padding: 8px 8px 10px; }
+.doodle-view { width: 100%; aspect-ratio: 3 / 2; }
+.drawing .signed { padding-top: 2px; }
+.pushpin { position: absolute; z-index: 2; width: 15px; height: 15px; top: -6px; left: calc(50% - 7px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f7b0a6, #b33a35 55%, #7a211f); box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.3); }
+
+/* ───────── Question of the week ───────── */
+.question { position: relative; text-align: center; padding: 22px 16px 14px; background: var(--crinkle), #fdf3c9; rotate: -1.2deg; }
+.question .pushpin { top: 2px; }
+.question-kicker { font-size: 12px; color: var(--ink-soft); }
+.question-text { font: italic 28px/1.15 var(--serif); margin: 6px 0 12px; overflow-wrap: anywhere; }
+.replying { font-size: 12.5px; display: flex; gap: 8px; align-items: baseline; justify-content: space-between; border-left: 3px solid var(--rose); padding-left: 8px; }
+.replying button { text-decoration: underline; min-height: 30px; }
+
+/* ───────── Time capsule ───────── */
+.capsule { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--crinkle), var(--paper-bright); border-radius: 4px; }
+.capsule-art { width: 74px; flex: none; rotate: -5deg; }
+.capsule-title { font: italic 22px/1.1 var(--serif); }
+.capsule-meta { font-size: 12.5px; color: var(--ink-soft); }
+.check.seal { font-size: 13px; }
+.slip.sealed { align-items: center; background: #f4ecd6; text-align: center; }
+.sealed-art { width: 90px; }
+
+/* ───────── Quick starts, actions, empty wall ───────── */
+.starters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.starters button { flex: none; font: 18px var(--hand); padding: 2px 10px; min-height: 34px; background: #f0e6cb; border-radius: 16px; }
+.asked { display: block; font: italic 13px/1.25 var(--serif); color: var(--ink-soft); border-bottom: 1px dashed rgba(59, 42, 32, 0.35); padding-bottom: 4px; margin-bottom: 6px; }
+.slip-actions { display: flex; justify-content: center; gap: 4px; position: relative; z-index: 1; }
+.slip-actions button { font-size: 11px; min-height: 32px; padding: 2px 8px; margin-top: 4px; background: rgba(251, 248, 239, 0.88); border-radius: 3px; }
+.empty-wall { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 18px; background: rgba(251, 248, 239, 0.9); border: 1.5px dashed rgba(59, 42, 32, 0.35); }
+.empty-wall p { font: italic 19px var(--serif); }
+.blank-slip { width: 90px; height: 64px; rotate: -5deg; background: repeating-linear-gradient(transparent 0 13px, rgba(96, 124, 150, 0.35) 13px 14px), #fdf9ec; box-shadow: 0 4px 9px rgba(0, 0, 0, 0.18); }
+
+/* ───────── "Your turn" ───────── */
+.your-turn { padding: 18px 14px 6px; text-align: center; background: var(--crinkle), var(--paper-bright); border-radius: 8px; }
+.your-turn h3 { font: italic 30px var(--serif); }
+.your-turn p { font-size: 13px; margin-bottom: 12px; }
+.your-turn .claim { text-align: left; }
+.your-turn > .claim > .pass { filter: none; }
+
+/* ───────── Friends' roll ───────── */
+.roll { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.roll-note { font-size: 13px; text-align: center; align-self: center; padding: 2px 10px; background: rgba(251, 248, 239, 0.9); }
+.reel-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: 8px 4px 16px; min-width: 0; align-items: flex-start; }
+.reel-row li { flex: none; width: 136px; scroll-snap-align: start; }
+.roll-shot { background: var(--paper-bright); padding: 7px 7px 6px; }
+.reel-row li:nth-child(odd) .roll-shot { rotate: 2deg; } .reel-row li:nth-child(even) .roll-shot { rotate: -2.5deg; }
+.roll-shot .shot { display: block; aspect-ratio: 1 / 1; }
+.roll-shot figcaption { padding-top: 4px; text-align: center; }
+.roll-caption { display: block; font: 18px/1.1 var(--hand); overflow-wrap: anywhere; }
+.roll-shot .signed { padding-top: 2px; font-size: 9.5px; }
+.developing .shot { background: linear-gradient(150deg, #6a5a4c, #2f2823 55%, #55453a); }
+.developing img { filter: blur(7px) sepia(0.6) brightness(0.7); }
+.developing figcaption { font: 17px var(--hand); }
+.roll-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 176px; font-size: 12px; cursor: pointer; background: var(--paper-bright); position: relative; text-align: center; padding: 8px; }
+.roll-add::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed rgba(59, 42, 32, 0.4); }
+.roll-add > span { font: 46px/1 var(--serif); }
+.roll-add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.roll-add:focus-within { outline: 2px dashed var(--navy); outline-offset: 3px; }
+.roll-form { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--paper-bright); max-width: 280px; width: 100%; align-self: center; }
+.roll-form .shot { display: block; aspect-ratio: 4 / 4; }
+.roll-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.roll .form-note:not(:empty) { align-self: center; background: rgba(251, 248, 239, 0.92); padding: 4px 10px; text-align: center; }
+.waiting-tag { font-size: 11px; text-align: center; margin-top: 6px; padding: 3px 6px; background: #f3e3a9; }
