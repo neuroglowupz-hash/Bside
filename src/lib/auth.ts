@@ -48,12 +48,20 @@ type AuthError = { code?: string; status?: number; message?: string } | null | u
 
 export function authMessage(error: AuthError): string {
   const about = `${error?.code ?? ""} ${error?.message ?? ""}`;
-  if (/identity_already_exists|email_exists|already.*(linked|registered)/i.test(about)) {
-    return "That account already has a bside page. Use another Google account or email.";
+  if (/identity_already_exists|email_exists|already.*(linked|registered|exists)/i.test(about)) {
+    return "That email already has an account. Log in instead.";
   }
-  if (/otp_disabled|signups not allowed/i.test(about)) return "No page is locked to that email.";
+  if (/invalid_credentials|invalid login/i.test(about)) return "Wrong email or password.";
+  if (/email_not_confirmed/i.test(about)) return "Confirm your email first. Tap the link we sent you.";
+  if (/email_address_not_authorized|not authorized/i.test(about)) return "This site cannot send email to that address yet. Your page is still saved on this phone.";
+  if (/weak_password|password should/i.test(about)) return "Pick a longer password, at least 8 characters.";
+  if (/same_password/i.test(about)) return "That is already your password.";
+  if (/email_address_invalid|unable to validate email|invalid format/i.test(about)) return "That email address does not look right.";
+  if (/signup_disabled|email_provider_disabled|provider is not enabled/i.test(about)) return "Email sign-up is switched off for this site.";
+  if (/otp_disabled|signups not allowed/i.test(about)) return "There is no account for that email.";
   if (/otp_expired|expired|invalid.*token/i.test(about)) return "That code or link has expired or was used. Send a new one.";
-  if (/manual_linking/i.test(about)) return "Google locking is not switched on yet. Use email for now.";
+  if (/manual_linking/i.test(about)) return "Google is not switched on yet. Use email.";
+  if (/over_email_send_rate_limit|email rate/i.test(about)) return "Too many emails were sent. Try again in an hour.";
   if (error?.status === 429 || /rate.?limit/i.test(about)) return "Too many tries just now. Wait a few minutes.";
   return "That did not work. Check your connection and try again.";
 }
@@ -89,4 +97,59 @@ export async function checkCode(mode: SignInMode, email: string, token: string) 
   if (error) return authMessage(error);
   if (mode === "secure") await auth.refreshSession();
   return "";
+}
+
+/* ───────── Email and password ───────── */
+
+/** "done": signed in. "code": an email was sent and must be confirmed first. */
+export type SignResult =
+  | { status: "done" }
+  | { status: "code"; kind: "signup" | "email_change" }
+  | { status: "error"; message: string };
+
+const failed = (error: AuthError): SignResult => ({ status: "error", message: authMessage(error) });
+
+export async function setPassword(password: string): Promise<SignResult> {
+  const { error } = await supabase().auth.updateUser({ password });
+  return error ? failed(error) : { status: "done" };
+}
+
+/**
+ * Make an email account. If this phone already has a quiet account, the email is
+ * added to it, so the page and its notes stay where they are.
+ */
+export async function signUp(email: string, password: string): Promise<SignResult> {
+  const auth = supabase().auth;
+  const options = { emailRedirectTo: back() };
+  const { data: session } = await auth.getSession();
+  const user = session.session?.user;
+  if (user && !user.is_anonymous) return { status: "error", message: "You are already signed in." };
+  if (user) {
+    const { error } = await auth.updateUser({ email }, options);
+    if (error) return failed(error);
+    // With "Confirm email" off the account is real at once.
+    await auth.refreshSession();
+    const now = (await auth.getUser()).data.user;
+    return now && !now.is_anonymous ? setPassword(password) : { status: "code", kind: "email_change" };
+  }
+  const { data, error } = await auth.signUp({ email, password, options });
+  if (error) return failed(error);
+  if (data.session) return { status: "done" };
+  // Supabase hides that an address is taken by sending back a user with no identities.
+  if (data.user && data.user.identities?.length === 0) return failed({ code: "email_exists" });
+  return { status: "code", kind: "signup" };
+}
+
+export async function confirmSignUp(kind: "signup" | "email_change", email: string, token: string, password: string): Promise<SignResult> {
+  const auth = supabase().auth;
+  const { error } = await auth.verifyOtp({ email, token, type: kind });
+  if (error) return failed(error);
+  if (kind === "signup") return { status: "done" };
+  await auth.refreshSession();
+  return setPassword(password);
+}
+
+export async function logIn(email: string, password: string): Promise<SignResult> {
+  const { error } = await supabase().auth.signInWithPassword({ email, password });
+  return error ? failed(error) : { status: "done" };
 }

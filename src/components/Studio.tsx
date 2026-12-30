@@ -8,7 +8,7 @@ import { Sheet } from "./Sheet";
 import { BadgePanel } from "./BadgePanel";
 import { Invites } from "./Invites";
 import { PageTools } from "./PageTools";
-import { SignIn } from "./SignIn";
+import { AccountForm, type AccountMode } from "./AccountForm";
 import { SongPicker } from "./SongPicker";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Fold, FriendsTab } from "./studio/FriendsTab";
@@ -106,7 +106,7 @@ export function Studio() {
   const [bundle, setBundle] = useState<ProfileBundle | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [published, setPublished] = useState(false);
-  const [returning, setReturning] = useState(false);
+  const [form, setForm] = useState<AccountMode>("signup");
   const [existing, setExisting] = useState<ProfileBundle | null>(null);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [tab, setTab] = useState<Tab>("photos");
@@ -134,7 +134,6 @@ export function Studio() {
   async function arrive(user: { id: string; is_anonymous?: boolean; email?: string | null }) {
     const who = await freshAccount(user);
     setAccount(who);
-    setReturning(false);
     const own = await loadOwn(who.id);
     const draft = readDraft();
     if (own) {
@@ -292,7 +291,7 @@ export function Studio() {
       setItem(DEMO_SECURED, "yes");
       setAccount({ id: DEMO_ID, secured: true, email });
     }
-    setMessage("Locked. This page is yours.");
+    setMessage("Signed in. Your page is yours.");
   };
 
   const preview = useMemo<ProfileBundle | null>(() => {
@@ -325,21 +324,6 @@ export function Studio() {
   }, [tab, view, later?.profile.theme, later?.photos.length, later?.profile.photo_layout]);
 
   if (!bundle || !preview || !later) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your scrapbook"}</p></main>;
-
-  if (returning) {
-    return (
-      <main className="studio-plain">
-        <div>
-          <SignIn mode="return" demo={!isLive} onDone={(email) => {
-            setReturning(false);
-            if (!isLive) setMessage(readPublished() ? "" : "Demo: there is no locked page on this device yet.");
-            else setMessage(`Signed in as ${email}.`);
-          }} />
-          <button type="button" className="quiet back" onClick={() => setReturning(false)}>Back to your page</button>
-        </div>
-      </main>
-    );
-  }
 
   const { profile, photos, entries, roll } = bundle;
   const change = (next: (b: ProfileBundle) => ProfileBundle) => {
@@ -524,7 +508,7 @@ export function Studio() {
               <div className="save-actions">
                 <button type="button" className="stamp-button" onClick={() => copy(`Sign my wall: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
                 <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
-                {!account?.secured && <button type="button" className="paper-button" onClick={() => jump("more")}>Keep it with an email</button>}
+                {!account?.secured && <button type="button" className="paper-button" onClick={() => jump("more")}>Sign up to keep it</button>}
               </div>
             </div>
           )}
@@ -626,19 +610,16 @@ export function Studio() {
 
           {tab === "more" && (
             <>
-              {published && account && !account.secured && !profile.suspended && <SignIn mode="secure" demo={!isLive} onDone={locked} />}
-              {account?.secured && (
+              {account?.secured ? (
                 <section className="panel">
                   <h2>Your account</h2>
-                  <p className="locked">Locked to you{account.email ? `, ${account.email}` : ""}. You can edit it from any phone.</p>
+                  <p className="locked">Signed in{account.email ? ` as ${account.email}` : ""}. You can edit your page from any phone.</p>
+                  <a className="quiet" href="/signup">Password and account</a>
                   {isLive && <button type="button" className="quiet" onClick={signOut}>Sign out</button>}
                 </section>
-              )}
-              {!published && !account?.secured && (
+              ) : !profile.suspended && (
                 <section className="panel">
-                  <h2>Your account</h2>
-                  <p className="hint">You do not need one to publish. You can add your email after.</p>
-                  <button type="button" className="paper-button" onClick={() => setReturning(true)}>I already have a page</button>
+                  <AccountForm mode={form} demo={!isLive} onSwitch={setForm} onDone={locked} />
                 </section>
               )}
               {published && (

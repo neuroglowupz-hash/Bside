@@ -405,3 +405,20 @@
 
 /* A details box must stay a block, or it cannot close in every browser. */
 .maker .fold { display: block; }
+
+/* ───────── Sign up and log in ───────── */
+.top { display: flex; align-items: center; gap: 14px; padding: 0 4px; }
+.top .wordmark { flex: 1; text-align: left; }
+.top a { font-size: 13px; text-underline-offset: 3px; }
+.top .paper-button { display: grid; place-items: center; min-height: 38px; padding: 4px 14px; text-decoration: none; }
+.account-screen { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; background: #ece5d0; }
+.account-screen .wordmark { font: italic 34px var(--serif); text-decoration: none; }
+.account-card { width: min(390px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; background: var(--paper-bright); border-radius: 14px; box-shadow: 0 10px 28px rgba(60, 40, 15, 0.18); }
+.account { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.account h2 { font-size: 28px; font-style: italic; }
+.account .box { width: 100%; min-height: 46px; padding: 8px 12px; font-size: 16px; color: var(--ink); background: #fff; border: 1.5px solid rgba(59, 42, 32, 0.28); border-radius: 8px; }
+.account .stamp-button { display: grid; place-items: center; text-decoration: none; }
+.account .quiet { align-self: center; }
+.account .form-note:empty { display: none; }
+.account .form-note { color: #94302b; }
+.warn a { font-weight: 700; }

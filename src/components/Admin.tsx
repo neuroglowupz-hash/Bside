@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { SignIn } from "./SignIn";
+import { AccountForm } from "./AccountForm";
 import { adminAct, adminOverview, type AdminAction, type Overview } from "@/lib/admin";
 import { ready } from "@/lib/device";
 import { isLive } from "@/lib/supabase";
@@ -54,7 +54,7 @@ export function Admin() {
       <main className="studio-plain">
         <div>
           <p className="loading">This page is for the site admin.</p>
-          <SignIn mode="return" demo={!isLive} onDone={load} />
+          <AccountForm mode="login" demo={!isLive} onDone={load} />
         </div>
       </main>
     );

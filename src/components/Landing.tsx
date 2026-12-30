@@ -15,7 +15,11 @@ export function Landing() {
   return (
     <Stage theme="open_journal">
       <div className="landing">
-        <p className="wordmark">bside</p>
+        <header className="top">
+          <p className="wordmark">bside</p>
+          <a href="/login">Log in</a>
+          <a className="paper-button" href="/signup">Sign up</a>
+        </header>
         <div className="hero-collage" aria-hidden="true">
           <Art svg={satinBow()} className="hero-bow" />
           <div className="hero-strip cut">
@@ -34,17 +38,14 @@ export function Landing() {
         <p className="lede">A living digital scrapbook for your favorite memories, pinned song, and a paper wall your friends can sign.</p>
         <ClaimBar />
         <p className="try-first">
-          No account and no password. Build your page, then publish it.
-          <a className="paper-button" href="/edit">Start building</a>
+          No account needed to start.
+          <a className="paper-button" href="/edit">Make my page</a>
         </p>
 
         <ul className="perks">
-          <li className="cut"><strong>Friendship quiz</strong> Who knows you best? Friends play once and share their score.</li>
-          <li className="cut"><strong>Slam book</strong> The school classic: your friends fill in the blanks about you.</li>
-          <li className="cut"><strong>Time capsule</strong> Friends seal notes that open on the day you pick.</li>
-          <li className="cut"><strong>Question of the week</strong> Ask one, and watch the answers land on your wall.</li>
-          <li className="cut"><strong>Friends&rsquo; roll</strong> They add photos that develop overnight, once you say yes.</li>
-          <li className="cut"><strong>Story cards</strong> Turn any note into a story with your link on it.</li>
+          <li className="cut"><strong>Photos and a song</strong> Up to nine pictures and the track you play on repeat.</li>
+          <li className="cut"><strong>A wall friends sign</strong> Notes, doodles and slam book pages, once you say yes.</li>
+          <li className="cut"><strong>A friendship quiz</strong> Who knows you best? Friends share their score.</li>
         </ul>
 
         <div className="peek">
