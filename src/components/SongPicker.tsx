@@ -41,6 +41,8 @@ export function SongPicker({ song, onChange }: { song: PinnedSong | null; onChan
     onChange({ url: found.url, title: found.title, artist: found.artist, art: null });
     setText("");
     setMessage("Song added.");
+    // Put the keyboard away so the song shows in the preview.
+    (document.activeElement as HTMLElement | null)?.blur();
   }
 
   async function use(value: string) {
