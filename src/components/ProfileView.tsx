@@ -85,7 +85,7 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
         )}
         {theme === "open_journal" && photos.length > 0 && <Art svg={clover()} className="stick stick-clover" />}
         {photos.length > 0 ? (
-          <Photos photos={photos} layout={profile.photo_layout} theme={theme} filter={profile.analog_filter} stickers={stickers} dateStamp={profile.date_stamp} />
+          <Photos photos={photos} layout={profile.photo_layout} theme={theme} filter={profile.photo_filter ?? (profile.analog_filter ? "warm" : "none")} stickers={stickers} dateStamp={profile.date_stamp} />
         ) : (
           <div className="no-photos cut">
             <span className="tape" />

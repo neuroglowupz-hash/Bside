@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { LINK_KINDS } from "./Links";
 import { ProfileView } from "./ProfileView";
 import { ShareModal } from "./ShareModal";
@@ -8,19 +8,18 @@ import { Sheet } from "./Sheet";
 import { BadgePanel } from "./BadgePanel";
 import { Invites } from "./Invites";
 import { PageTools } from "./PageTools";
-import { QuizEditor } from "./QuizEditor";
 import { SignIn } from "./SignIn";
 import { SongPicker } from "./SongPicker";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { WallNote } from "./WallNote";
+import { Fold, FriendsTab } from "./studio/FriendsTab";
+import { PhotoEditor } from "./studio/PhotoEditor";
 import {
   blankProfile, clearDemoInbox, clearDraft, isUsernameFree, loadOwn, publishPage, readDemoRoll, readDemoWall, readDraft,
   readPublished, sortEntries, writeDraft, writePublished,
 } from "@/lib/data";
 import { freshAccount, quietOwnerId, returnedProblem, toAccount, type Account } from "@/lib/auth";
-import { dayToIso, isAhead, isoToDay, shortDate } from "@/lib/dates";
+import { isAhead, isoToDay } from "@/lib/dates";
 import { cannotKeep, getItem, ready, removeItem, setItem } from "@/lib/device";
-import { hasProfanity } from "@/lib/safety";
 import { blobToDataUrl, compressPhoto } from "@/lib/image";
 import { readCounts, readScores, weekRecap } from "@/lib/extras";
 import { drawStoryCard, drawWallPoster } from "@/lib/storyCard";
@@ -28,29 +27,48 @@ import { isLive, supabase } from "@/lib/supabase";
 import { pageLink } from "@/lib/site";
 import { cleanQuiz } from "@/lib/quiz";
 import { cleanUsername, usernameProblem } from "@/lib/username";
-import { GOLD_STAR_NOTES, NOW_FIELDS, STICKERS, type Photo, type Profile, type ProfileBundle, type RollPhoto, type StickerId, type WallEntry } from "@/lib/types";
+import { GOLD_STAR_NOTES, MAX_PHOTOS, NOW_FIELDS, STICKERS, type Photo, type Profile, type ProfileBundle, type RollPhoto, type StickerId, type WallEntry } from "@/lib/types";
 
 const DEMO_ID = "demo-owner";
 /** Before publishing, the page has no account yet. */
 const DEVICE_ID = "on-this-device";
 const PUBLISH_PENDING = "bside:publish";
 const DEMO_SECURED = "bside:demo:secured";
-const QUESTIONS = [
-  "Which song reminds you of me?",
-  "What is our funniest memory?",
-  "Where should we go next?",
-  "Describe me in three words.",
-  "What did you think when we first met?",
-  "What would you write in my yearbook?",
-  "Which food should I never cook again?",
-  "What do I always say?",
-  "One thing you never told me?",
-  "Which movie character am I?",
-  "What should I do this year?",
-  "When did I last make you laugh?",
-  "What do you miss about school?",
-];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+type Tab = "photos" | "about" | "look" | "song" | "friends" | "more";
+const TABS: { id: Tab; name: string }[] = [
+  { id: "photos", name: "Photos" },
+  { id: "about", name: "About" },
+  { id: "look", name: "Look" },
+  { id: "song", name: "Song" },
+  { id: "friends", name: "Friends" },
+  { id: "more", name: "More" },
+];
+/** The part of the page each tab changes, so the small preview can show it. */
+const SHOWS: Record<Tab, string> = { photos: ".collage", about: ".who", look: "", song: ".song-wrap", friends: ".question, .wall", more: "" };
+
+/** The page as visitors will see it. Memoised so typing stays quick. */
+const Live = memo(function Live({ bundle }: { bundle: ProfileBundle }) {
+  return (
+    <Sheet key={bundle.profile.theme} theme={bundle.profile.theme}>
+      <ProfileView bundle={bundle} keep={false} />
+    </Sheet>
+  );
+});
+
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia?.("(min-width: 900px)");
+    if (!query) return;
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return wide;
+}
 
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
@@ -84,15 +102,6 @@ function withInbox(bundle: ProfileBundle): ProfileBundle {
   return { ...bundle, entries: sortEntries([...notes, ...published.entries]), roll: [...shots, ...published.roll] };
 }
 
-function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <fieldset className="panel" id={id}>
-      <legend>{title}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
 export function Studio() {
   const [bundle, setBundle] = useState<ProfileBundle | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
@@ -100,16 +109,15 @@ export function Studio() {
   const [returning, setReturning] = useState(false);
   const [existing, setExisting] = useState<ProfileBundle | null>(null);
   const [view, setView] = useState<"edit" | "preview">("edit");
+  const [tab, setTab] = useState<Tab>("photos");
+  const [adding, setAdding] = useState(false);
+  const mini = useRef<HTMLDivElement>(null);
+  const wide = useWide();
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   const [story, setStory] = useState(false);
-  const [peeking, setPeeking] = useState<string[]>([]);
-  const [locking, setLocking] = useState(false);
-  /** The delete button that was tapped once and waits for the second tap. */
-  const [sure, setSure] = useState("");
-  const [replies, setReplies] = useState<Record<string, string>>({});
   const [poster, setPoster] = useState(false);
   const [nameCheck, setNameCheck] = useState<{ kind: "" | "free" | "no"; text: string }>({ kind: "", text: "" });
   const wanted = published ? "" : (bundle?.profile.username ?? "");
@@ -222,7 +230,7 @@ export function Studio() {
     const name = page.profile.username;
     const problem = usernameProblem(name);
     if (problem) {
-      jump("panel-about");
+      jump("about");
       return setMessage(`Pick your username under About you. ${problem}`);
     }
     setSaving(true);
@@ -257,7 +265,7 @@ export function Studio() {
       setMessage(published ? "Saved. Your page is up to date." : "Published.");
     } catch (err) {
       const why = err instanceof Error ? err.message : "The page did not save. Try again.";
-      if (/username|name is reserved/i.test(why)) jump("panel-about");
+      if (/username|name is reserved/i.test(why)) jump("about");
       setMessage(why);
     } finally {
       publishing.current = false;
@@ -265,9 +273,10 @@ export function Studio() {
     }
   }
 
-  function jump(id: string) {
+  function jump(next: Tab) {
+    setTab(next);
     setView("edit");
-    window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+    window.scrollTo({ top: 0 });
   }
 
   const show = (next: "edit" | "preview") => {
@@ -286,7 +295,36 @@ export function Studio() {
     setMessage("Locked. This page is yours.");
   };
 
-  if (!bundle) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your scrapbook"}</p></main>;
+  const preview = useMemo<ProfileBundle | null>(() => {
+    if (!bundle) return null;
+    const { profile, photos, entries, roll } = bundle;
+    const approved = entries.filter((e) => e.is_approved);
+    return {
+      quiz: bundle.quiz,
+      counts: bundle.counts,
+      profile: { ...profile, username: profile.username || "yourname" },
+      photos,
+      entries: approved.filter((e) => !isAhead(e.opens_at)),
+      sealed: approved.filter((e) => isAhead(e.opens_at)).length,
+      roll: roll.filter((p) => p.is_approved && !isAhead(p.shows_at)),
+      developing: roll.filter((p) => p.is_approved && isAhead(p.shows_at)).length,
+    };
+  }, [bundle]);
+  const later = useDeferredValue(preview);
+
+  // Bring the part being edited into the small preview.
+  useEffect(() => {
+    const box = mini.current;
+    if (!box) return;
+    const id = window.setTimeout(() => {
+      const part = SHOWS[tab] ? box.querySelector(SHOWS[tab]) : null;
+      const top = part ? box.scrollTop + part.getBoundingClientRect().top - box.getBoundingClientRect().top - 8 : 0;
+      box.scrollTo?.({ top: Math.max(0, top), behavior: "smooth" });
+    }, 60);
+    return () => window.clearTimeout(id);
+  }, [tab, view, later?.profile.theme, later?.photos.length, later?.profile.photo_layout]);
+
+  if (!bundle || !preview || !later) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your scrapbook"}</p></main>;
 
   if (returning) {
     return (
@@ -309,32 +347,46 @@ export function Studio() {
     setDirty(true);
   };
   const set = (patch: Partial<Profile>) => change((b) => ({ ...b, profile: { ...b.profile, ...patch } }));
+  // Places are always 1, 2, 3 and so on, in the order shown.
   const setPhotos = (next: (list: Photo[]) => Photo[]) =>
-    change((b) => ({ ...b, photos: next(b.photos).sort((a, z) => a.position - z.position) }));
-  const ask = (question: string) => set({ question, question_set_at: question ? new Date().toISOString() : null });
+    change((b) => ({ ...b, photos: next(b.photos).map((p, i) => ({ ...p, position: i + 1 })) }));
 
+  /** Shrinks one photo and hands it on. Returns why it failed, or "". */
   async function pick(file: File | undefined, use: (url: string, taken: string | null) => void) {
-    if (!file) return;
+    if (!file) return "";
     setMessage("Shrinking your photo");
     try {
       const taken = file.lastModified ? isoToDay(new Date(file.lastModified).toISOString()) : null;
       use(await blobToDataUrl(await compressPhoto(file)), taken);
       setMessage("Photo added.");
+      return "";
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "That photo could not be read.");
+      const why = err instanceof Error ? err.message : "That photo could not be read.";
+      setMessage(why);
+      return why;
     }
   }
 
-  /** Pick up to three at once; they fill the empty places in order. */
-  async function pickMany(files: FileList | null) {
-    const free = ([1, 2, 3] as const).filter((n) => !photos.some((p) => p.position === n));
-    const chosen = Array.from(files ?? []).slice(0, free.length);
-    for (let i = 0; i < chosen.length; i++) {
-      const position = free[i];
-      await pick(chosen[i], (url, taken) =>
-        setPhotos((list) => [...list.filter((p) => p.position !== position), { id: `new-${position}-${Date.now()}`, image_url: url, caption: "", position, taken_on: taken }]));
+  const newId = () => `new-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  async function addPhotos(files: FileList | null) {
+    const chosen = Array.from(files ?? []);
+    const room = MAX_PHOTOS - photos.length;
+    if (!chosen.length) return;
+    setAdding(true);
+    let failed = "";
+    for (const file of chosen.slice(0, room)) {
+      await pick(file, (url, taken) => setPhotos((list) => (list.length >= MAX_PHOTOS ? list : [...list, { id: newId(), image_url: url, caption: "", position: 0, taken_on: taken }])))
+        .then((why) => { failed = why || failed; });
     }
+    setAdding(false);
+    if (failed) setMessage(failed);
+    else if (chosen.length > room) setMessage(`A page holds ${MAX_PHOTOS} photos, so only ${room} were added.`);
+    else setMessage("");
   }
+
+  const replacePhoto = (file: File | undefined, id: string) =>
+    pick(file, (url, taken) => setPhotos((list) => list.map((p) => (p.id === id ? { ...p, id: newId(), image_url: url, taken_on: taken } : p))));
 
   /** Demo changes to the inbox are written at once, like live ones. */
   function keepDemoInbox(nextEntries: WallEntry[], nextRoll: RollPhoto[]) {
@@ -394,349 +446,250 @@ export function Studio() {
     set({ stickers: on ? profile.stickers.filter((s) => s !== id) : [...profile.stickers, id] });
   };
 
-  const waitingNotes = entries.filter((e) => !e.is_approved);
-  const waitingPhotos = roll.filter((p) => !p.is_approved);
-  const waiting = waitingNotes.length + waitingPhotos.length;
-  const steps = [
-    { done: photos.length > 0, name: "Add a photo", panel: "panel-photos" },
-    { done: !!profile.display_name, name: "Add your name", panel: "panel-about" },
-    { done: !!profile.pinned_song?.title, name: "Pin a song", panel: "panel-song" },
-    { done: !!profile.question, name: "Ask a question", panel: "panel-question" },
-  ];
-  const left = steps.filter((s) => !s.done).length;
-  const stale = !!profile.question_set_at && Date.now() - Date.parse(profile.question_set_at) > 7 * 86_400_000;
-
+  const waiting = entries.filter((e) => !e.is_approved).length + roll.filter((p) => !p.is_approved).length;
   const approved = entries.filter((e) => e.is_approved);
-  const preview: ProfileBundle = {
-    quiz: bundle.quiz,
-    counts: bundle.counts,
-    profile: { ...profile, username: profile.username || "yourname" },
-    photos,
-    entries: approved.filter((e) => !isAhead(e.opens_at)),
-    sealed: approved.filter((e) => isAhead(e.opens_at)).length,
-    roll: roll.filter((p) => p.is_approved && !isAhead(p.shows_at)),
-    developing: roll.filter((p) => p.is_approved && isAhead(p.shows_at)).length,
+  const status = message || (published ? (dirty ? "You have changes to save." : "") : "Kept on this phone until you publish.");
+
+  const stats = () => {
+    const scores = isLive ? (bundle.scores ?? []) : readScores(profile.username);
+    const counts = isLive ? (bundle.counts ?? { visits: 0, planes: 0 }) : readCounts(profile.username);
+    const week = weekRecap(entries, scores, counts);
+    return (
+      <div className="recap" aria-label="Your page so far">
+        <div><strong>{week.notes}</strong>notes this week</div>
+        <div><strong>{week.players}</strong>quiz tries</div>
+        <div><strong>{week.planes}</strong>paper planes</div>
+        <div><strong>{week.visits}</strong>visits</div>
+      </div>
+    );
   };
 
   return (
-    <main className={`studio show-${view}`}>
-      <div className="studio-tabs" role="group" aria-label="View">
-        <button type="button" aria-pressed={view === "edit"} onClick={() => show("edit")}>Edit</button>
-        <button type="button" aria-pressed={view === "preview"} onClick={() => show("preview")}>Preview</button>
-      </div>
+    <main className="maker">
+      {view === "preview" && !wide && (
+        <div className="full-preview">
+          <button type="button" className="stamp-button back-to-edit" onClick={() => show("edit")}>Back to editing</button>
+          <div className="preview" aria-label="Full preview">
+            <Live bundle={later} />
+          </div>
+        </div>
+      )}
 
-      <div className="editor">
-        <h1>Your studio</h1>
-        {!published && <p className="demo-note">No account needed. Your page is kept on this device as you build it.</p>}
-        {profile.suspended && <p className="demo-note">The site has suspended this page, so visitors cannot see it.</p>}
-        {published && account && !account.secured && !profile.suspended && (
-          justPublished || locking
-            ? <SignIn mode="secure" demo={!isLive} onDone={locked} />
-            : (
-              <div className="lock-teaser">
-                <span>Your page is only editable in this browser.</span>
-                <button type="button" className="paper-button" onClick={() => setLocking(true)}>Lock it</button>
+      <div className="maker-edit" hidden={view === "preview" && !wide}>
+        <div className="dock">
+          <header className="dock-bar">
+            <a className="wordmark" href="/">bside</a>
+            <span className="dock-name">{profile.username ? `@${profile.username}` : "your page"}</span>
+            {published && !dirty
+              ? <a className="dock-link" href={`/${profile.username}`}>View page</a>
+              : <span className="dock-link quiet-link">{published ? "Unsaved" : "Draft"}</span>}
+          </header>
+          {!wide && (
+            <button type="button" className="mini-wrap" onClick={() => show("preview")} aria-label="See the full page">
+              <div className="mini" ref={mini}>
+                <div className="mini-page" inert>
+                  <Live bundle={later} />
+                </div>
               </div>
-            )
-        )}
-        {published && account?.secured && <p className="locked">Locked to you{account.email ? `, ${account.email}` : ""}. You can edit it from any phone.</p>}
-        {!published && !account?.secured && (
-          <button type="button" className="quiet" onClick={() => setReturning(true)}>I already have a page</button>
-        )}
-        {!isLive && <p className="hint">Demo mode: publishing is pretend, and nothing leaves this device.</p>}
-
-        {existing && (
-          <div className="live-card">
-            <p><strong>bside.in/{profile.username}</strong> is already online. A newer page is still waiting on this device.</p>
-            <div className="save-actions">
-              <button type="button" className="stamp-button" onClick={() => publish({ ...existing, profile: { ...existing.profile, id: uid!, username: profile.username } }, uid)}>Publish the newer one</button>
-              <button type="button" className="paper-button" onClick={() => { removeItem(PUBLISH_PENDING); clearDraft(); setExisting(null); }}>Keep what is online</button>
-            </div>
-          </div>
-        )}
-
-        {waiting > 0 && (
-          <button type="button" className="inbox-note" onClick={() => jump(waitingNotes.length ? "panel-wall" : "panel-roll")}>
-            {waiting} {waiting === 1 ? "thing from a friend is" : "things from friends are"} waiting for your yes
-          </button>
-        )}
-
-        {published && (() => {
-          const scores = isLive ? (bundle.scores ?? []) : readScores(profile.username);
-          const counts = isLive ? (bundle.counts ?? { visits: 0, planes: 0 }) : readCounts(profile.username);
-          const week = weekRecap(entries, scores, counts);
-          return (
-            <div className="recap" aria-label="Your page so far">
-              <div><strong>{week.notes}</strong>notes this week</div>
-              <div><strong>{week.players}</strong>quiz tries</div>
-              <div><strong>{week.planes}</strong>paper planes</div>
-              <div><strong>{week.visits}</strong>visits</div>
-            </div>
-          );
-        })()}
-
-        {left > 0 && (
-          <div className="checklist">
-            <p>{4 - left} of 4 done</p>
-            {steps.filter((s) => !s.done).map((s) => (
-              <button key={s.panel} type="button" onClick={() => jump(s.panel)}>{s.name}</button>
-            ))}
-          </div>
-        )}
-
-        {justPublished && !dirty && (
-          <div className="live-card">
-            <p><strong>bside.in/{profile.username}</strong> is ready. Now get friends on your wall.</p>
-            <div className="save-actions">
-              <button type="button" className="stamp-button" onClick={() => copy(`Sign my wall: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
-              <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
-            </div>
-          </div>
-        )}
-
-        <Panel id="panel-theme" title="Theme">
-          <ThemeSwitcher value={profile.theme} onChange={(theme) => set({ theme })} />
-        </Panel>
-
-        <Panel id="panel-photos" title="Photos">
-          {photos.length < 3 && (
-            <label className="paper-button pick-many">
-              Add photos (up to {3 - photos.length})
-              <input type="file" accept="image/*" multiple onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
-            </label>
-          )}
-          {([1, 2, 3] as const).map((position) => {
-            const photo = photos.find((p) => p.position === position);
-            return (
-              <div key={position} className="slot">
-                <label className="slot-pic">
-                  {photo ? <img decoding="sync" src={photo.image_url} alt="" /> : <span>Add</span>}
-                  <input type="file" accept="image/*" aria-label={`Photo ${position}`} onChange={(e) => {
-                    pick(e.target.files?.[0], (url, taken) =>
-                      setPhotos((list) => [...list.filter((p) => p.position !== position), { id: `new-${position}-${Date.now()}`, image_url: url, caption: photo?.caption ?? "", position, taken_on: taken }]));
-                    e.target.value = "";
-                  }} />
-                </label>
-                <input className="slot-caption" value={photo?.caption ?? ""} disabled={!photo} maxLength={60} placeholder="handwritten caption" aria-label={`Caption for photo ${position}`}
-                  onChange={(e) => setPhotos((list) => list.map((p) => (p.position === position ? { ...p, caption: e.target.value } : p)))} />
-                <button type="button" className="quiet" disabled={!photo} onClick={() => setPhotos((list) => list.filter((p) => p.position !== position))}>Remove</button>
-              </div>
-            );
-          })}
-          <div className="choice" role="group" aria-label="Photo layout">
-            <button type="button" aria-pressed={profile.photo_layout === "polaroid"} onClick={() => set({ photo_layout: "polaroid" })}>Polaroid</button>
-            <button type="button" aria-pressed={profile.photo_layout === "film_strip"} onClick={() => set({ photo_layout: "film_strip" })}>Film strip</button>
-          </div>
-          <label className="check"><input type="checkbox" checked={profile.analog_filter} onChange={(e) => set({ analog_filter: e.target.checked })} /> Warm film filter</label>
-          <label className="check"><input type="checkbox" checked={profile.date_stamp} onChange={(e) => set({ date_stamp: e.target.checked })} /> Old camera date on photos</label>
-        </Panel>
-
-        <Panel id="panel-about" title="About you">
-          <label className="field">Username
-            <span className="with-prefix">bside.in/<input value={profile.username} autoCapitalize="none" spellCheck={false} onChange={(e) => set({ username: cleanUsername(e.target.value) })} /></span>
-          </label>
-          {!published && <p className={`name-check ${nameCheck.kind}`} role="status">{nameCheck.text}</p>}
-          <label className="field">Display name
-            <input value={profile.display_name} maxLength={40} autoComplete="name" onChange={(e) => set({ display_name: e.target.value })} />
-          </label>
-          <label className="field">Status line or lyric
-            <input value={profile.status_text} maxLength={80} onChange={(e) => set({ status_text: e.target.value })} />
-          </label>
-          <label className="field">Your time zone
-            <select value={profile.timezone} onChange={(e) => set({ timezone: e.target.value })}>
-              {allZones(profile.timezone).map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
-            </select>
-          </label>
-          <div className="pair">
-            <label className="field">Birthday month
-              <select value={profile.birthday.slice(0, 2)} onChange={(e) => set({ birthday: e.target.value ? `${e.target.value}-${profile.birthday.slice(3) || "01"}` : "" })}>
-                <option value="">Not shown</option>
-                {MONTHS.map((m, i) => <option key={m} value={String(i + 1).padStart(2, "0")}>{m}</option>)}
-              </select>
-            </label>
-            <label className="field">Day
-              <select value={profile.birthday.slice(3)} disabled={!profile.birthday} onChange={(e) => set({ birthday: `${profile.birthday.slice(0, 2)}-${e.target.value}` })}>
-                {!profile.birthday && <option value="">Pick a month</option>}
-                {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
-              </select>
-            </label>
-          </div>
-          <div className="avatar-row">
-            {profile.avatar_url && <img decoding="sync" src={profile.avatar_url} alt="Your profile picture" />}
-            <label className="paper-button pick-many">
-              Profile picture: {profile.avatar_url ? "change" : "add"}
-              <input type="file" accept="image/*" onChange={(e) => { pick(e.target.files?.[0], (url) => set({ avatar_url: url })); e.target.value = ""; }} />
-            </label>
-            {profile.avatar_url && <button type="button" className="quiet" onClick={() => set({ avatar_url: null })}>Remove</button>}
-          </div>
-        </Panel>
-
-        <Panel id="panel-song" title="Pinned song">
-          <SongPicker song={profile.pinned_song} onChange={(pinned_song) => set({ pinned_song })} />
-        </Panel>
-
-        <Panel id="panel-now" title="Right now">
-          <p className="hint">Change these often. It gives friends a reason to look again.</p>
-          {NOW_FIELDS.map((f) => (
-            <label key={f.key} className="field">{f.name}
-              <input value={profile.right_now?.[f.key] ?? ""} maxLength={60} onChange={(e) => set({ right_now: { ...profile.right_now, [f.key]: e.target.value } })} />
-            </label>
-          ))}
-        </Panel>
-
-        <Panel id="panel-quiz" title="Friendship quiz">
-          <QuizEditor quiz={bundle.quiz} onChange={(quiz) => change((b) => ({ ...b, quiz }))} />
-          {(bundle.scores?.length ?? 0) > 0 && <p className="hint">{bundle.scores!.length} {bundle.scores!.length === 1 ? "friend has" : "friends have"} played.</p>}
-        </Panel>
-
-        <Panel id="panel-question" title="Question of the week">
-          {stale && <p className="hint">This one is over a week old. A new question brings friends back.</p>}
-          <label className="field">Ask your friends
-            <input value={profile.question} maxLength={100} onChange={(e) => ask(e.target.value)} />
-          </label>
-          <div className="choice wrap">
-            {QUESTIONS.filter((q) => q !== profile.question).slice(0, 3).map((q) => (
-              <button key={q} type="button" onClick={() => ask(q)}>{q}</button>
-            ))}
-            <button type="button" onClick={() => {
-              const others = QUESTIONS.slice(3).filter((q) => q !== profile.question);
-              ask(others[Math.floor(Math.random() * others.length)]);
-            }}>Surprise me</button>
-          </div>
-        </Panel>
-
-        <Panel id="panel-capsule" title="Time capsule">
-          <p className="hint">Friends can seal a note that stays shut until the day you pick.</p>
-          <label className="field">Opens on
-            <input type="date" value={isoToDay(profile.capsule_opens_at)} min={isoToDay(new Date(Date.now() + 86_400_000).toISOString())} onChange={(e) => set({ capsule_opens_at: dayToIso(e.target.value) })} />
-          </label>
-          <label className="field">Name it
-            <input value={profile.capsule_title} maxLength={40} onChange={(e) => set({ capsule_title: e.target.value })} />
-          </label>
-          {profile.capsule_opens_at && <p className="hint">Notes already sealed keep their own date if you change this.</p>}
-        </Panel>
-
-        <Panel id="panel-links" title="Links">
-          {LINK_KINDS.map((k) => (
-            <label key={k.key} className="field">{k.name}
-              <input value={profile.socials[k.key] ?? ""} maxLength={200} inputMode="url" placeholder="https://" onChange={(e) => set({ socials: { ...profile.socials, [k.key]: e.target.value } })} />
-            </label>
-          ))}
-        </Panel>
-
-        <Panel id="panel-stickers" title="Stickers (up to 3)">
-          <div className="choice wrap">
-            {STICKERS.map((s) => (
-              <button key={s.id} type="button" aria-pressed={profile.stickers.includes(s.id)} disabled={s.id === "gold_star" && notesForStar > 0 && !profile.stickers.includes(s.id)} onClick={() => toggleSticker(s.id)}>{s.name}</button>
-            ))}
-          </div>
-          {notesForStar > 0 && <p className="hint">The gold star unlocks when your wall has {GOLD_STAR_NOTES} notes. {notesForStar} to go.</p>}
-        </Panel>
-
-        <Panel id="panel-roll" title="Friends' roll">
-          <label className="check"><input type="checkbox" checked={profile.roll_enabled} onChange={(e) => set({ roll_enabled: e.target.checked })} /> Let friends add photos</label>
-          <p className="hint">Nothing shows until you approve it, and never before the next day.</p>
-          {roll.length === 0 && <p className="hint">No friend photos yet.</p>}
-          <ul className="moderate grid">
-            {[...waitingPhotos, ...roll.filter((p) => p.is_approved)].map((p) => (
-              <li key={p.id} className={p.is_approved ? "" : "waiting"}>
-                <img decoding="sync" src={p.image_url} alt={p.caption || `Photo from ${p.author_name}`} />
-                <span className="signed">{p.author_name}{p.caption && `: ${p.caption}`}</span>
-                {p.report_count > 0 && <span className="reported">Reported {p.report_count}×</span>}
-                {p.is_approved && isAhead(p.shows_at) && <span className="signed">shows {shortDate(p.shows_at, profile.timezone)}</span>}
-                <span className="moderate-actions">
-                  {!p.is_approved && <button type="button" onClick={() => moderatePhoto(p, true)}>Approve</button>}
-                  <button type="button" onClick={() => (sure === p.id ? moderatePhoto(p, false) : setSure(p.id))}>{sure === p.id ? "Tap again to delete" : "Delete"}</button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        {published && account?.secured && (
-          <Panel id="panel-badge" title="Verified badge">
-            <BadgePanel profile={profile} userId={account.id} />
-          </Panel>
-        )}
-
-        <Panel id="panel-wall" title="Your wall">
-          <label className="check"><input type="checkbox" checked={profile.wall_auto_approve} onChange={(e) => set({ wall_auto_approve: e.target.checked })} /> Show new notes without asking me</label>
-          {entries.length === 0 && <p className="hint">Nothing on the wall yet. Share your link to get the first note.</p>}
-          {approved.length > 0 && <button type="button" className="paper-button" onClick={() => setPoster(true)}>Save the wall as a picture</button>}
-          <ul className="moderate">
-            {[...waitingNotes, ...approved].map((e) => {
-              const shut = isAhead(e.opens_at);
-              const peek = peeking.includes(e.id);
-              return (
-                <li key={e.id} className={e.is_approved ? "" : "waiting"}>
-                  <WallNote entry={e} timeZone={profile.timezone} peek={peek} />
-                  {e.report_count > 0 && <span className="reported">Reported {e.report_count}×</span>}
-                  <span className="moderate-actions">
-                    {shut && !peek && <button type="button" onClick={() => setPeeking((l) => [...l, e.id])}>Peek to check</button>}
-                    {!e.is_approved && <button type="button" onClick={() => moderate(e.id, { is_approved: true, reviewed: true })}>Approve</button>}
-                    <button type="button" onClick={() => moderate(e.id, { is_pinned: !e.is_pinned })}>{e.is_pinned ? "Unpin" : "Pin"}</button>
-                    {e.is_approved && <button type="button" onClick={() => moderate(e.id, { owner_heart: !e.owner_heart })}>{e.owner_heart ? "Loved. Undo" : "Love it"}</button>}
-                    <button type="button" onClick={() => (sure === e.id ? moderate(e.id, null) : setSure(e.id))}>{sure === e.id ? "Tap again to delete" : "Delete"}</button>
-                  </span>
-                  {e.is_approved && (
-                    <span className="reply-edit">
-                      <input value={replies[e.id] ?? e.owner_reply ?? ""} maxLength={140} placeholder="write back" aria-label={`Reply to ${e.author_name}`}
-                        onChange={(event) => setReplies((r) => ({ ...r, [e.id]: event.target.value }))} />
-                      <button type="button" className="quiet" onClick={() => {
-                        const reply = (replies[e.id] ?? "").trim();
-                        if (replies[e.id] === undefined) return;
-                        if (hasProfanity(reply)) return setMessage("Keep it kind. Change the wording and try again.");
-                        moderate(e.id, { owner_reply: reply }).then((done) => done && setMessage(reply ? "Reply added under the note." : "Reply removed."));
-                      }}>Reply</button>
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-
-        {published && (
-          <Panel id="panel-invite" title="Invite friends">
-            <Invites link={link()} quiz={!!cleanQuiz(bundle.quiz)} onCopy={(text) => copy(text, "Message copied. Paste it to your friends.")} />
-          </Panel>
-        )}
-
-        {published && uid && (
-          <Panel id="panel-data" title="Your data">
-            <PageTools bundle={bundle} userId={uid} onDeleted={() => {
-              open(fresh(blankProfile(isLive ? uid : DEMO_ID, "", zone())), false);
-              setJustPublished(false);
-              setMessage("Your page was deleted.");
-              window.scrollTo(0, 0);
-            }} />
-          </Panel>
-        )}
-
-        <div className="save-bar">
-          <div className="save-line">
-            <p className="form-note" role="status">{message || (published ? (dirty ? "You have changes to publish." : "") : "Kept on this device.")}</p>
-            {published && !dirty && <a className="text-link" href={`/${profile.username}`}>Open page</a>}
-            {isLive && account?.secured && <button type="button" className="quiet" onClick={signOut}>Sign out</button>}
-          </div>
-          <div className="save-actions">
-            <button type="button" className="stamp-button primary" disabled={saving || (published && !dirty)} onClick={() => publish(bundle!, uid)}>
-              {saving ? "Saving" : !published ? "Publish" : dirty ? "Save page" : "Saved"}
+              <span className="mini-tag">Full view</span>
             </button>
-            <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
-            {published && <button type="button" className="paper-button" onClick={() => copy(link(), "Link copied.")}>Copy link</button>}
+          )}
+          <nav className="tabs" aria-label="What to edit">
+            {TABS.map((t) => (
+              <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
+                {t.name}
+                {t.id === "friends" && waiting > 0 && <span className="badge" aria-label={`${waiting} waiting`}>{waiting}</span>}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="sheetbody">
+          {profile.suspended && <p className="demo-note">The site has suspended this page, so visitors cannot see it.</p>}
+          {!isLive && <p className="hint">Demo mode: publishing is pretend, and nothing leaves this device.</p>}
+
+          {existing && (
+            <div className="live-card">
+              <p><strong>bside.in/{profile.username}</strong> is already online. A newer page is still waiting on this phone.</p>
+              <div className="save-actions">
+                <button type="button" className="stamp-button" onClick={() => publish({ ...existing, profile: { ...existing.profile, id: uid!, username: profile.username } }, uid)}>Publish the newer one</button>
+                <button type="button" className="paper-button" onClick={() => { removeItem(PUBLISH_PENDING); clearDraft(); setExisting(null); }}>Keep what is online</button>
+              </div>
+            </div>
+          )}
+
+          {justPublished && !dirty && (
+            <div className="live-card">
+              <p><strong>bside.in/{profile.username}</strong> is live. Now get friends on your wall.</p>
+              <div className="save-actions">
+                <button type="button" className="stamp-button" onClick={() => copy(`Sign my wall: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
+                <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
+                {!account?.secured && <button type="button" className="paper-button" onClick={() => jump("more")}>Keep it with an email</button>}
+              </div>
+            </div>
+          )}
+
+          {tab === "photos" && (
+            <PhotoEditor photos={photos} profile={profile} busy={adding} set={set} change={setPhotos} add={addPhotos} replace={replacePhoto} />
+          )}
+
+          {tab === "about" && (
+            <>
+              <section className="panel">
+                <h2>About you</h2>
+                <div className="avatar-row">
+                  {profile.avatar_url && <img decoding="async" src={profile.avatar_url} alt="Your profile picture" />}
+                  <label className="paper-button pick-many">
+                    Profile picture: {profile.avatar_url ? "change" : "add"}
+                    <input type="file" accept="image/*" onChange={(e) => { pick(e.target.files?.[0], (url) => set({ avatar_url: url })); e.target.value = ""; }} />
+                  </label>
+                  {profile.avatar_url && <button type="button" className="quiet" onClick={() => set({ avatar_url: null })}>Remove</button>}
+                </div>
+                <label className="field">Username
+                  <span className="with-prefix">bside.in/<input value={profile.username} autoCapitalize="none" spellCheck={false} onChange={(e) => set({ username: cleanUsername(e.target.value) })} /></span>
+                </label>
+                {!published && <p className={`name-check ${nameCheck.kind}`} role="status">{nameCheck.text}</p>}
+                <label className="field">Display name
+                  <input value={profile.display_name} maxLength={40} autoComplete="name" onChange={(e) => set({ display_name: e.target.value })} />
+                </label>
+                <label className="field">Status line or lyric
+                  <input value={profile.status_text} maxLength={80} onChange={(e) => set({ status_text: e.target.value })} />
+                </label>
+              </section>
+              <Fold title="Right now" note="Reading, watching">
+                {NOW_FIELDS.map((f) => (
+                  <label key={f.key} className="field">{f.name}
+                    <input value={profile.right_now?.[f.key] ?? ""} maxLength={60} onChange={(e) => set({ right_now: { ...profile.right_now, [f.key]: e.target.value } })} />
+                  </label>
+                ))}
+              </Fold>
+              <Fold title="Links" note={String(Object.values(profile.socials).filter(Boolean).length || "Add")}>
+                {LINK_KINDS.map((k) => (
+                  <label key={k.key} className="field">{k.name}
+                    <input value={profile.socials[k.key] ?? ""} maxLength={200} inputMode="url" placeholder="https://" onChange={(e) => set({ socials: { ...profile.socials, [k.key]: e.target.value } })} />
+                  </label>
+                ))}
+              </Fold>
+              <Fold title="Birthday and time zone">
+                <div className="pair">
+                  <label className="field">Birthday month
+                    <select value={profile.birthday.slice(0, 2)} onChange={(e) => set({ birthday: e.target.value ? `${e.target.value}-${profile.birthday.slice(3) || "01"}` : "" })}>
+                      <option value="">Not shown</option>
+                      {MONTHS.map((m, i) => <option key={m} value={String(i + 1).padStart(2, "0")}>{m}</option>)}
+                    </select>
+                  </label>
+                  <label className="field">Day
+                    <select value={profile.birthday.slice(3)} disabled={!profile.birthday} onChange={(e) => set({ birthday: `${profile.birthday.slice(0, 2)}-${e.target.value}` })}>
+                      {!profile.birthday && <option value="">Pick a month</option>}
+                      {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <label className="field">Your time zone
+                  <select value={profile.timezone} onChange={(e) => set({ timezone: e.target.value })}>
+                    {allZones(profile.timezone).map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
+                  </select>
+                </label>
+              </Fold>
+            </>
+          )}
+
+          {tab === "look" && (
+            <>
+              <section className="panel">
+                <h2>Theme</h2>
+                <ThemeSwitcher value={profile.theme} onChange={(theme) => set({ theme })} />
+              </section>
+              <section className="panel">
+                <h2>Stickers</h2>
+                <div className="chips">
+                  {STICKERS.map((s) => (
+                    <button key={s.id} type="button" aria-pressed={profile.stickers.includes(s.id)} disabled={s.id === "gold_star" && notesForStar > 0 && !profile.stickers.includes(s.id)} onClick={() => toggleSticker(s.id)}>{s.name}</button>
+                  ))}
+                </div>
+                <p className="hint">Up to three.{notesForStar > 0 && ` The gold star opens at ${GOLD_STAR_NOTES} wall notes.`}</p>
+              </section>
+            </>
+          )}
+
+          {tab === "song" && (
+            <section className="panel">
+              <h2>Pinned song</h2>
+              <SongPicker song={profile.pinned_song} onChange={(pinned_song) => set({ pinned_song })} />
+            </section>
+          )}
+
+          {tab === "friends" && (
+            <FriendsTab bundle={bundle} set={set} setQuiz={(quiz) => change((b) => ({ ...b, quiz }))}
+              moderate={moderate} moderatePhoto={moderatePhoto} say={setMessage} poster={() => setPoster(true)} />
+          )}
+
+          {tab === "more" && (
+            <>
+              {published && account && !account.secured && !profile.suspended && <SignIn mode="secure" demo={!isLive} onDone={locked} />}
+              {account?.secured && (
+                <section className="panel">
+                  <h2>Your account</h2>
+                  <p className="locked">Locked to you{account.email ? `, ${account.email}` : ""}. You can edit it from any phone.</p>
+                  {isLive && <button type="button" className="quiet" onClick={signOut}>Sign out</button>}
+                </section>
+              )}
+              {!published && !account?.secured && (
+                <section className="panel">
+                  <h2>Your account</h2>
+                  <p className="hint">You do not need one to publish. You can add your email after.</p>
+                  <button type="button" className="paper-button" onClick={() => setReturning(true)}>I already have a page</button>
+                </section>
+              )}
+              {published && (
+                <section className="panel">
+                  <h2>Invite friends</h2>
+                  {stats()}
+                  <div className="save-actions">
+                    <button type="button" className="paper-button" onClick={() => copy(link(), "Link copied.")}>Copy link</button>
+                    <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
+                  </div>
+                  <Invites link={link()} quiz={!!cleanQuiz(bundle.quiz)} onCopy={(text) => copy(text, "Message copied. Paste it to your friends.")} />
+                </section>
+              )}
+              {published && account?.secured && (
+                <Fold title="Verified badge">
+                  <BadgePanel profile={profile} userId={account.id} />
+                </Fold>
+              )}
+              {published && uid && (
+                <Fold title="Your data">
+                  <PageTools bundle={bundle} userId={uid} onDeleted={() => {
+                    open(fresh(blankProfile(isLive ? uid : DEMO_ID, "", zone())), false);
+                    setJustPublished(false);
+                    setTab("photos");
+                    setMessage("Your page was deleted.");
+                    window.scrollTo(0, 0);
+                  }} />
+                </Fold>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="publish-bar">
+          {status && <p className="form-note" role="status">{status}</p>}
+          <div className="publish-row">
+            <button type="button" className="stamp-button primary" disabled={saving || adding || (published && !dirty)} onClick={() => publish(bundle!, uid)}>
+              {saving ? "Saving" : !published ? "Publish my page" : dirty ? "Save changes" : "All saved"}
+            </button>
+            {published && !dirty && <button type="button" className="paper-button" onClick={() => copy(link(), "Link copied.")}>Copy link</button>}
           </div>
         </div>
       </div>
 
-      <div className="preview" aria-label="Live preview">
-        <div className="preview-frame">
-          <p className="preview-tag">This is how it looks. To change it, use Edit.</p>
-          <Sheet key={profile.theme} theme={profile.theme}>
-            <ProfileView bundle={preview} keep={false} />
-          </Sheet>
+      {wide && (
+        <div className="preview side" aria-label="Live preview">
+          <div className="preview-frame">
+            <Live bundle={later} />
+          </div>
         </div>
-      </div>
+      )}
 
       {poster && (
         <ShareModal title="Your wall as a picture" username={preview.profile.username} draw={(c) => drawWallPoster(c, preview.profile, approved)} onClose={() => setPoster(false)} />

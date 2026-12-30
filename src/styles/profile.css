@@ -50,7 +50,18 @@
 /* ───────── Photos ───────── */
 .shot { display: block; position: relative; overflow: hidden; background: #ddd2b8; }
 .shot img { width: 100%; height: 100%; object-fit: cover; }
-.warm .shot img { filter: sepia(0.12) contrast(1.06) saturate(1.1); }
+.filter-warm .shot img { filter: sepia(0.12) contrast(1.06) saturate(1.1); }
+.filter-bw .shot img { filter: grayscale(1) contrast(1.1); }
+.filter-faded .shot img { filter: sepia(0.28) contrast(0.88) saturate(0.8) brightness(1.08); }
+
+/* More than three photos */
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 2px; }
+.print { display: block; min-width: 0; padding: 5px 5px 2px; background: var(--paper-bright); box-shadow: 0 5px 11px rgba(0, 0, 0, 0.2); }
+.print:nth-child(3n+1) { rotate: -2deg; } .print:nth-child(3n) { rotate: 2deg; }
+.print .shot { aspect-ratio: 1; }
+.print-caption { display: block; font: 14px/1.15 var(--hand); min-height: 20px; padding-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.thumbs { display: flex; gap: 7px; overflow-x: auto; padding: 16px 4px 4px; scrollbar-width: none; justify-content: safe center; }
+.thumbs .shot { flex: none; width: 50px; height: 56px; border: 3px solid var(--paper-bright); box-shadow: 0 3px 7px rgba(0, 0, 0, 0.22); }
 .shot::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 14px rgba(40, 20, 0, 0.28); pointer-events: none; }
 
 .pile { display: grid; justify-items: center; align-items: start; padding-top: 14px; min-height: 318px; }
@@ -78,7 +89,11 @@
 @keyframes sway { from { rotate: -4deg; } to { rotate: 4deg; } }
 
 /* Film strip */
-.strip-wrap { display: flex; justify-content: center; padding: 6px 0; }
+.strip-wrap { display: flex; justify-content: center; padding: 6px 0; min-width: 0; }
+.strip.long { display: flex; gap: 8px; width: 100%; padding: 16px 10px; overflow-x: auto; rotate: -1deg; touch-action: auto; }
+.strip.long::before, .strip.long::after { display: none; }
+.strip.long .frame { flex: none; width: 168px; }
+.desk .strip.long { flex-direction: column; width: 138px; max-height: 420px; }
 .strip { width: 214px; padding: 6px 22px; background: #1e1a17; rotate: -2deg; position: relative; touch-action: pan-y; }
 .strip::before, .strip::after { content: ""; position: absolute; top: 4px; bottom: 4px; width: 11px;
   background: repeating-linear-gradient(transparent 0 6px, #efe6d0 6px 15px, transparent 15px 20px); }

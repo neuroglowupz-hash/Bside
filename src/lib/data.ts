@@ -19,6 +19,7 @@ export const blankProfile = (id: string, username: string, timezone = "UTC"): Pr
   theme: "open_journal",
   photo_layout: "polaroid",
   analog_filter: true,
+  photo_filter: "warm",
   stickers: ["satin_bow", "plumeria"],
   pinned_song: null,
   socials: {},
@@ -71,6 +72,8 @@ function readPage(key: string): ProfileBundle | null {
   const saved = readJson<ProfileBundle>(key);
   if (!saved?.profile) return null;
   const profile = { ...blankProfile(saved.profile.id, saved.profile.username), ...saved.profile };
+  // Pages kept before there were filters only had warm on or off.
+  if (!saved.profile.photo_filter) profile.photo_filter = saved.profile.analog_filter === false ? "none" : "warm";
   if (profile.pinned_song?.file === "device") {
     const url = deviceSongUrl();
     profile.pinned_song = url ? { ...profile.pinned_song, url } : null;
@@ -377,8 +380,11 @@ export async function publishPage(bundle: ProfileBundle, userId: string): Promis
   const written = await db.from("profiles").upsert(profile);
   if (written.error) throw failed(written.error.code, written.error.message);
 
+  // Three at a time: quicker than one by one, and gentle on a phone connection.
   const photos: Photo[] = [];
-  for (const p of bundle.photos) photos.push({ ...p, image_url: await picture(p.image_url) });
+  for (let i = 0; i < bundle.photos.length; i += 3) {
+    photos.push(...(await Promise.all(bundle.photos.slice(i, i + 3).map(async (p) => ({ ...p, image_url: await picture(p.image_url) })))));
+  }
 
   const cleared = await db.from("scrapbook_photos").delete().eq("profile_id", userId);
   if (cleared.error) throw new Error("The photos did not save. Try again.");

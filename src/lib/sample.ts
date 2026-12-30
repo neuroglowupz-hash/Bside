@@ -13,6 +13,7 @@ export const sampleProfile: Profile = {
   theme: "open_journal",
   photo_layout: "polaroid",
   analog_filter: true,
+  photo_filter: "warm",
   stickers: ["satin_bow", "plumeria", "wax_seal"],
   pinned_song: {
     url: "https://open.spotify.com/search/paper%20boats",

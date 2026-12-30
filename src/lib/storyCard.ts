@@ -306,7 +306,9 @@ export async function drawStoryCard(canvas: HTMLCanvasElement, profile: Profile,
   ctx.rotate((-4 * Math.PI) / 180);
   sheetOfPaper(ctx, -350, -440, 700, 890, "#fbf8ef");
   if (picture) {
-    if (profile.analog_filter) ctx.filter = "sepia(0.12) contrast(1.06) saturate(1.1)";
+    const look = { warm: "sepia(0.12) contrast(1.06) saturate(1.1)", bw: "grayscale(1) contrast(1.1)", faded: "sepia(0.28) contrast(0.88) saturate(0.8)", none: "" };
+    const filter = look[profile.photo_filter ?? (profile.analog_filter ? "warm" : "none")];
+    if (filter) ctx.filter = filter;
     cover(ctx, picture, -310, -400, 620, 690);
     ctx.filter = "none";
   } else {

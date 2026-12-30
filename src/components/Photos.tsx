@@ -5,13 +5,13 @@ import { motion, type PanInfo } from "framer-motion";
 import { Art } from "./Art";
 import { Overlay } from "./Overlay";
 import { clothespin, satinBow } from "@/lib/art";
-import type { Photo, PhotoLayout, StickerId, ThemeId } from "@/lib/types";
+import { MAX_PHOTOS, type Photo, type PhotoFilter, type PhotoLayout, type StickerId, type ThemeId } from "@/lib/types";
 
 interface Props {
   photos: Photo[];
   layout: PhotoLayout;
   theme: ThemeId;
-  filter: boolean;
+  filter: PhotoFilter;
   stickers: StickerId[];
   dateStamp?: boolean;
 }
@@ -47,11 +47,12 @@ const PEGGED = [
 
 function Pile({ ordered, next, open, theme, stickers, dateStamp }: ViewProps) {
   const hanging = theme === "summer_clothesline";
-  const places = (hanging ? PEGGED : PLACES)[ordered.length - 1];
+  const shown = ordered.slice(0, 3);
+  const places = (hanging ? PEGGED : PLACES)[shown.length - 1];
   return (
-    <div className={`pile pile-${ordered.length}`}>
+    <div className={`pile pile-${shown.length}`}>
       {hanging && <div className="rope rope-photos" aria-hidden="true" />}
-      {ordered.map((photo, i) => (
+      {shown.map((photo, i) => (
         <motion.button
           key={photo.id}
           type="button"
@@ -84,17 +85,20 @@ function Pile({ ordered, next, open, theme, stickers, dateStamp }: ViewProps) {
 }
 
 function FilmStrip({ ordered, next, open, dateStamp }: ViewProps) {
+  // A long roll scrolls sideways; a short one can be flicked round.
+  const long = ordered.length > 3;
+  const frames = long ? [...ordered].sort((a, b) => a.position - b.position) : ordered;
   return (
     <motion.div
-      className="strip cut"
-      drag={ordered.length > 1 ? "x" : false}
+      className={`strip cut ${long ? "long" : ""}`}
+      drag={!long && ordered.length > 1 ? "x" : false}
       dragSnapToOrigin
       dragElastic={0.35}
       onDragEnd={(_: unknown, info: PanInfo) => flicked(info) && next()}
     >
-      {ordered.map((photo, i) => (
-        <motion.button key={photo.id} type="button" className="frame" aria-label={label(photo)} layout onTap={() => open(photo)}>
-          <span className="shot" data-date={dateStamp ? stampText(photo.taken_on) : undefined}><img decoding="sync" src={photo.image_url} alt={photo.caption} draggable={false} /></span>
+      {frames.map((photo, i) => (
+        <motion.button key={photo.id} type="button" className="frame" aria-label={label(photo)} layout={!long} onTap={() => open(photo)}>
+          <span className="shot" data-date={dateStamp ? stampText(photo.taken_on) : undefined}><img decoding="async" src={photo.image_url} alt={photo.caption} draggable={false} /></span>
           <span className="edge">
             <span>{photo.caption}</span>
             <span>{i + 1}A</span>
@@ -102,6 +106,20 @@ function FilmStrip({ ordered, next, open, dateStamp }: ViewProps) {
         </motion.button>
       ))}
     </motion.div>
+  );
+}
+
+/** Small prints in rows of three, like a contact sheet. */
+function Sheet9({ photos, open, dateStamp }: { photos: Photo[]; open: (photo: Photo) => void; dateStamp?: boolean }) {
+  return (
+    <div className="photo-grid">
+      {photos.map((photo) => (
+        <button key={photo.id} type="button" className="print" aria-label={label(photo)} onClick={() => open(photo)}>
+          <span className="shot" data-date={dateStamp ? stampText(photo.taken_on) : undefined}><img decoding="async" loading="lazy" src={photo.image_url} alt={photo.caption} draggable={false} /></span>
+          <span className="print-caption">{photo.caption}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -142,7 +160,7 @@ function FlipPhone({ ordered, next, open, stickers, dateStamp }: ViewProps) {
 function Zine({ ordered, next, open, dateStamp }: ViewProps) {
   return (
     <div className="zine">
-      {ordered.map((photo, i) => (
+      {ordered.slice(0, 3).map((photo, i) => (
         <motion.button
           key={photo.id}
           type="button"
@@ -166,7 +184,7 @@ function Zine({ ordered, next, open, dateStamp }: ViewProps) {
   );
 }
 
-function Lightbox({ photos, index, setIndex, warm }: { photos: Photo[]; index: number | null; setIndex: (i: number | null) => void; warm: boolean }) {
+function Lightbox({ photos, index, setIndex, filter }: { photos: Photo[]; index: number | null; setIndex: (i: number | null) => void; filter: PhotoFilter }) {
   const photo = index === null ? null : photos[index];
   const step = (d: number) => index !== null && setIndex((index + d + photos.length) % photos.length);
 
@@ -185,7 +203,7 @@ function Lightbox({ photos, index, setIndex, warm }: { photos: Photo[]; index: n
   return (
     <Overlay>
       <motion.div
-        className={`lightbox ${warm ? "warm" : ""}`}
+        className={`lightbox filter-${filter}`}
         role="dialog"
         aria-modal="true"
         aria-label="Photo"
@@ -214,7 +232,7 @@ function Lightbox({ photos, index, setIndex, warm }: { photos: Photo[]; index: n
 }
 
 export function Photos(props: Props) {
-  const photos = [...props.photos].sort((a, b) => a.position - b.position).slice(0, 3);
+  const photos = [...props.photos].sort((a, b) => a.position - b.position).slice(0, MAX_PHOTOS);
   const [turn, setTurn] = useState(0);
   const [viewing, setViewing] = useState<number | null>(null);
   if (!photos.length) return null;
@@ -228,8 +246,13 @@ export function Photos(props: Props) {
     open: (p) => setViewing(photos.findIndex((x) => x.id === p.id)),
   };
 
+  // The themed arrangements hold three; the rest wait in a row of prints below.
+  let more = photos.length > 3;
   let body;
-  if (props.theme === "y2k_daisy") {
+  if (props.layout === "grid") {
+    more = false;
+    body = <Sheet9 photos={photos} open={view.open} dateStamp={props.dateStamp} />;
+  } else if (props.theme === "y2k_daisy") {
     body = (
       <div className={`desk layout-${props.layout}`}>
         <FlipPhone {...view} />
@@ -237,7 +260,7 @@ export function Photos(props: Props) {
           <FilmStrip {...view} />
         ) : (
           <div className="snaps">
-            {ordered.slice(1).map((p) => (
+            {ordered.slice(1, 3).map((p) => (
               <motion.button key={p.id} type="button" className="polaroid mini cut" aria-label={label(p)} layout onTap={() => view.open(p)}>
                 <span className="tape" />
                 <span className="shot" data-date={props.dateStamp ? stampText(p.taken_on) : undefined}><img decoding="sync" src={p.image_url} alt={p.caption} draggable={false} /></span>
@@ -249,6 +272,7 @@ export function Photos(props: Props) {
       </div>
     );
   } else if (props.layout === "film_strip") {
+    more = false;
     body = <div className="strip-wrap"><FilmStrip {...view} /></div>;
   } else if (props.theme === "tokyo_zine") {
     body = <Zine {...view} />;
@@ -257,9 +281,18 @@ export function Photos(props: Props) {
   }
 
   return (
-    <section className={`photos ${props.filter ? "warm" : ""}`} aria-label="Photos">
+    <section className={`photos filter-${props.filter}`} aria-label="Photos">
       {body}
-      <Lightbox photos={photos} index={viewing} setIndex={setViewing} warm={props.filter} />
+      {more && (
+        <div className="thumbs" aria-label={`All ${photos.length} photos`}>
+          {photos.map((p) => (
+            <button key={p.id} type="button" className="shot" aria-label={label(p)} onClick={() => view.open(p)}>
+              <img decoding="async" loading="lazy" src={p.image_url} alt="" draggable={false} />
+            </button>
+          ))}
+        </div>
+      )}
+      <Lightbox photos={photos} index={viewing} setIndex={setViewing} filter={props.filter} />
     </section>
   );
 }

@@ -842,3 +842,17 @@ revoke all on function public.bump_count(uuid, text), public.quiz_questions(uuid
   public.take_quiz(uuid, text, int[]) from public;
 grant execute on function public.bump_count(uuid, text), public.quiz_questions(uuid), public.quiz_board(uuid),
   public.take_quiz(uuid, text, int[]) to anon, authenticated;
+
+-- ───────── Up to nine photos, a grid layout and photo filters ─────────
+
+alter table public.scrapbook_photos drop constraint if exists scrapbook_photos_position_check;
+alter table public.scrapbook_photos add constraint scrapbook_photos_position_check check (position between 1 and 9);
+alter table public.profiles drop constraint if exists profiles_photo_layout_check;
+alter table public.profiles add constraint profiles_photo_layout_check check (photo_layout in ('polaroid','film_strip','grid'));
+alter table public.profiles add column if not exists photo_filter text not null default 'warm'
+  check (photo_filter in ('warm','bw','faded','none'));
+update public.profiles set photo_filter = 'none' where not analog_filter and photo_filter = 'warm';
+
+drop policy if exists "bside owner uploads" on storage.objects;
+create policy "bside owner uploads" on storage.objects for insert to authenticated
+  with check (bucket_id = 'photos' and public.owner_can_upload('photos', name, 40));

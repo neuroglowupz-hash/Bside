@@ -1,5 +1,20 @@
 export type ThemeId = "open_journal" | "summer_clothesline" | "y2k_daisy" | "tokyo_zine";
-export type PhotoLayout = "polaroid" | "film_strip";
+export type PhotoLayout = "polaroid" | "film_strip" | "grid";
+export type PhotoFilter = "warm" | "bw" | "faded" | "none";
+
+export const MAX_PHOTOS = 9;
+
+export const PHOTO_LAYOUTS: { id: PhotoLayout; name: string }[] = [
+  { id: "polaroid", name: "Polaroid" },
+  { id: "film_strip", name: "Film strip" },
+  { id: "grid", name: "Grid" },
+];
+export const PHOTO_FILTERS: { id: PhotoFilter; name: string }[] = [
+  { id: "warm", name: "Warm film" },
+  { id: "bw", name: "Black & white" },
+  { id: "faded", name: "Faded" },
+  { id: "none", name: "No filter" },
+];
 export type StickerId = "satin_bow" | "plumeria" | "postage_stamp" | "paper_stars" | "wax_seal" | "gold_star";
 export type SocialKey = "instagram" | "spotify" | "x" | "youtube" | "letterboxd" | "custom";
 export type EntryType = "note" | "song" | "doodle" | "slam";
@@ -62,6 +77,7 @@ export interface Profile {
   theme: ThemeId;
   photo_layout: PhotoLayout;
   analog_filter: boolean;
+  photo_filter: PhotoFilter;
   stickers: StickerId[];
   pinned_song: PinnedSong | null;
   socials: Socials;
@@ -94,7 +110,8 @@ export interface Photo {
   id: string;
   image_url: string;
   caption: string;
-  position: 1 | 2 | 3;
+  /** 1 to MAX_PHOTOS. */
+  position: number;
   /** "YYYY-MM-DD" from the picture file, for the date stamp. */
   taken_on?: string | null;
 }
