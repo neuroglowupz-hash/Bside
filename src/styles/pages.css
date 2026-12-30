@@ -422,3 +422,11 @@
 .account .form-note:empty { display: none; }
 .account .form-note { color: #94302b; }
 .warn a { font-weight: 700; }
+
+/* Song search */
+.field input[type="search"] { -webkit-appearance: none; appearance: none; border-radius: 0; background: transparent; }
+.song-matches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.song-matches li + li { border-top: 1px dashed rgba(59, 42, 32, 0.25); }
+.song-matches button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-height: 48px; padding: 8px 2px; text-align: left; cursor: pointer; }
+.song-matches strong { font: 19px/1.15 var(--serif); font-weight: 400; overflow-wrap: anywhere; }
+.song-matches span { font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }

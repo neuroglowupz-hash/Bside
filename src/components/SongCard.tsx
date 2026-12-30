@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { safeUrl } from "@/lib/safety";
-import { readSongLink } from "@/lib/songs";
+import { readPinnedLink } from "@/lib/songs";
 import type { PinnedSong } from "@/lib/types";
+
+const WHERE = { spotify: "Open in Spotify", youtube: "Open in YouTube", apple: "Open in Apple Music", instagram: "Open on Instagram" };
 
 function Body({ song, note }: { song: PinnedSong; note: string }) {
   const [broken, setBroken] = useState(false);
@@ -35,7 +37,7 @@ export function SongCard({ song }: { song: PinnedSong }) {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [embed, setEmbed] = useState(false);
-  // Small Spotify and YouTube players load on the real site only.
+  // Spotify, YouTube and Instagram players load on the real site only, after a tap.
   const [canEmbed, setCanEmbed] = useState(false);
   useEffect(() => {
     setCanEmbed(!document.documentElement.dataset.noembed);
@@ -65,18 +67,18 @@ export function SongCard({ song }: { song: PinnedSong }) {
 
   const href = safeUrl(song.url);
   if (!href) return null;
-  const link = readSongLink(href);
-  const where = link?.source === "youtube" ? "YouTube" : link?.source === "spotify" ? "Spotify" : "the web";
+  const link = readPinnedLink(href);
+  const where = link ? WHERE[link.source] : "Open the link";
   return (
     <div className="song-stack">
       <a className="song cut" href={href} target="_blank" rel="noopener noreferrer">
-        <Body song={song} note={`Open in ${where}`} />
+        <Body song={song} note={where} />
         <span className="play" aria-hidden="true" />
       </a>
       {canEmbed && link?.embed && (
         embed
           ? <iframe className={`player ${link.source}`} src={link.embed} title={`${song.title} player`} allow="autoplay; encrypted-media" />
-          : <button type="button" className="play-here" onClick={() => setEmbed(true)}>Play it here</button>
+          : <button type="button" className="play-here" onClick={() => setEmbed(true)}>{link.source === "instagram" ? "Show it here" : "Play it here"}</button>
       )}
     </div>
   );

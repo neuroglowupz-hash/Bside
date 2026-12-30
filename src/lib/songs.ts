@@ -23,8 +23,10 @@ export interface SongMeta {
   art: string | null;
 }
 
+export type LinkSource = SongSource | "apple" | "instagram";
+
 export interface SongLink {
-  source: SongSource;
+  source: LinkSource;
   url: string;
   /** What to call it until you type the real name. */
   label: string;
@@ -67,10 +69,104 @@ export function readSongLink(raw: string): SongLink | null {
   return { ...found, label: listed ? "A YouTube playlist" : "A song on YouTube", embed: listed, art: null };
 }
 
+/** Instagram posts, reels and audio pages. Only posts and reels can be shown on the page. */
+function readInstagramLink(u: URL): SongLink | null {
+  const parts = u.pathname.split("/").filter(Boolean);
+  const plain = { source: "instagram" as const, url: `https://www.instagram.com${u.pathname}`, art: null };
+  if (parts[0] === "reels" && parts[1] === "audio") return { ...plain, label: "A sound on Instagram", embed: null };
+  // Both instagram.com/reel/CODE and instagram.com/someone/reel/CODE.
+  const at = parts.findIndex((p, i) => i < 2 && ["p", "reel", "reels", "tv"].includes(p));
+  const code = at < 0 ? undefined : parts[at + 1];
+  if (!code || !ID.test(code)) return null;
+  const kind = parts[at] === "reels" ? "reel" : parts[at];
+  return {
+    ...plain,
+    url: `https://www.instagram.com/${kind}/${code}/`,
+    label: kind === "p" ? "An Instagram post" : "An Instagram reel",
+    embed: `https://www.instagram.com/${kind}/${code}/embed/`,
+  };
+}
+
+/**
+ * Everything the pinned song can point to. The wall takes Spotify and YouTube
+ * only (the database checks that), so it keeps using readSongLink.
+ */
+export function readPinnedLink(raw: string): SongLink | null {
+  const known = readSongLink(raw);
+  if (known) return known;
+  try {
+    const u = new URL(raw.trim().replace(/^http:\/\//i, "https://"));
+    if (u.protocol !== "https:") return null;
+    const host = u.hostname.toLowerCase();
+    if (host === "instagram.com" || host === "www.instagram.com") return readInstagramLink(u);
+    if (host === "music.apple.com" && u.pathname.length > 1) {
+      return { source: "apple", url: u.toString(), label: "A song on Apple Music", embed: null, art: null };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export interface FoundSong {
+  id: number;
+  url: string;
+  title: string;
+  artist: string;
+  album: string;
+}
+
+/** Apple's answer to a search, keeping only names and the page address. No clips, no covers. */
+export function readSearch(data: unknown): FoundSong[] {
+  const results = (data as { results?: unknown })?.results;
+  if (!Array.isArray(results)) return [];
+  return results.flatMap((r: Record<string, unknown>) => {
+    const link = readPinnedLink(String(r.trackViewUrl ?? ""));
+    if (link?.source !== "apple" || !r.trackName) return [];
+    return [{
+      id: Number(r.trackId),
+      url: link.url,
+      title: String(r.trackName).slice(0, 80),
+      artist: String(r.artistName ?? "").slice(0, 80),
+      album: String(r.collectionName ?? "").slice(0, 80),
+    }];
+  });
+}
+
+export function searchAddress(term: string): string {
+  return `https://itunes.apple.com/search?${new URLSearchParams({ term, country: "in", media: "music", entity: "song", limit: "6" })}`;
+}
+
+const searched = new Map<string, FoundSong[]>();
+
+/**
+ * Search from the visitor's own phone, so each person has their own share of
+ * Apple's limit. Some phones refuse that, so our server asks for them then.
+ */
+export async function searchSongs(term: string, signal: AbortSignal): Promise<FoundSong[]> {
+  const key = term.toLowerCase();
+  const kept = searched.get(key);
+  if (kept) return kept;
+  const ask = async (address: string) => {
+    const res = await fetch(address, { signal });
+    if (!res.ok) throw new Error(String(res.status));
+    return readSearch(await res.json());
+  };
+  let found: FoundSong[];
+  try {
+    found = await ask(searchAddress(term));
+  } catch (error) {
+    if (signal.aborted) throw error;
+    found = await ask(`/api/songs?q=${encodeURIComponent(term)}`);
+  }
+  searched.set(key, found);
+  return found;
+}
+
 /** "Title - Artist" or "Title by Artist", with or without a link beside it. */
-export function splitSongText(text: string): { link: SongLink | null; title: string; artist: string } {
+export function splitSongText(text: string, read = readSongLink): { link: SongLink | null; title: string; artist: string } {
   const address = /https?:\/\/\S+/i.exec(text)?.[0] ?? "";
-  const link = address ? readSongLink(address) : null;
+  const link = address ? read(address) : null;
   const rest = text.replace(address, " ").replace(/\s+/g, " ").replace(/^[\s"'“”|:-]+|[\s"'“”|:-]+$/g, "");
   const [, title = rest, artist = ""] = /^(.+?)(?: [-–—] | by )(.+)$/i.exec(rest) ?? [];
   return { link, title: title.slice(0, 80), artist: artist.slice(0, 80) };

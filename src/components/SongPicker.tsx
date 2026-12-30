@@ -1,18 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { keepSongFile } from "@/lib/data";
-import { MAX_SONG_BYTES, fromFileName, lookUpSong, splitSongText } from "@/lib/songs";
+import { MAX_SONG_BYTES, fromFileName, lookUpSong, readPinnedLink, searchSongs, splitSongText, type FoundSong } from "@/lib/songs";
 import type { PinnedSong } from "@/lib/types";
 
-/** Paste a link, or pick a music file from the phone. */
+const OPENS = { spotify: "Opens in Spotify", youtube: "Opens in YouTube", apple: "Opens in Apple Music", instagram: "Opens on Instagram" };
+
+/** One box that searches by name or takes a pasted link, plus a file from the phone. */
 export function SongPicker({ song, onChange }: { song: PinnedSong | null; onChange: (song: PinnedSong | null) => void }) {
-  const [text, setText] = useState(song && !song.file ? song.url : "");
+  const [text, setText] = useState("");
   const [message, setMessage] = useState("");
+  const [matches, setMatches] = useState<FoundSong[]>([]);
+  // Words to search for. Anything that looks like a link is read as one instead.
+  const term = /https?:|www\.|\.com\//i.test(text) ? "" : text.trim();
+
+  useEffect(() => {
+    setMatches([]);
+    if (term.length < 2) return;
+    const stop = new AbortController();
+    // Wait for the typing to stop: Apple allows about 20 searches a minute.
+    const wait = setTimeout(async () => {
+      setMessage("Searching…");
+      try {
+        const found = await searchSongs(term, stop.signal);
+        if (stop.signal.aborted) return;
+        setMatches(found);
+        setMessage(found.length ? "Tap your song." : "No songs found. Try the film or singer's name too.");
+      } catch {
+        if (!stop.signal.aborted) setMessage("Search is not answering. Wait a minute, or paste a link.");
+      }
+    }, 700);
+    return () => {
+      clearTimeout(wait);
+      stop.abort();
+    };
+  }, [term]);
+
+  function choose(found: FoundSong) {
+    onChange({ url: found.url, title: found.title, artist: found.artist, art: null });
+    setText("");
+    setMessage("Song added.");
+  }
 
   async function use(value: string) {
-    const { link, title, artist } = splitSongText(value);
-    if (!link) return setMessage(value.trim() ? "Paste a Spotify or YouTube link." : "");
+    const { link, title, artist } = splitSongText(value, readPinnedLink);
+    if (!link) return setMessage(value.trim() ? "Paste a YouTube, Spotify, Instagram or Apple Music link." : "");
     const filled: PinnedSong = { url: link.url, title: title || link.label, artist, art: link.art };
     onChange(filled);
     setMessage(title ? "Song added." : "Link added. Type the song's name below.");
@@ -35,18 +68,33 @@ export function SongPicker({ song, onChange }: { song: PinnedSong | null; onChan
   }
 
   const edit = (patch: Partial<PinnedSong>) => song && onChange({ ...song, ...patch });
+  const link = song && !song.file ? readPinnedLink(song.url) : null;
 
   return (
     <>
-      <label className="field">Paste a Spotify or YouTube link
-        <input value={text} inputMode="url" placeholder="https://" aria-label="Song link"
+      <label className="field">Search a song, or paste a link
+        <input value={text} type="search" enterKeyHint="search" autoComplete="off" placeholder="Song name or link" aria-label="Song name or link"
           onChange={(e) => {
             const value = e.target.value;
             setText(value);
-            if (splitSongText(value).link) use(value);
+            if (!value) setMessage("");
+            if (splitSongText(value, readPinnedLink).link) use(value);
           }}
-          onKeyDown={(e) => { if (e.key === "Enter") use(text); }} />
+          onKeyDown={(e) => { if (e.key === "Enter" && !term) use(text); }} />
       </label>
+      {term.length >= 2 && matches.length > 0 && (
+        <ul className="song-matches" aria-label="Songs found">
+          {matches.map((m) => (
+            <li key={m.id}>
+              <button type="button" onClick={() => choose(m)}>
+                <strong>{m.title}</strong>
+                <span>{m.artist}{m.album && `, ${m.album}`}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="hint">YouTube, Spotify, Instagram and Apple Music links work. Search results come from Apple.</p>
       <label className="paper-button pick-many">
         Or pick a song from your phone
         <input type="file" accept="audio/*" aria-label="Song file" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
@@ -54,6 +102,7 @@ export function SongPicker({ song, onChange }: { song: PinnedSong | null; onChan
       <p className="form-note" role="status">{message}</p>
       {song && (
         <>
+          {link && <p className="hint">{OPENS[link.source]}. You can change the names below.</p>}
           <label className="field">Song name<input value={song.title} maxLength={80} aria-label="Song name" onChange={(e) => edit({ title: e.target.value })} /></label>
           <label className="field">Artist<input value={song.artist} maxLength={80} aria-label="Artist" onChange={(e) => edit({ artist: e.target.value })} /></label>
           <button type="button" className="quiet" onClick={() => { onChange(null); setText(""); setMessage(""); }}>Take the song off</button>
