@@ -26,7 +26,7 @@ export function PageTools({ bundle, userId, onDeleted }: { bundle: ProfileBundle
       <button type="button" className="paper-button" onClick={() => { exportPage(bundle); setMessage("Your page's data was saved as a file."); }}>Download my page data</button>
       {sure ? (
         <div className="danger">
-          <p>This takes down bside.in/{bundle.profile.username} with its photos, notes and scores. It cannot be undone.</p>
+          <p>This takes down mybside.in/{bundle.profile.username} with its photos, notes and scores. It cannot be undone.</p>
           <button type="button" className="stamp-button" disabled={busy} onClick={remove}>Yes, delete everything</button>
           <button type="button" className="paper-button" onClick={() => setSure(false)}>Keep my page</button>
         </div>

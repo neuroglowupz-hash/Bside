@@ -15,11 +15,11 @@ const load = cache(async (username: string) => (USERNAME_RE.test(username) ? get
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const username = decodeURIComponent((await params).username).toLowerCase();
   const bundle = await load(username);
-  const title = `@${username} — bside.in`;
+  const title = `@${username} — mybside.in`;
   const question = bundle?.profile.question;
   const description = question
     ? `${question} Answer on my wall.`
-    : bundle?.profile.status_text || "A scrapbook page on bside.in";
+    : bundle?.profile.status_text || "A scrapbook page on mybside.in";
   const image = bundle?.photos[0]?.image_url;
   return {
     title,

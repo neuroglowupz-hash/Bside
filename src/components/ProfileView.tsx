@@ -156,7 +156,7 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
 
       <footer className="made">
         {theme === "tokyo_zine" && <Art svg={barcode()} className="barcode" />}
-        <a href="/">made on bside.in · claim your page →</a>
+        <a href="/">made on mybside.in · claim your page →</a>
       </footer>
     </div>
   );

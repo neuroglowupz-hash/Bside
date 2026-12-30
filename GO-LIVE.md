@@ -70,9 +70,11 @@ This needs your own mail sender under **Authentication > Emails > SMTP Settings*
 
 Reserve famous names there before you share the site.
 
-## 9. Your own domain (optional, costs money)
-Buy `bside.in`, add it in Vercel under **Settings > Domains**, then change the address in
-steps 3 and 5 and redeploy.
+## 9. Your own domain
+The domain is `mybside.in`. It is added in Vercel under **Settings > Domains** (with `www`).
+At the shop where it was bought, add an **A** record (`@`) and a **CNAME** record (`www`) with the
+values Vercel shows. When it opens, set Supabase's **Site URL** to `https://mybside.in` and allow
+`https://mybside.in/**` and `https://www.mybside.in/**` under redirect URLs.
 
 ## How ownership works
 - Claiming and publishing need no login. Until the page is locked it can be edited only from that

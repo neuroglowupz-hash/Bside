@@ -26,7 +26,7 @@ export const sampleProfile: Profile = {
     spotify: "https://open.spotify.com/",
     letterboxd: "https://letterboxd.com/",
     youtube: "https://youtube.com/",
-    custom: "https://bside.in/",
+    custom: "https://mybside.in/",
   },
   wall_auto_approve: true,
   question: "Which song reminds you of me?",

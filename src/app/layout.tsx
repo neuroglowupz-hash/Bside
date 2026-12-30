@@ -14,7 +14,7 @@ const hand = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "b
 const mono = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-courier", display: "block" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bside.in"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mybside.in"),
   title: "bside: your nostalgic B-side",
   description: "A living digital scrapbook for your favorite memories, pinned song, and a paper wall your friends can sign.",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },

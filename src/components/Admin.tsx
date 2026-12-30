@@ -71,7 +71,7 @@ export function Admin() {
           <ul className="moderate">
             {data.requests.map((r) => (
               <li key={r.username}>
-                <span><strong>/{r.username}</strong> says they are <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener noreferrer">@{r.instagram}</a>. Open the profile and look for bside.in/{r.username} in the bio.</span>
+                <span><strong>/{r.username}</strong> says they are <a href={`https://instagram.com/${r.instagram}`} target="_blank" rel="noopener noreferrer">@{r.instagram}</a>. Open the profile and look for mybside.in/{r.username} in the bio.</span>
                 <span className="moderate-actions">
                   <button type="button" onClick={() => act("approve", r.username, "Badge given.")}>Link is there, approve</button>
                   <button type="button" onClick={() => act("reject", r.username, "Request turned down.")}>Reject</button>

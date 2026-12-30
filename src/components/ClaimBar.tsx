@@ -31,10 +31,10 @@ export function ClaimBar({ initial = "" }: { initial?: string }) {
       try {
         const free = await isUsernameFree(name);
         if (stale) return;
-        if (free) return setStatus({ kind: "free", text: `bside.in/${name} is free` });
+        if (free) return setStatus({ kind: "free", text: `mybside.in/${name} is free` });
         const ideas: string[] = [];
         for (const idea of ideasFor(name)) if (ideas.length < 3 && (await isUsernameFree(idea))) ideas.push(idea);
-        if (!stale) setStatus({ kind: "no", text: `bside.in/${name} is taken. Try one of these:`, ideas });
+        if (!stale) setStatus({ kind: "no", text: `mybside.in/${name} is taken. Try one of these:`, ideas });
       } catch {
         if (!stale) setStatus({ kind: "no", text: "Could not check that name. Try again." });
       }
@@ -55,7 +55,7 @@ export function ClaimBar({ initial = "" }: { initial?: string }) {
         <label className="pass-main">
           <span className="pass-label">Boarding pass for your page</span>
           <span className="pass-field">
-            <span className="pass-host">bside.in/</span>
+            <span className="pass-host">mybside.in/</span>
             <input value={name} placeholder="username" spellCheck={false} autoCapitalize="none" autoComplete="off" enterKeyHint="go" aria-label="Choose a username" onChange={(e) => setName(cleanUsername(e.target.value))} />
           </span>
         </label>

@@ -199,7 +199,7 @@ export function Studio() {
     const id = window.setTimeout(async () => {
       try {
         const free = await isUsernameFree(wanted);
-        if (!stale) setNameCheck(free ? { kind: "free", text: `bside.in/${wanted} is free` } : { kind: "no", text: `bside.in/${wanted} is taken` });
+        if (!stale) setNameCheck(free ? { kind: "free", text: `mybside.in/${wanted} is free` } : { kind: "no", text: `mybside.in/${wanted} is taken` });
       } catch {
         // Publish checks again, so say nothing now.
       }
@@ -494,7 +494,7 @@ export function Studio() {
 
           {existing && (
             <div className="live-card">
-              <p><strong>bside.in/{profile.username}</strong> is already online. A newer page is still waiting on this phone.</p>
+              <p><strong>mybside.in/{profile.username}</strong> is already online. A newer page is still waiting on this phone.</p>
               <div className="save-actions">
                 <button type="button" className="stamp-button" onClick={() => publish({ ...existing, profile: { ...existing.profile, id: uid!, username: profile.username } }, uid)}>Publish the newer one</button>
                 <button type="button" className="paper-button" onClick={() => { removeItem(PUBLISH_PENDING); clearDraft(); setExisting(null); }}>Keep what is online</button>
@@ -504,7 +504,7 @@ export function Studio() {
 
           {justPublished && !dirty && (
             <div className="live-card">
-              <p><strong>bside.in/{profile.username}</strong> is live. Now get friends on your wall.</p>
+              <p><strong>mybside.in/{profile.username}</strong> is live. Now get friends on your wall.</p>
               <div className="save-actions">
                 <button type="button" className="stamp-button" onClick={() => copy(`Sign my wall: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
                 <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
@@ -530,7 +530,7 @@ export function Studio() {
                   {profile.avatar_url && <button type="button" className="quiet" onClick={() => set({ avatar_url: null })}>Remove</button>}
                 </div>
                 <label className="field">Username
-                  <span className="with-prefix">bside.in/<input value={profile.username} autoCapitalize="none" spellCheck={false} onChange={(e) => set({ username: cleanUsername(e.target.value) })} /></span>
+                  <span className="with-prefix">mybside.in/<input value={profile.username} autoCapitalize="none" spellCheck={false} onChange={(e) => set({ username: cleanUsername(e.target.value) })} /></span>
                 </label>
                 {!published && <p className={`name-check ${nameCheck.kind}`} role="status">{nameCheck.text}</p>}
                 <label className="field">Display name

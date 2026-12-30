@@ -31,7 +31,7 @@ export function AccountScreen({ mode }: { mode: AccountMode }) {
           : (
             <>
               {mode === "login" && who?.page && (
-                <p className="warn">This phone has bside.in/{who.page}, which has no account yet. Logging in to another account leaves it behind. <a href="/signup">Sign up to keep it.</a></p>
+                <p className="warn">This phone has mybside.in/{who.page}, which has no account yet. Logging in to another account leaves it behind. <a href="/signup">Sign up to keep it.</a></p>
               )}
               <AccountForm mode={mode} demo={!isLive} onDone={() => window.location.assign("/edit")} />
             </>

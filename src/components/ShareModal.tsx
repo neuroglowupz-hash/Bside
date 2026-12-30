@@ -73,7 +73,7 @@ export function ShareModal({ title, username, draw, onClose }: {
         <div className="modal-paper cut" onClick={(e) => e.stopPropagation()}>
           <h2>{title}</h2>
           {!ready && !message && <p className="drawing-card" role="status">Drawing your card</p>}
-          <canvas ref={canvas} className="story-canvas" aria-label={`Story card for bside.in/${username}`} />
+          <canvas ref={canvas} className="story-canvas" aria-label={`Story card for mybside.in/${username}`} />
           <div className="modal-actions">
             <button type="button" className="stamp-button" disabled={!ready} onClick={send}>Share</button>
             <button type="button" className="paper-button" disabled={!ready} onClick={download}>Download</button>

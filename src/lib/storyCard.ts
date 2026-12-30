@@ -204,7 +204,7 @@ export async function drawNoteCard(canvas: HTMLCanvasElement, profile: Profile, 
   ctx.font = `italic 68px ${serif}`;
   ctx.fillText("leave me one too", CARD_W / 2, 1660);
   ctx.font = `40px ${mono}`;
-  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 1740);
+  ctx.fillText(`mybside.in/${profile.username}`, CARD_W / 2, 1740);
 }
 
 /** "I scored 3 of 4", with the way to try it. */
@@ -228,7 +228,7 @@ export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile,
   ctx.font = `64px ${hand}`;
   ctx.fillText(fit(ctx, result.player === "anon" ? "can you beat me?" : `${result.player} got this. can you?`, 740), CARD_W / 2, 1220);
   ctx.font = `40px ${mono}`;
-  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 1340);
+  ctx.fillText(`mybside.in/${profile.username}`, CARD_W / 2, 1340);
 }
 
 /** Up to six notes from the wall as one keepsake picture. */
@@ -245,7 +245,7 @@ export async function drawWallPoster(canvas: HTMLCanvasElement, profile: Profile
   ctx.font = `italic 80px ${serif}`;
   ctx.fillText("what they wrote", CARD_W / 2, 205);
   ctx.font = `36px ${mono}`;
-  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 272);
+  ctx.fillText(`mybside.in/${profile.username}`, CARD_W / 2, 272);
   const papers = ["#fdf8e6", "#edd69f", "#f4e3da", "#e4ead6"];
   entries.slice(0, 6).forEach((entry, i) => {
     const x = 90 + (i % 2) * 480;
@@ -370,5 +370,5 @@ export async function drawStoryCard(canvas: HTMLCanvasElement, profile: Profile,
   ctx.font = `italic 64px ${serif}`;
   ctx.fillText("leave a note on my wall", CARD_W / 2, 1710);
   ctx.font = `38px ${mono}`;
-  ctx.fillText(`bside.in/${profile.username}`, CARD_W / 2, 1785);
+  ctx.fillText(`mybside.in/${profile.username}`, CARD_W / 2, 1785);
 }

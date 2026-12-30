@@ -31,7 +31,7 @@ export function BadgePanel({ profile, userId }: { profile: Profile; userId: stri
   return (
     <>
       <p className="hint">
-        First put <strong>bside.in/{profile.username}</strong> in your Instagram bio. The admin checks it there.
+        First put <strong>mybside.in/{profile.username}</strong> in your Instagram bio. The admin checks it there.
       </p>
       {request?.status === "rejected" && <p className="hint">Last time the link was not found in the bio.</p>}
       <div className="row">
