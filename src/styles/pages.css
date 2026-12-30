@@ -412,7 +412,7 @@
 .top a { font-size: 13px; text-underline-offset: 3px; }
 .top .paper-button { display: grid; place-items: center; min-height: 38px; padding: 4px 14px; text-decoration: none; }
 .account-screen { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; background: #ece5d0; }
-.account-screen .wordmark { font: italic 34px var(--serif); text-decoration: none; }
+.account-screen .wordmark { align-self: center; padding: 0; font: italic 34px var(--serif); text-decoration: none; }
 .account-card { width: min(390px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; background: var(--paper-bright); border-radius: 14px; box-shadow: 0 10px 28px rgba(60, 40, 15, 0.18); }
 .account { display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .account h2 { font-size: 28px; font-style: italic; }

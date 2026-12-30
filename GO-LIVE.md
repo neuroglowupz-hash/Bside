@@ -33,22 +33,23 @@ on the `main-backup` branch. The repository is public: anyone can read this code
 ## 4. Sign-in switches (Supabase)
 Open **Authentication > Sign In / Providers**:
 - switch on **Allow anonymous sign-ins** (Publish does not work without it);
-- switch on **Allow manual linking** (needed to lock a page with Google);
-- keep **Confirm email** on, and leave CAPTCHA protection off (the site does not send one yet).
+- switch on **Allow manual linking** (needed to add Google to a page);
+- under **Email**, switch **Confirm email** off, so people can sign up with an email and password at
+  once. Supabase's own mailer only writes to your project team, so with it on, nobody else can
+  sign up until you add your own mail sender (step 6). With it off, an email is not proven to be
+  the person's own;
+- leave CAPTCHA protection off (the site does not send one yet).
 
 ## 5. Site address (Supabase)
 **Authentication > URL Configuration**
 - **Site URL:** your site address.
 - **Redirect URLs:** add your site address followed by `/**`.
 
-## 6. Email codes
-Open **Authentication > Email Templates** and add this line to **both** "Change Email Address"
-(used to lock a page) and "Magic Link" (used to open it again on another phone):
+## 6. Email codes ("Forgot it?")
+This needs your own mail sender under **Authentication > Emails > SMTP Settings**. Then open the
+**Email Templates** and add this line to "Magic Link", "Change Email Address" and "Confirm signup":
 
     Or type this code: {{ .Token }}
-
-Without it, people inside Instagram's browser get no code. The free built-in mailer sends only a
-few emails an hour, so add your own mail sender under **Authentication > SMTP** before inviting people.
 
 ## 7. Google sign-in
 1. In Supabase open **Authentication > Sign In / Providers > Google** and copy the **Callback URL**.
