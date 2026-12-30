@@ -321,7 +321,7 @@ export function Studio() {
       box.scrollTo?.({ top: Math.max(0, top), behavior: "smooth" });
     }, 60);
     return () => window.clearTimeout(id);
-  }, [tab, view, later?.profile.theme, later?.photos.length, later?.profile.photo_layout]);
+  }, [tab, view, later?.profile.theme, later?.photos.length, later?.profile.photo_layout, later?.profile.pinned_song?.url]);
 
   if (!bundle || !preview || !later) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your scrapbook"}</p></main>;
 

@@ -352,7 +352,7 @@
 .quiet-link { color: var(--ink-soft); }
 .mini-wrap { display: block; position: relative; width: 100%; padding: 0; text-align: left; }
 .mini { height: clamp(170px, 33dvh, 340px); overflow: hidden auto; background: #d9ddc3; scrollbar-width: none; }
-.mini-page { width: 390px; margin: 0 auto; zoom: 0.62; pointer-events: none; }
+.mini-page { width: 390px; margin: 0 auto; zoom: 0.8; pointer-events: none; }
 .mini-page .sheet { max-width: none; }
 .mini-tag { position: absolute; right: 10px; bottom: 8px; font-size: 12px; padding: 4px 12px; background: var(--ink); color: var(--paper); border-radius: 14px; }
 .tabs { display: flex; gap: 2px; padding: 6px 8px; overflow-x: auto; scrollbar-width: none; }
