@@ -61,20 +61,29 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
     setSend(whatsapp(`Have a look at @${profile.username}'s page: ${pageLink(profile.username)}`));
   }, [profile.username]);
 
+  // A note under the share button goes away on its own.
+  useEffect(() => {
+    if (!shared) return;
+    const gone = window.setTimeout(() => setShared(""), 6000);
+    return () => window.clearTimeout(gone);
+  }, [shared]);
+
   async function share() {
     // The studio's preview is not a page anyone can open yet.
     if (!keep) return setShared("Works on your live page");
     const url = pageLink(profile.username);
     try {
       if (navigator.share) return await navigator.share({ title: `@${profile.username} on bside`, url });
-    } catch {
-      // Closed, or not allowed here: copy the link instead.
+    } catch (error) {
+      // They closed the share sheet: nothing more to do.
+      if (error instanceof Error && error.name === "AbortError") return;
+      // Not allowed here: copy the link instead.
     }
     try {
       await navigator.clipboard.writeText(url);
       setShared("Link copied");
     } catch {
-      setShared(url);
+      setShared(`Copy your link: ${url.replace(/^https?:\/\/(www\.)?/, "")}`);
     }
   }
 

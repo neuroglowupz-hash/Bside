@@ -99,23 +99,20 @@ export function SongCard({ song, merged = false }: { song: PinnedSong; merged?: 
   // Some official videos refuse to play on other sites, so there is always a way out.
   const out = onPage && link?.source === "youtube" && <a className="song-where song-out" href={href} target="_blank" rel="noopener noreferrer">Open in YouTube</a>;
 
-  // One card: the disc peeks out from behind the top left corner, and the player stays whole and uncovered.
+  // The player is the only card. A disc peeks out from behind its top left corner, never over it.
   if (merged && player) {
     return (
       <div className="song-stack">
         <div className="deck">
           <span className="deck-disc" aria-hidden="true" />
-          <span className="deck-bar">now playing</span>
-          <div className="deck-tray">
-            {player}
-            {out && (
-              <p className="deck-line">
-                <span>{song.title}{song.artist && `, ${song.artist}`}</span>
-                {out}
-              </p>
-            )}
-          </div>
+          {player}
         </div>
+        {out && (
+          <p className="deck-line">
+            <span>{song.title}{song.artist && `, ${song.artist}`}</span>
+            {out}
+          </p>
+        )}
       </div>
     );
   }

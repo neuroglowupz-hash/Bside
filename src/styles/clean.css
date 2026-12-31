@@ -65,10 +65,8 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy .song-wrap, .p-y2k_daisy > .song-stack { margin-top: 20px; }
 .p-y2k_daisy .song-wrap { width: 100%; max-width: 342px; align-self: center; }
 .p-y2k_daisy .song { max-width: none; rotate: none; gap: 12px; }
-.p-y2k_daisy .cassette { display: flex; flex-direction: column; aspect-ratio: auto; padding: 0 8px 8px; border-radius: 14px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 18px 30px rgba(30, 80, 160, 0.24); }
-.p-y2k_daisy .cassette::before { content: "now playing"; height: 30px; display: flex; align-items: center; padding-left: 4px; font: 600 14px var(--clean-pixel); color: var(--ink);
-  background: radial-gradient(circle 5px at calc(100% - 8px) 50%, #2f86dd 96%, transparent), radial-gradient(circle 5px at calc(100% - 24px) 50%, #8fc4f4 96%, transparent), radial-gradient(circle 5px at calc(100% - 40px) 50%, #fff 96%, transparent); }
-.p-y2k_daisy .tape-label { position: relative; inset: auto; height: auto; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; column-gap: 16px; padding: 14px; border-radius: 8px; color: #fff; background: linear-gradient(135deg, #143a78 0%, #1d5cb4 55%, #2a7ed0 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.p-y2k_daisy .cassette { display: flex; flex-direction: column; aspect-ratio: auto; padding: 0; border-radius: 16px; background: none; box-shadow: 0 14px 28px rgba(30, 80, 160, 0.24); }
+.p-y2k_daisy .tape-label { position: relative; inset: auto; height: auto; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; column-gap: 16px; padding: 16px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #143a78 0%, #1d5cb4 55%, #2a7ed0 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
 .p-y2k_daisy .tape-words { grid-column: 2; grid-row: 1; min-width: 0; border: 0; padding: 0; }
 .p-y2k_daisy .song-title { font: 600 24px/1.2 var(--clean-pixel); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .p-y2k_daisy .song-artist { font-size: 14px; line-height: 18px; margin-top: 4px; color: #e6f3ff; }
@@ -97,20 +95,17 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy .song-out { min-height: 36px; display: inline-flex; align-items: center; }
 .p-y2k_daisy .player.youtube { border: 4px solid #122a52; background: #122a52; }
 
-/* One card for a song that plays on the page. A CD turns behind the top left corner of the official player, never over it. */
-.deck { position: relative; isolation: isolate; padding: 0 8px 8px; border-radius: 18px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 18px 30px rgba(30, 80, 160, 0.24); }
-.deck-bar { height: 60px; display: flex; align-items: center; padding-left: 130px; font: 600 16px var(--clean-pixel); color: var(--ink);
-  background: radial-gradient(circle 5px at calc(100% - 8px) 50%, #2f86dd 96%, transparent), radial-gradient(circle 5px at calc(100% - 24px) 50%, #8fc4f4 96%, transparent), radial-gradient(circle 5px at calc(100% - 40px) 50%, #fff 96%, transparent); }
-.deck-disc { position: absolute; z-index: 0; left: 8px; top: 7px; width: 116px; height: 116px; border-radius: 50%; animation: spin 4s linear infinite;
-  background: conic-gradient(#f1f6fc, #8fc8ff, #cfd8ff, #a9e9e4, #f1f6cf, #f1f6fc, #8f9fc4, #bfe0ff, #e3c8ff, #f1f6fc); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 3px 10px rgba(8, 24, 60, 0.35); }
+/* A song that plays on the page: the official player is the card, with a CD turning behind its top left corner. */
+.deck { position: relative; isolation: isolate; width: 100%; padding-top: 50px; }
+.deck-disc { position: absolute; z-index: 0; left: -10px; top: 0; width: 124px; height: 124px; border-radius: 50%; animation: spin 4s linear infinite;
+  background: conic-gradient(#f1f6fc, #8fc8ff, #cfd8ff, #a9e9e4, #f1f6cf, #f1f6fc, #8f9fc4, #bfe0ff, #e3c8ff, #f1f6fc); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 0 1px #8b9cba, 0 5px 12px rgba(30, 80, 160, 0.28); }
 .deck-disc::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%; background: #143a78; box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.75), 0 0 0 10px rgba(20, 58, 120, 0.35); }
 @media (prefers-reduced-motion: reduce) { .deck-disc { animation: none; } }
-.deck-tray { position: relative; z-index: 1; padding: 6px; border-radius: 14px; background: linear-gradient(135deg, #143a78 0%, #1d5cb4 55%, #2a7ed0 100%); box-shadow: 0 -5px 12px rgba(8, 24, 60, 0.25); }
-.p-y2k_daisy .deck .player { display: block; border-radius: 10px; box-shadow: none; }
-.p-y2k_daisy .deck .player.youtube { border: 0; background: #000; }
-.deck-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin: 0; padding: 6px 4px 0; color: #fff; font-size: 13px; }
+.p-y2k_daisy .deck .player { position: relative; z-index: 1; display: block; border: 0; border-radius: 12px; box-shadow: 0 10px 24px rgba(30, 80, 160, 0.22); }
+.p-y2k_daisy .deck .player.youtube { background: #000; }
+.deck-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin: 0; width: 100%; padding: 0 4px; color: var(--ink-soft); font-size: 13px; }
 .deck-line span { min-width: 0; overflow-wrap: anywhere; }
-.p-y2k_daisy .deck-line .song-out { padding: 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.p-y2k_daisy .deck-line .song-out { padding: 0; color: var(--clean-accent); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Every photo, on the screen of a silver flip phone. */
 .clean-print { width: min(342px, 100% - 6px); margin: 30px auto 0; padding: 0 14px; border-radius: 34px 34px 22px 22px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 16px 28px rgba(30, 80, 160, 0.28); rotate: -1deg; text-align: center; }
