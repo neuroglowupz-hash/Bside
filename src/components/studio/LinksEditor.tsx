@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
-import { LinkIcon } from "@/components/LinkIcon";
-import { kindOf, linkDetail, linkKind, MAX_LINKS, newLinkId, pageLinks, QUICK, quickLink, readPaste, type Made, type Quick } from "@/lib/links";
+import { LinkBadge } from "@/components/LinkBadge";
+import { linkDetail, MAX_LINKS, newLinkId, pageLinks, QUICK, quickLink, readPaste, type Made, type Quick } from "@/lib/links";
 import type { LinkItem, Profile } from "@/lib/types";
 
 interface Props {
@@ -79,13 +79,13 @@ export function LinksEditor({ profile, taps, live, set }: Props) {
         </form>
         {choices.length > 1 && (
           <div className="chips" role="group" aria-label="Make it a">
-            {choices.map((c) => <button key={c.url} type="button" onClick={() => add(c)}>{c.label}</button>)}
+            {choices.map((c) => <button key={c.url} type="button" className="with-icon" onClick={() => add(c)}><LinkBadge url={c.url} />{c.label}</button>)}
           </div>
         )}
         <p className="form-note" role="status">{message}</p>
         <div className="quick-add" role="group" aria-label="Everyday buttons">
           {QUICK.map((q) => (
-            <button key={q.id} type="button" aria-pressed={quick === q.id} onClick={() => pickQuick(q.id)}>{q.name}</button>
+            <button key={q.id} type="button" aria-pressed={quick === q.id} onClick={() => pickQuick(q.id)}><LinkBadge url={q.sample} />{q.name}</button>
           ))}
         </div>
       </section>
@@ -128,9 +128,8 @@ interface RowProps {
 
 function Row({ link, index, count, taps, change, remove, move }: RowProps) {
   const drag = useDragControls();
-  const kind = kindOf(linkKind(link.url));
   return (
-    <Reorder.Item as="li" value={link} dragListener={false} dragControls={drag} className={`link-row tone-${kind.tone}`}>
+    <Reorder.Item as="li" value={link} dragListener={false} dragControls={drag} className="link-row">
       <button type="button" className="grip" aria-label={`Move ${link.title}. Use the arrow keys.`}
         onPointerDown={(e) => drag.start(e)}
         onKeyDown={(e) => {
@@ -141,7 +140,7 @@ function Row({ link, index, count, taps, change, remove, move }: RowProps) {
           {[4, 10, 16].flatMap((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />))}
         </svg>
       </button>
-      <span className="orb"><LinkIcon name={kind.icon} /></span>
+      <LinkBadge url={link.url} />
       <span className="row-words">
         <input value={link.title} maxLength={40} aria-label={`Name of link ${index + 1}`} onChange={(e) => change({ title: e.target.value })} />
         <small>{linkDetail(link.url)}{taps !== null && ` · ${taps} ${taps === 1 ? "tap" : "taps"}`}</small>

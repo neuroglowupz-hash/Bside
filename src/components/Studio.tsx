@@ -2,6 +2,7 @@
 
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ProfileView } from "./ProfileView";
+import { Ellipsis, Image as ImageIcon, Link2, MessageCircle, Music2, Sparkles, User } from "lucide-react";
 import { ShareModal } from "./ShareModal";
 import { PreviewFrame } from "./PreviewFrame";
 import { Sheet, Stage } from "./Sheet";
@@ -48,20 +49,11 @@ const TABS: { id: Tab; name: string }[] = [
   { id: "friends", name: "Friends" },
   { id: "more", name: "More" },
 ];
-const ICONS: Record<Tab, string> = {
-  links: "M10 14l4-4M9 11l-3 3a3.5 3.5 0 0 0 5 5l3-3M15 13l3-3a3.5 3.5 0 0 0-5-5l-3 3",
-  about: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5",
-  photos: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01",
-  song: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
-  look: "M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z",
-  friends: "M4 5h16v11H11l-5 4v-4H4Z",
-  more: "M5 12h.01M12 12h.01M19 12h.01",
+const ICONS = { about: User, links: Link2, photos: ImageIcon, song: Music2, look: Sparkles, friends: MessageCircle, more: Ellipsis };
+const TabIcon = ({ tab }: { tab: Tab }) => {
+  const Icon = ICONS[tab];
+  return <Icon className="tab-icon" size={20} strokeWidth={1.9} aria-hidden="true" />;
 };
-const TabIcon = ({ tab }: { tab: Tab }) => (
-  <svg className="tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={ICONS[tab]} />
-  </svg>
-);
 /** Someone making their first page goes through these in order. */
 const NEXT: Partial<Record<Tab, Tab>> = { about: "links", links: "photos", photos: "song", song: "look" };
 

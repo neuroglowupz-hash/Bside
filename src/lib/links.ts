@@ -7,9 +7,8 @@ import type { LinkItem, Profile } from "./types";
 
 export const MAX_LINKS = 50;
 
-export type IconName =
-  | "camera" | "play" | "note" | "at" | "people" | "code" | "globe" | "bubble" | "plane"
-  | "phone" | "mail" | "pin" | "wallet" | "heart" | "bag" | "calendar";
+/** Stands in where a service has no logo of its own. */
+export type IconName = "globe" | "bubble" | "phone" | "mail" | "pin" | "wallet" | "heart" | "bag" | "calendar";
 export type Tone = "blue" | "violet" | "red" | "teal" | "green" | "gold" | "coral" | "slate";
 
 interface Kind {
@@ -22,24 +21,28 @@ interface Kind {
 }
 
 const KINDS = {
-  instagram: { title: "Instagram", icon: "camera", tone: "violet", hosts: ["instagram.com"] },
-  youtube: { title: "YouTube", icon: "play", tone: "red", hosts: ["youtube.com", "youtu.be", "m.youtube.com"] },
-  tiktok: { title: "TikTok", icon: "play", tone: "slate", hosts: ["tiktok.com", "vm.tiktok.com"] },
-  twitch: { title: "Twitch", icon: "play", tone: "violet", hosts: ["twitch.tv"] },
-  snapchat: { title: "Snapchat", icon: "camera", tone: "gold", hosts: ["snapchat.com"] },
-  pinterest: { title: "Pinterest", icon: "camera", tone: "red", hosts: ["pinterest.com", "pin.it"] },
-  x: { title: "X", icon: "at", tone: "slate", hosts: ["x.com", "twitter.com"] },
-  threads: { title: "Threads", icon: "at", tone: "slate", hosts: ["threads.net", "threads.com"] },
-  facebook: { title: "Facebook", icon: "people", tone: "blue", hosts: ["facebook.com", "fb.com", "fb.me"] },
-  linkedin: { title: "LinkedIn", icon: "people", tone: "blue", hosts: ["linkedin.com"] },
-  reddit: { title: "Reddit", icon: "people", tone: "coral", hosts: ["reddit.com"] },
-  github: { title: "GitHub", icon: "code", tone: "slate", hosts: ["github.com"] },
-  spotify: { title: "Spotify", icon: "note", tone: "green", hosts: ["open.spotify.com"] },
-  applemusic: { title: "Apple Music", icon: "note", tone: "red", hosts: ["music.apple.com"] },
-  soundcloud: { title: "SoundCloud", icon: "note", tone: "coral", hosts: ["soundcloud.com"] },
-  letterboxd: { title: "Letterboxd", icon: "play", tone: "teal", hosts: ["letterboxd.com", "boxd.it"] },
+  instagram: { title: "Instagram", icon: "globe", tone: "violet", hosts: ["instagram.com"] },
+  youtube: { title: "YouTube", icon: "globe", tone: "red", hosts: ["youtube.com", "youtu.be", "m.youtube.com"] },
+  tiktok: { title: "TikTok", icon: "globe", tone: "slate", hosts: ["tiktok.com", "vm.tiktok.com"] },
+  twitch: { title: "Twitch", icon: "globe", tone: "violet", hosts: ["twitch.tv"] },
+  snapchat: { title: "Snapchat", icon: "globe", tone: "gold", hosts: ["snapchat.com"] },
+  pinterest: { title: "Pinterest", icon: "globe", tone: "red", hosts: ["pinterest.com", "pin.it"] },
+  x: { title: "X", icon: "globe", tone: "slate", hosts: ["x.com", "twitter.com"] },
+  threads: { title: "Threads", icon: "globe", tone: "slate", hosts: ["threads.net", "threads.com"] },
+  facebook: { title: "Facebook", icon: "globe", tone: "blue", hosts: ["facebook.com", "fb.com", "fb.me"] },
+  linkedin: { title: "LinkedIn", icon: "globe", tone: "blue", hosts: ["linkedin.com"] },
+  reddit: { title: "Reddit", icon: "globe", tone: "coral", hosts: ["reddit.com"] },
+  github: { title: "GitHub", icon: "globe", tone: "slate", hosts: ["github.com"] },
+  spotify: { title: "Spotify", icon: "globe", tone: "green", hosts: ["open.spotify.com"] },
+  applemusic: { title: "Apple Music", icon: "globe", tone: "red", hosts: ["music.apple.com"] },
+  soundcloud: { title: "SoundCloud", icon: "globe", tone: "coral", hosts: ["soundcloud.com"] },
+  letterboxd: { title: "Letterboxd", icon: "globe", tone: "teal", hosts: ["letterboxd.com", "boxd.it"] },
+  medium: { title: "Medium", icon: "globe", tone: "slate", hosts: ["medium.com"] },
+  substack: { title: "Substack", icon: "globe", tone: "coral", hosts: ["substack.com"] },
+  behance: { title: "Behance", icon: "globe", tone: "blue", hosts: ["behance.net"] },
+  dribbble: { title: "Dribbble", icon: "globe", tone: "violet", hosts: ["dribbble.com"] },
   whatsapp: { title: "Chat on WhatsApp", icon: "bubble", tone: "green", hosts: ["wa.me", "api.whatsapp.com", "chat.whatsapp.com", "whatsapp.com"] },
-  telegram: { title: "Message on Telegram", icon: "plane", tone: "blue", hosts: ["t.me", "telegram.me"] },
+  telegram: { title: "Message on Telegram", icon: "bubble", tone: "blue", hosts: ["t.me", "telegram.me"] },
   signal: { title: "Message on Signal", icon: "bubble", tone: "blue", hosts: ["signal.me", "signal.group"] },
   messenger: { title: "Message me", icon: "bubble", tone: "violet", hosts: ["m.me"] },
   discord: { title: "Join the Discord", icon: "bubble", tone: "violet", hosts: ["discord.gg", "discord.com"] },
@@ -195,16 +198,16 @@ export function readPaste(input: string): Made[] {
 export type Quick = "whatsapp" | "telegram" | "call" | "map" | "email" | "paypal" | "upi" | "pay" | "website";
 
 /** The everyday buttons, each asking for exactly the one thing it needs. */
-export const QUICK: { id: Quick; name: string; ask: string; hint: string; type: "tel" | "text" | "email" | "url" }[] = [
-  { id: "whatsapp", name: "WhatsApp", ask: "Your number with country code", hint: "+44 7700 900123", type: "tel" },
-  { id: "telegram", name: "Telegram", ask: "Your username", hint: "@yourname", type: "text" },
-  { id: "call", name: "Call", ask: "Phone number", hint: "+1 555 010 0123", type: "tel" },
-  { id: "map", name: "Location", ask: "Address, shop name or map link", hint: "12 High Street, Leeds", type: "text" },
-  { id: "email", name: "Email", ask: "Email address", hint: "you@example.com", type: "email" },
-  { id: "paypal", name: "PayPal", ask: "Your PayPal.me name or link", hint: "paypal.me/yourname", type: "text" },
-  { id: "upi", name: "UPI", ask: "Your UPI ID", hint: "name@bank", type: "text" },
-  { id: "pay", name: "Payment link", ask: "Any payment or tip link", hint: "Stripe, Razorpay, Ko-fi, Revolut…", type: "url" },
-  { id: "website", name: "Website", ask: "Web address", hint: "yoursite.com", type: "url" },
+export const QUICK: { id: Quick; name: string; ask: string; hint: string; type: "tel" | "text" | "email" | "url"; sample: string }[] = [
+  { id: "whatsapp", name: "WhatsApp", ask: "Your number with country code", hint: "+44 7700 900123", type: "tel", sample: "https://wa.me/1" },
+  { id: "telegram", name: "Telegram", ask: "Your username", hint: "@yourname", type: "text", sample: "https://t.me/a" },
+  { id: "call", name: "Call", ask: "Phone number", hint: "+1 555 010 0123", type: "tel", sample: "tel:00000" },
+  { id: "map", name: "Location", ask: "Address, shop name or map link", hint: "12 High Street, Leeds", type: "text", sample: "https://maps.google.com/" },
+  { id: "email", name: "Email", ask: "Email address", hint: "you@example.com", type: "email", sample: "mailto:a@b.co" },
+  { id: "paypal", name: "PayPal", ask: "Your PayPal.me name or link", hint: "paypal.me/yourname", type: "text", sample: "https://paypal.me/a" },
+  { id: "upi", name: "UPI", ask: "Your UPI ID", hint: "name@bank", type: "text", sample: "upi://pay?pa=a@b" },
+  { id: "pay", name: "Payment link", ask: "Any payment or tip link", hint: "Stripe, Razorpay, Ko-fi, Revolut…", type: "url", sample: "https://rzp.example/a" },
+  { id: "website", name: "Website", ask: "Web address", hint: "yoursite.com", type: "url", sample: "https://example.com/" },
 ];
 
 /** Turns what was typed under an everyday button into its link, or says why it cannot. */

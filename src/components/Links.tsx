@@ -1,22 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Art } from "./Art";
-import { LinkIcon } from "./LinkIcon";
-import { linkMotif } from "@/lib/art";
+import { LinkBadge } from "./LinkBadge";
 import { tapLink } from "@/lib/data";
-import { kindOf, linkDetail, linkKind, pageLinks, type LinkKind } from "@/lib/links";
-import type { Profile, SocialKey } from "@/lib/types";
-
-/** The paper themes draw their links as postage stamps, with the drawings they already had. */
-const STAMPS: Partial<Record<LinkKind, { motif: SocialKey; ink: string; tint: string }>> = {
-  instagram: { motif: "instagram", ink: "#8d3f55", tint: "#f0d3d0" },
-  spotify: { motif: "spotify", ink: "#2f5d3a", tint: "#d5e2c6" },
-  x: { motif: "x", ink: "#33486b", tint: "#d3dfea" },
-  youtube: { motif: "youtube", ink: "#9a3a2b", tint: "#f2d6bd" },
-  letterboxd: { motif: "letterboxd", ink: "#6a4b2a", tint: "#eddfb8" },
-};
-const PLAIN = { motif: "custom" as SocialKey, ink: "#3b2a20", tint: "#e4dccb" };
+import { kindOf, linkDetail, linkKind, pageLinks } from "@/lib/links";
+import type { Profile } from "@/lib/types";
 
 interface Props {
   profile: Profile;
@@ -44,19 +32,16 @@ export function Links({ profile, keep, buttons }: Props) {
   if (!buttons) {
     return (
       <nav className="stamps" aria-label="Links">
-        {links.map((l) => {
-          const look = STAMPS[linkKind(l.href)] ?? PLAIN;
-          return (
-            <a key={l.id} className="stamp-link" href={l.href} {...outward(l.href)} onClick={() => tapped(l.id, l.href)}>
-              <span className="stamp-paper">
-                <span className="stamp-art" style={{ background: look.tint }}>
-                  <Art svg={linkMotif(look.motif, look.ink)} />
-                </span>
-                <span className="stamp-name">{l.title}</span>
+        {links.map((l) => (
+          <a key={l.id} className="stamp-link" href={l.href} {...outward(l.href)} onClick={() => tapped(l.id, l.href)}>
+            <span className="stamp-paper">
+              <span className="stamp-art">
+                <LinkBadge url={l.href} />
               </span>
-            </a>
-          );
-        })}
+              <span className="stamp-name">{l.title}</span>
+            </span>
+          </a>
+        ))}
       </nav>
     );
   }
@@ -66,8 +51,8 @@ export function Links({ profile, keep, buttons }: Props) {
       {links.map((l) => {
         const kind = kindOf(linkKind(l.href));
         return (
-          <a key={l.id} className={`gel tone-${kind.tone}`} href={l.href} {...outward(l.href)} onClick={() => tapped(l.id, l.href)}>
-            <span className="orb"><LinkIcon name={kind.icon} /></span>
+          <a key={l.id} className="gel" href={l.href} {...outward(l.href)} onClick={() => tapped(l.id, l.href)}>
+            <LinkBadge url={l.href} />
             <span className="gel-words">
               <strong>{l.title || kind.title}</strong>
               <small>{copied === l.id ? "UPI ID copied" : linkDetail(l.href)}</small>
