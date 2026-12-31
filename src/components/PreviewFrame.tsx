@@ -50,6 +50,11 @@ export function PreviewFrame<T extends string>({ mode, focus, watch, parts, onPi
   // Bring the part being edited into view, and outline it when the tab changes.
   useEffect(() => {
     if (!ready || focus === null) return;
+    // Start at the top of the page. Only follow once something is edited.
+    if (seen.current === null) {
+      seen.current = focus;
+      return;
+    }
     let fade = 0;
     const id = window.setTimeout(() => {
       const el = screen.current;
@@ -57,7 +62,7 @@ export function PreviewFrame<T extends string>({ mode, focus, watch, parts, onPi
       const part = focus ? el.querySelector<HTMLElement>(focus) : null;
       const top = part ? el.scrollTop + (part.getBoundingClientRect().top - el.getBoundingClientRect().top) / scale - 24 : 0;
       el.scrollTo?.({ top: Math.max(0, top), behavior: "smooth" });
-      if (part && seen.current !== null && seen.current !== focus) {
+      if (part && seen.current !== focus) {
         part.classList.add("just-edited");
         fade = window.setTimeout(() => part.classList.remove("just-edited"), 1400);
       }
