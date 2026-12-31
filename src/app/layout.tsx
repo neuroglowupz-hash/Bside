@@ -20,8 +20,8 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swa
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mybside.in"),
-  title: "bside: your photos, your song, your page",
-  description: "One page for your photos and your song, with a wall your friends can sign.",
+  title: "bside: a Linktree alternative",
+  description: "A free Linktree alternative: one page for your links, photos and a song, with a wall your friends can sign.",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
 };
 

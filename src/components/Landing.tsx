@@ -96,8 +96,8 @@ export function Landing() {
           <a href="/login">Log in</a>
         </nav>
         <div className="land-head">
-          <h1>Your photos.<br />Your song.<br />Your page.</h1>
-          <p>A free page for your photos and a song, with a wall your friends can sign.</p>
+          <h1>A Linktree<br />alternative.</h1>
+          <p>A free page for your links, photos and a song, with a wall your friends can sign.</p>
           <div className="land-claim" ref={top}>
             <ClaimBar onName={setName} />
             <p className="land-skip">No account needed. <a href="/edit">Start without a name</a></p>

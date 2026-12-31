@@ -43,7 +43,7 @@
 .land-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px; padding: 0 8px 0 16px; border-radius: 999px; background: rgba(251, 232, 255, 0.16); }
 .land-nav a:not(.brand) { display: inline-grid; place-items: center; min-height: 44px; padding: 0 10px; font-weight: 600; font-size: 14px; text-underline-offset: 4px; }
 .land-head { padding: 14px 12px 0; text-align: center; }
-.land-head h1 { font: 600 clamp(36px, 10.5vw, 54px)/1.02 var(--pixel); text-shadow: 0 4px 0 var(--px-navy); }
+.land-head h1 { font: 600 clamp(36px, 10.5vw, 54px)/1.02 var(--pixel); text-shadow: 0 4px 0 var(--px-navy), 0 0 22px rgba(42, 8, 56, 0.6); }
 .land-head > p { max-width: 32ch; margin: 12px auto 16px; font-size: 16px; text-shadow: 0 1px 8px rgba(42, 8, 56, 0.8); }
 .land-claim { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .land-claim .claim { width: min(520px, 100%); }
