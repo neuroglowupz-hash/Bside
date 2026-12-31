@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Art } from "./Art";
 import { Birthday } from "./Birthday";
 import { Links } from "./Links";
+import { pageLinks } from "@/lib/links";
 import { PaperPlane, VisitorCounter } from "./Planes";
 import { Quiz } from "./Quiz";
 import { RightNow } from "./RightNow";
@@ -26,7 +27,7 @@ const LEFT: Part[] = ["photos", "now", "song", "links"];
 const ORDER: Record<ThemeId, Part[]> = {
   open_journal: ["photos", "now", "song", "quiz", "wall", "roll", "links"],
   summer_clothesline: ["photos", "links", "now", "song", "quiz", "roll", "wall"],
-  y2k_daisy: ["photos", "song", "now", "links", "quiz", "wall", "roll"],
+  y2k_daisy: ["links", "song", "photos", "now", "quiz", "wall", "roll"],
   tokyo_zine: ["photos", "now", "wall", "quiz", "song", "roll", "links"],
 };
 
@@ -116,8 +117,8 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
     ) : keep ? null : <div key="song" className="song-wrap"><BlankTape /></div>,
     links: (
       <div key="links" className="links-part">
-        {Object.values(profile.socials).some(Boolean) && theme === "tokyo_zine" && <h2 className="section-title">Also in this issue</h2>}
-        <Links socials={profile.socials} />
+        {pageLinks(profile).length > 0 && theme === "tokyo_zine" && <h2 className="section-title">Also in this issue</h2>}
+        <Links profile={profile} keep={keep} buttons={theme === "y2k_daisy"} />
       </div>
     ),
     now: <RightNow key="now" now={profile.right_now} />,
@@ -167,6 +168,8 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
         {shared && <p className="clean-shared" role="status">{shared}</p>}
         <ProfileHeader profile={profile} />
         <Birthday profile={profile} />
+        {/* Links are what most people come for, so they sit right under the name. */}
+        {parts.links}
         {parts.song}
         <div className="collage">
           <CleanPhotos photos={photos} filter={filter} dateStamp={profile.date_stamp} />
@@ -177,7 +180,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
         </div>
 
         <div className="clean-rest" hidden={!more}>
-          {(["now", "links", "quiz", "wall", "roll"] as Part[]).map(rest)}
+          {(["now", "quiz", "wall", "roll"] as Part[]).map(rest)}
           <PaperPlane profile={profile} start={bundle.counts} keep={keep} />
           {keep && send && <a className="paper-button clean-send" href={send} target="_blank" rel="noopener noreferrer">Send this page on WhatsApp</a>}
         </div>

@@ -856,3 +856,50 @@ update public.profiles set photo_filter = 'none' where not analog_filter and pho
 drop policy if exists "bside owner uploads" on storage.objects;
 create policy "bside owner uploads" on storage.objects for insert to authenticated
   with check (bucket_id = 'photos' and public.owner_can_upload('photos', name, 40));
+
+-- ───────── Big link buttons and tap counts ─────────
+
+alter table public.profiles add column if not exists links jsonb not null default '[]'
+  check (jsonb_typeof(links) = 'array' and jsonb_array_length(links) <= 50 and octet_length(links::text) <= 30000);
+
+-- Taps on each button. Kept apart so saving a page never resets them; only the owner reads them.
+create table if not exists public.link_taps (
+  profile_id   uuid not null references public.profiles (id) on delete cascade,
+  link_id      text not null check (char_length(link_id) between 1 and 40),
+  taps         bigint not null default 0,
+  window_start timestamptz not null default now(),
+  window_count int not null default 0,
+  primary key (profile_id, link_id)
+);
+alter table public.link_taps enable row level security;
+revoke all on public.link_taps from anon, authenticated;
+grant select on public.link_taps to authenticated;
+drop policy if exists "owner sees taps" on public.link_taps;
+create policy "owner sees taps" on public.link_taps for select to authenticated using ((select auth.uid()) = profile_id);
+
+create or replace function public.tap_link(page uuid, link text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  c link_taps%rowtype;
+begin
+  -- Your own taps are not counted, and only a link that is really on the page gets a row.
+  if page = auth.uid() or not public.page_live(page) then return; end if;
+  if not exists (
+    select 1 from profiles p where p.id = page and (
+      exists (select 1 from jsonb_array_elements(p.links) l where l ->> 'id' = link)
+      or (jsonb_array_length(p.links) = 0 and link like 's-%' and p.socials ? substr(link, 3)))
+  ) then return; end if;
+  insert into link_taps (profile_id, link_id) values (page, link) on conflict do nothing;
+  select * into c from link_taps where profile_id = page and link_id = link for update;
+  -- At most 60 taps a minute on one link, so a script cannot run the number up quickly.
+  if c.window_start < now() - interval '1 minute' then
+    c.window_start := now();
+    c.window_count := 0;
+  end if;
+  if c.window_count >= 60 then return; end if;
+  update link_taps set taps = taps + 1, window_start = c.window_start, window_count = c.window_count + 1
+   where profile_id = page and link_id = link;
+end;
+$$;
+revoke all on function public.tap_link(uuid, text) from public;
+grant execute on function public.tap_link(uuid, text) to anon, authenticated;

@@ -23,6 +23,7 @@ export const blankProfile = (id: string, username: string, timezone = "UTC"): Pr
   stickers: ["postage_stamp"],
   pinned_song: null,
   socials: {},
+  links: [],
   wall_auto_approve: false,
   question: "",
   question_set_at: null,
@@ -313,10 +314,11 @@ export async function loadOwn(userId: string): Promise<ProfileBundle | null> {
     db.from("wall_entries").select("*").eq("profile_id", userId).order("created_at", { ascending: false }).limit(200),
     db.from("roll_photos").select("*").eq("profile_id", userId).order("created_at", { ascending: false }).limit(60),
   ]);
-  const [quiz, scores, tally] = await Promise.all([
+  const [quiz, scores, tally, tapped] = await Promise.all([
     db.from("quizzes").select("questions,answers").eq("profile_id", userId).maybeSingle(),
     db.from("quiz_scores").select("player,score,total").eq("profile_id", userId).order("score", { ascending: false }).limit(50),
     db.from("page_counts").select("visits,planes").eq("profile_id", userId).maybeSingle(),
+    db.from("link_taps").select("link_id,taps").eq("profile_id", userId),
   ]);
   return {
     profile: profile as Profile,
@@ -328,7 +330,14 @@ export async function loadOwn(userId: string): Promise<ProfileBundle | null> {
     quiz: (quiz.data ?? null) as Quiz | null,
     scores: (scores.data ?? []) as QuizScore[],
     counts: (tally.data ?? { visits: 0, planes: 0 }) as Counts,
+    taps: Object.fromEntries(((tapped.data ?? []) as { link_id: string; taps: number }[]).map((r) => [r.link_id, r.taps])),
   };
+}
+
+/** Count one tap on a link. Nothing waits for it, and a failure changes nothing for the visitor. */
+export function tapLink(profile: Profile, link: string) {
+  if (isLocal(profile)) return;
+  supabase().rpc("tap_link", { page: profile.id, link }).then(() => {}, () => {});
 }
 
 const EXTENSIONS: Record<string, string> = {

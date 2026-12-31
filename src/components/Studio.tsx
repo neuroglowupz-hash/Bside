@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { LINK_KINDS } from "./Links";
 import { ProfileView } from "./ProfileView";
 import { ShareModal } from "./ShareModal";
 import { PreviewFrame } from "./PreviewFrame";
@@ -14,6 +13,8 @@ import { SongPicker } from "./SongPicker";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Fold, FriendsTab } from "./studio/FriendsTab";
 import { PhotoEditor } from "./studio/PhotoEditor";
+import { LinksEditor } from "./studio/LinksEditor";
+import { pageLinks } from "@/lib/links";
 import {
   blankProfile, clearDemoInbox, clearDraft, isUsernameFree, loadOwn, publishPage, readDemoRoll, readDemoWall, readDraft,
   readPublished, sortEntries, writeDraft, writePublished,
@@ -37,9 +38,10 @@ const PUBLISH_PENDING = "bside:publish";
 const DEMO_SECURED = "bside:demo:secured";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-type Tab = "photos" | "about" | "look" | "song" | "friends" | "more";
+type Tab = "links" | "photos" | "about" | "look" | "song" | "friends" | "more";
 const TABS: { id: Tab; name: string }[] = [
   { id: "about", name: "About" },
+  { id: "links", name: "Links" },
   { id: "photos", name: "Photos" },
   { id: "song", name: "Song" },
   { id: "look", name: "Look" },
@@ -47,6 +49,7 @@ const TABS: { id: Tab; name: string }[] = [
   { id: "more", name: "More" },
 ];
 const ICONS: Record<Tab, string> = {
+  links: "M10 14l4-4M9 11l-3 3a3.5 3.5 0 0 0 5 5l3-3M15 13l3-3a3.5 3.5 0 0 0-5-5l-3 3",
   about: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5",
   photos: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01",
   song: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
@@ -60,13 +63,13 @@ const TabIcon = ({ tab }: { tab: Tab }) => (
   </svg>
 );
 /** Someone making their first page goes through these in order. */
-const NEXT: Partial<Record<Tab, Tab>> = { about: "photos", photos: "song", song: "look" };
+const NEXT: Partial<Record<Tab, Tab>> = { about: "links", links: "photos", photos: "song", song: "look" };
 
 /** The part of the page each tab changes, so the preview can show it. */
-const SHOWS: Record<Tab, string | null> = { photos: ".collage", about: ".who", look: "", song: ".song-wrap", friends: ".question, .wall", more: null };
+const SHOWS: Record<Tab, string | null> = { photos: ".collage", about: ".who", links: ".links-part", look: "", song: ".song-wrap", friends: ".question, .wall", more: null };
 /** And the other way round: the tab that edits the part someone taps in the preview. */
 const PARTS: readonly (readonly [string, Tab])[] = [
-  [".who", "about"], [".collage", "photos"], [".song-wrap", "song"], [".right-now", "about"], [".links-part", "about"],
+  [".who", "about"], [".collage", "photos"], [".song-wrap", "song"], [".right-now", "about"], [".links-part", "links"],
   [".question", "friends"], [".capsule", "friends"], [".quiz", "friends"], [".wall", "friends"], [".slot-part .roll", "friends"],
 ];
 
@@ -417,7 +420,7 @@ export function Studio() {
   }
 
   // Changes that move things about, so the preview looks for the edited part again.
-  const shape = `${later.profile.theme} ${later.photos.length} ${later.profile.photo_layout} ${later.profile.pinned_song?.url ?? ""}`;
+  const shape = `${later.profile.links.length} ${later.profile.theme} ${later.photos.length} ${later.profile.photo_layout} ${later.profile.pinned_song?.url ?? ""}`;
 
   const link = () => pageLink(profile.username);
   const uid = account?.id ?? null;
@@ -511,6 +514,7 @@ export function Studio() {
             <div className="ready" role="group" aria-label="What your page has so far">
               {([
                 ["about", "Name", !!profile.username && !!profile.display_name],
+                ["links", "Link", pageLinks(profile).length > 0],
                 ["photos", "Photo", photos.length > 0],
                 ["song", "Song", !!profile.pinned_song],
               ] as const).map(([to, name, done], i) => (
@@ -541,6 +545,8 @@ export function Studio() {
               </div>
             </div>
           )}
+
+          {tab === "links" && <LinksEditor profile={profile} taps={bundle.taps} live={published} set={set} />}
 
           {tab === "photos" && (
             <PhotoEditor photos={photos} profile={profile} busy={adding} set={set} change={setPhotos} add={addPhotos} replace={replacePhoto} />
@@ -573,13 +579,6 @@ export function Studio() {
                 {NOW_FIELDS.map((f) => (
                   <label key={f.key} className="field">{f.name}
                     <input value={profile.right_now?.[f.key] ?? ""} maxLength={60} onChange={(e) => set({ right_now: { ...profile.right_now, [f.key]: e.target.value } })} />
-                  </label>
-                ))}
-              </Fold>
-              <Fold title="Links" note={String(Object.values(profile.socials).filter(Boolean).length || "Add")}>
-                {LINK_KINDS.map((k) => (
-                  <label key={k.key} className="field">{k.name}
-                    <input value={profile.socials[k.key] ?? ""} maxLength={200} inputMode="url" placeholder="https://" onChange={(e) => set({ socials: { ...profile.socials, [k.key]: e.target.value } })} />
                   </label>
                 ))}
               </Fold>

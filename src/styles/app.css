@@ -307,3 +307,30 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
 @media (min-width: 1100px) {
   .maker .tabs button { display: flex; align-items: center; gap: 12px; }
 }
+
+/* ───────── Editor: links ───────── */
+.paste-row { display: flex; gap: 8px; align-items: flex-end; }
+.paste-row .field { flex: 1; min-width: 0; }
+.paste-row .stamp-button { min-height: 44px; padding: 8px 20px; }
+.quick-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.maker .quick-add button { min-height: 44px; padding: 4px 6px; font: 600 13px/1.2 var(--sans); background: #f1f8ff; border: 1px solid #c2d8f4; border-radius: 12px; }
+.maker .quick-add button[aria-pressed="true"] { background: var(--px-navy); border-color: var(--px-navy); color: #fff; }
+.link-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.link-row { position: relative; display: grid; grid-template-columns: 24px 38px minmax(0, 1fr) 36px; align-items: center; column-gap: 8px; padding: 8px 6px; background: #f1f8ff; border: 1px solid #c2d8f4; border-radius: 14px; }
+.link-row .orb { width: 38px; height: 38px; }
+.link-row .orb::after { left: 7px; right: 7px; height: 12px; }
+.link-row .grip { display: grid; place-items: center; width: 24px; height: 44px; color: #7b93bd; cursor: grab; touch-action: none; }
+.link-row .grip:active { cursor: grabbing; }
+.row-words { display: flex; flex-direction: column; min-width: 0; }
+.row-words input { width: 100%; min-height: 30px; font: 600 16px var(--sans); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid transparent; }
+.row-words input:hover, .row-words input:focus { border-bottom-color: #94bbe8; }
+.row-words small { font-size: 12px; color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row-remove { width: 36px; height: 36px; border-radius: 50%; font-size: 22px; line-height: 1; color: #56688c; background: #fff; border: 1px solid #c2d8f4; }
+/* Seven tabs and four steps now share the width. */
+@media (max-width: 1099px) {
+  .maker .tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 6px 4px; }
+  .maker .tabs button { font-size: 11.5px; }
+}
+.ready { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ready button { gap: 5px; padding: 0 4px; font-size: 13px; }
+.ready b { flex: none; width: 20px; height: 20px; }

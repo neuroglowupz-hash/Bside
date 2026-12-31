@@ -66,6 +66,13 @@ export interface PinnedSong {
 
 export type Socials = Partial<Record<SocialKey, string>>;
 
+/** One big button. Its kind and icon are read from the address. */
+export interface LinkItem {
+  id: string;
+  title: string;
+  url: string;
+}
+
 /** Field names match the database columns in supabase/schema.sql. */
 export interface Profile {
   id: string;
@@ -81,6 +88,8 @@ export interface Profile {
   stickers: StickerId[];
   pinned_song: PinnedSong | null;
   socials: Socials;
+  /** In the order shown. Empty on pages that still use the old fixed links. */
+  links: LinkItem[];
   wall_auto_approve: boolean;
   /** Question of the week. Empty means none is pinned. */
   question: string;
@@ -179,6 +188,8 @@ export interface ProfileBundle {
   quiz?: Quiz | null;
   scores?: QuizScore[];
   counts?: Counts;
+  /** Taps on each link, read only by the page's owner. */
+  taps?: Record<string, number>;
 }
 
 export const THEMES: { id: ThemeId; name: string; swatch: string }[] = [
