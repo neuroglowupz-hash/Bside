@@ -96,7 +96,7 @@ export function Landing() {
           <a href="/login">Log in</a>
         </nav>
         <div className="land-head">
-          <h1>A Linktree<br />alternative.</h1>
+          <h1>Like Linktree,<br />but nostalgic.</h1>
           <p>A free page for your links, photos and a song, with a wall your friends can sign.</p>
           <div className="land-claim" ref={top}>
             <ClaimBar onName={setName} />
