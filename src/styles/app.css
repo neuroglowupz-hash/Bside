@@ -54,7 +54,8 @@
 .land-claim .ideas button { color: var(--px-ink); background: var(--px-pale); border: 0; font-family: var(--sans); }
 .land-skip { padding-top: 0; }
 /* The hints sit on a soft patch of night, so a cloud behind them never hides the words. */
-.land-head .claim-note, .land-head .land-skip { margin-top: 8px; padding: 3px 14px; border-radius: 999px; background: rgba(12, 18, 64, 0.62); }
+body:has(.land) { background: var(--px-ink); }
+.land-head .claim-note, .land-head .land-skip { width: fit-content; max-width: 100%; margin: 8px auto 0; padding: 3px 14px; border-radius: 999px; background: rgba(12, 18, 64, 0.62); }
 .land-head .land-skip { padding-block: 0; }
 .land-skip a { display: inline-block; padding: 8px 0; font-weight: 600; text-underline-offset: 3px; }
 
@@ -130,6 +131,7 @@
   .land-head > p { margin-inline: 0; }
   .land-head .land-claim { align-items: flex-start; text-align: left; }
   .land-head .claim-note, .land-head .ideas { text-align: left; justify-content: flex-start; }
+  .land-head .claim-note, .land-head .land-skip { margin-left: 0; }
   .hero-phone { align-self: end; width: 390px; height: calc(100% - 28px); margin: 28px 0 0; }
   .land-sample { flex-direction: row; justify-content: center; align-items: center; gap: 72px; padding: 72px 32px 130px; }
   .land-sample-copy { width: 420px; flex: none; }
