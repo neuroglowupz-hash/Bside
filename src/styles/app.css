@@ -276,3 +276,34 @@ body:has(.land) { background: #e3f2ff; }
 
 /* The paper grain belongs to people's pages; the app's own screens stay clean. */
 body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .grain, body:has(.maker) .grain { display: none; }
+
+/* ───────── Editor: little desktop windows, like the page it makes ───────── */
+.tab-icon { flex: none; }
+.maker .panel { border: 1.5px solid #8fbde8; border-top: 12px solid #bfdfff; border-radius: 14px; box-shadow: 4px 4px 0 rgba(40, 110, 190, 0.14); }
+.ready { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ready button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font: 600 14px var(--sans); background: #fff; border: 1.5px dashed #94bbe8; border-radius: 999px; }
+.ready b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; background: #e8f1fd; color: var(--navy); }
+.ready button[data-done] { border-style: solid; border-color: #1c55b8; }
+.ready button[data-done] b { background: var(--px-navy); color: #fff; }
+.maker .next-step { align-self: stretch; min-height: 48px; color: var(--navy); }
+.filter-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.maker .filter-picks button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px 6px; font: 600 11.5px/1.2 var(--sans); background: #e8f1fd; border-radius: 12px; }
+.filter-picks .shot { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; }
+.filter-picks .shot img { width: 100%; height: 100%; object-fit: cover; }
+.maker .filter-picks button[aria-pressed="true"] { background: var(--px-navy); color: #fff; }
+.maker .song-matches { gap: 8px; }
+.maker .song-matches li + li { border-top: 0; }
+.maker .song-matches button { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 1px; min-height: 56px; padding: 8px 12px; background: #f1f8ff; border: 1px solid #c2d8f4; border-radius: 14px; }
+.maker .song-matches button::before { content: ""; grid-column: 1; grid-row: 1 / span 2; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle, #143a78 0 4px, #fff 5px 8px, transparent 9px), conic-gradient(from 20deg, #dbe8f8, #9fd0ff, #cfd8ff, #b7ebe8, #eef0bf, #dbe8f8, #a9bcd8, #dbe8f8); }
+.maker .song-matches button > * { grid-column: 2; }
+.maker .song-matches strong { font: 600 16px/1.25 var(--sans); }
+
+/* Phones and narrow windows: all six tabs at once, each with its picture. */
+@media (max-width: 1099px) {
+  .maker .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 6px; overflow: visible; }
+  .maker .tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 0; font-size: 12px; border-radius: 14px; }
+  .maker .tabs .badge { position: absolute; top: 2px; right: 4px; margin: 0; }
+}
+@media (min-width: 1100px) {
+  .maker .tabs button { display: flex; align-items: center; gap: 12px; }
+}

@@ -45,7 +45,8 @@ export function BlankTape() {
   );
 }
 
-export function SongCard({ song }: { song: PinnedSong }) {
+/** With `merged`, Apple's or YouTube's own player sits inside the card, with a disc turning behind it. */
+export function SongCard({ song, merged = false }: { song: PinnedSong; merged?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -88,6 +89,37 @@ export function SongCard({ song }: { song: PinnedSong }) {
   // Apple's and YouTube's own players sit right on the page. Nothing starts until the visitor presses play.
   const onPage = canEmbed && !!link?.embed && (link.source === "apple" || link.source === "youtube");
   const tall = link?.source === "apple" && /\/(album|playlist)\//.test(link.embed ?? "") && !link.embed?.includes("?i=");
+  const player = onPage && link?.embed ? (
+    link.source === "apple"
+      ? <iframe className={`player apple ${tall ? "tall" : ""}`} src={link.embed} title={`${song.title} on Apple Music`} loading="lazy"
+          allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" />
+      : <iframe className="player youtube" src={link.embed.replace(/[?&]autoplay=1$/, "")} title={`${song.title} on YouTube`} loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+  ) : null;
+  // Some official videos refuse to play on other sites, so there is always a way out.
+  const out = onPage && link?.source === "youtube" && <a className="song-where song-out" href={href} target="_blank" rel="noopener noreferrer">Open in YouTube</a>;
+
+  // One card: the disc peeks out from behind the top left corner, and the player stays whole and uncovered.
+  if (merged && player) {
+    return (
+      <div className="song-stack">
+        <div className="deck">
+          <span className="deck-disc" aria-hidden="true" />
+          <span className="deck-bar">now playing</span>
+          <div className="deck-tray">
+            {player}
+            {out && (
+              <p className="deck-line">
+                <span>{song.title}{song.artist && `, ${song.artist}`}</span>
+                {out}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="song-stack">
       <a className="song" href={href} target="_blank" rel="noopener noreferrer">
@@ -99,15 +131,8 @@ export function SongCard({ song }: { song: PinnedSong }) {
           </span>
         )}
       </a>
-      {onPage && link?.embed && (
-        link.source === "apple"
-          ? <iframe className={`player apple ${tall ? "tall" : ""}`} src={link.embed} title={`${song.title} on Apple Music`} loading="lazy"
-              allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" />
-          : <iframe className="player youtube" src={link.embed.replace(/[?&]autoplay=1$/, "")} title={`${song.title} on YouTube`} loading="lazy"
-              allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-      )}
-      {/* Some official videos refuse to play on other sites, so there is always a way out. */}
-      {onPage && link?.source === "youtube" && <a className="song-where song-out" href={href} target="_blank" rel="noopener noreferrer">Open in YouTube</a>}
+      {player}
+      {out}
       {!onPage && canEmbed && link?.embed && (
         embed
           ? <iframe className={`player ${link.source}`} src={link.embed} title={`${song.title} player`} allow="autoplay; encrypted-media" />

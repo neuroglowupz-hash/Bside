@@ -87,9 +87,13 @@ export function PhotoEditor({ photos, profile, busy, set, change, add, replace }
           </>
         )}
         <h3>Filter</h3>
-        <div className="chips" role="group" aria-label="Photo filter">
+        <div className={photos.length ? "filter-picks" : "chips"} role="group" aria-label="Photo filter">
           {PHOTO_FILTERS.map((f) => (
-            <button key={f.id} type="button" aria-pressed={profile.photo_filter === f.id} onClick={() => set({ photo_filter: f.id, analog_filter: f.id !== "none" })}>{f.name}</button>
+            <button key={f.id} type="button" className={`filter-${f.id}`} aria-pressed={profile.photo_filter === f.id} onClick={() => set({ photo_filter: f.id, analog_filter: f.id !== "none" })}>
+              {/* Your own first photo, as each filter would print it. */}
+              {photos.length > 0 && <span className="shot" aria-hidden="true"><img decoding="async" src={photos[0].image_url} alt="" /></span>}
+              {f.name}
+            </button>
           ))}
         </div>
         <label className="check"><input type="checkbox" checked={profile.date_stamp} onChange={(e) => set({ date_stamp: e.target.checked })} /> Old camera date on photos</label>

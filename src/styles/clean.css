@@ -45,7 +45,9 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .clean-top span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .clean-share { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #8b9cba; background: var(--clean-chrome); color: var(--ink); }
 .clean-shared { align-self: flex-end; font-size: 12.5px; color: var(--clean-accent); overflow-wrap: anywhere; }
-.sheet.theme-y2k_daisy .edit-tab + .profile.p-y2k_daisy { padding-top: 58px; }
+.sheet.theme-y2k_daisy .edit-tab + .profile.p-y2k_daisy { padding-top: 62px; }
+/* The owner's way back to the editor: a chrome pill, centred. */
+.sheet.theme-y2k_daisy .edit-tab { left: 50%; translate: -50% 0; top: 12px; min-height: 40px; display: inline-flex; align-items: center; padding: 6px 20px; white-space: nowrap; font: 600 14px var(--clean-sans); color: var(--ink); background: var(--clean-chrome); border-radius: 999px; rotate: none; filter: none; box-shadow: 0 0 0 1px #8b9cba, var(--clean-shadow); }
 
 .p-y2k_daisy .who { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; justify-items: start; text-align: left; margin-top: 16px; }
 .p-y2k_daisy .avatar, .p-y2k_daisy .avatar.cut { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 76px; height: 76px; margin: 0; padding: 3px; border-radius: 22px; background: #fff; transform: none; filter: none; box-shadow: 0 0 0 1px #8b9cba; }
@@ -55,6 +57,9 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy .who h1 { grid-column: 2; font-size: 34px; line-height: 1.1; margin: 0; text-shadow: 2px 2px 0 #a9d4ff; }
 .p-y2k_daisy .verified { grid-column: 2; margin: 2px 0; background: #fff; }
 .p-y2k_daisy .status { grid-column: 2; font: 400 14px/1.4 var(--clean-sans); color: var(--ink-soft); }
+/* Their line, then their clock as a small tag of its own. */
+.p-y2k_daisy .status .clock { display: table; margin-top: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #234579; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1px #b4cbe6; }
+.p-y2k_daisy .status .clock-join { display: none; }
 
 /* The song is the main object: a burned CD in a little player window. */
 .p-y2k_daisy .song-wrap, .p-y2k_daisy > .song-stack { margin-top: 20px; }
@@ -92,8 +97,23 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy .song-out { min-height: 36px; display: inline-flex; align-items: center; }
 .p-y2k_daisy .player.youtube { border: 4px solid #122a52; background: #122a52; }
 
+/* One card for a song that plays on the page. A CD turns behind the top left corner of the official player, never over it. */
+.deck { position: relative; isolation: isolate; padding: 0 8px 8px; border-radius: 18px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 18px 30px rgba(30, 80, 160, 0.24); }
+.deck-bar { height: 60px; display: flex; align-items: center; padding-left: 130px; font: 600 16px var(--clean-pixel); color: var(--ink);
+  background: radial-gradient(circle 5px at calc(100% - 8px) 50%, #2f86dd 96%, transparent), radial-gradient(circle 5px at calc(100% - 24px) 50%, #8fc4f4 96%, transparent), radial-gradient(circle 5px at calc(100% - 40px) 50%, #fff 96%, transparent); }
+.deck-disc { position: absolute; z-index: 0; left: 8px; top: 7px; width: 116px; height: 116px; border-radius: 50%; animation: spin 4s linear infinite;
+  background: conic-gradient(#f1f6fc, #8fc8ff, #cfd8ff, #a9e9e4, #f1f6cf, #f1f6fc, #8f9fc4, #bfe0ff, #e3c8ff, #f1f6fc); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 3px 10px rgba(8, 24, 60, 0.35); }
+.deck-disc::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%; background: #143a78; box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.75), 0 0 0 10px rgba(20, 58, 120, 0.35); }
+@media (prefers-reduced-motion: reduce) { .deck-disc { animation: none; } }
+.deck-tray { position: relative; z-index: 1; padding: 6px; border-radius: 14px; background: linear-gradient(135deg, #143a78 0%, #1d5cb4 55%, #2a7ed0 100%); box-shadow: 0 -5px 12px rgba(8, 24, 60, 0.25); }
+.p-y2k_daisy .deck .player { display: block; border-radius: 10px; box-shadow: none; }
+.p-y2k_daisy .deck .player.youtube { border: 0; background: #000; }
+.deck-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin: 0; padding: 6px 4px 0; color: #fff; font-size: 13px; }
+.deck-line span { min-width: 0; overflow-wrap: anywhere; }
+.p-y2k_daisy .deck-line .song-out { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
 /* Every photo, on the screen of a silver flip phone. */
-.clean-print { width: min(310px, 100% - 6px); margin: 30px auto 0; padding: 0 14px; border-radius: 34px 34px 22px 22px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 16px 28px rgba(30, 80, 160, 0.28); rotate: -1deg; text-align: center; }
+.clean-print { width: min(342px, 100% - 6px); margin: 30px auto 0; padding: 0 14px; border-radius: 34px 34px 22px 22px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 16px 28px rgba(30, 80, 160, 0.28); rotate: -1deg; text-align: center; }
 .clean-print::before { content: ""; display: block; width: 46px; height: 6px; margin: 11px auto; background: repeating-linear-gradient(90deg, #2c4670 0 4px, transparent 4px 7px); }
 .phone-screen { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 10px; border: 4px solid #122a52; background: #122a52; }
 .phone-screen::-webkit-scrollbar { display: none; }
@@ -115,7 +135,7 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy .shot[data-date]::before { font: 700 12px var(--clean-sans); letter-spacing: 1px; color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, 0.85); }
 
 /* One main button, everything else behind one quiet line. */
-.clean-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 28px; }
+.clean-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 28px; width: 100%; max-width: 342px; align-self: center; }
 .clean-actions .stamp-button { min-height: 56px; border-radius: 28px; font-size: 17px; white-space: normal; overflow-wrap: anywhere; }
 .clean-actions { gap: 10px; }
 .clean-more { min-height: 48px; padding: 8px 18px; font-size: 15px; font-weight: 600; color: var(--clean-accent); background: rgba(255, 255, 255, 0.86); border: 1px solid #b4cbe6; border-radius: 24px; }

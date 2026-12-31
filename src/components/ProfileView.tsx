@@ -111,7 +111,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
     song: profile.pinned_song ? (
       <div key="song" className="song-wrap">
         {theme === "open_journal" && stickers.includes("wax_seal") && <Art svg={waxSeal("#8a4b3a")} className="song-seal" />}
-        <SongCard song={profile.pinned_song} />
+        <SongCard song={profile.pinned_song} merged={theme === "y2k_daisy"} />
       </div>
     ) : keep ? null : <div key="song" className="song-wrap"><BlankTape /></div>,
     links: (

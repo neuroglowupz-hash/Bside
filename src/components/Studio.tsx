@@ -39,13 +39,29 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 type Tab = "photos" | "about" | "look" | "song" | "friends" | "more";
 const TABS: { id: Tab; name: string }[] = [
-  { id: "photos", name: "Photos" },
   { id: "about", name: "About" },
-  { id: "look", name: "Look" },
+  { id: "photos", name: "Photos" },
   { id: "song", name: "Song" },
+  { id: "look", name: "Look" },
   { id: "friends", name: "Friends" },
   { id: "more", name: "More" },
 ];
+const ICONS: Record<Tab, string> = {
+  about: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5",
+  photos: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01",
+  song: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+  look: "M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z",
+  friends: "M4 5h16v11H11l-5 4v-4H4Z",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+};
+const TabIcon = ({ tab }: { tab: Tab }) => (
+  <svg className="tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={ICONS[tab]} />
+  </svg>
+);
+/** Someone making their first page goes through these in order. */
+const NEXT: Partial<Record<Tab, Tab>> = { about: "photos", photos: "song", song: "look" };
+
 /** The part of the page each tab changes, so the preview can show it. */
 const SHOWS: Record<Tab, string | null> = { photos: ".collage", about: ".who", look: "", song: ".song-wrap", friends: ".question, .wall", more: null };
 /** And the other way round: the tab that edits the part someone taps in the preview. */
@@ -115,7 +131,7 @@ export function Studio() {
   const [form, setForm] = useState<AccountMode>("signup");
   const [existing, setExisting] = useState<ProfileBundle | null>(null);
   const [view, setView] = useState<"edit" | "preview">("edit");
-  const [tab, setTab] = useState<Tab>("photos");
+  const [tab, setTab] = useState<Tab>("about");
   const [adding, setAdding] = useState(false);
   const [device, setDevice] = useState<"phone" | "computer">("phone");
   const wide = useWide();
@@ -479,6 +495,7 @@ export function Studio() {
           <nav className="tabs" aria-label="What to edit">
             {TABS.map((t) => (
               <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
+                <TabIcon tab={t.id} />
                 {t.name}
                 {t.id === "friends" && waiting > 0 && <span className="badge" aria-label={`${waiting} waiting`}>{waiting}</span>}
               </button>
@@ -489,6 +506,20 @@ export function Studio() {
         <div className="sheetbody">
           {profile.suspended && <p className="demo-note">The site has suspended this page, so visitors cannot see it.</p>}
           {!isLive && <p className="hint">Demo mode: publishing is pretend, and nothing leaves this device.</p>}
+
+          {!published && (
+            <div className="ready" role="group" aria-label="What your page has so far">
+              {([
+                ["about", "Name", !!profile.username && !!profile.display_name],
+                ["photos", "Photo", photos.length > 0],
+                ["song", "Song", !!profile.pinned_song],
+              ] as const).map(([to, name, done], i) => (
+                <button key={to} type="button" data-done={done || undefined} aria-label={`${name}: ${done ? "added" : "not added yet"}`} onClick={() => setTab(to)}>
+                  <b aria-hidden="true">{done ? "✓" : i + 1}</b>{name}
+                </button>
+              ))}
+            </div>
+          )}
 
           {existing && (
             <div className="live-card">
@@ -643,13 +674,19 @@ export function Studio() {
                   <PageTools bundle={bundle} userId={uid} onDeleted={() => {
                     open(fresh(blankProfile(isLive ? uid : DEMO_ID, "", zone())), false);
                     setJustPublished(false);
-                    setTab("photos");
+                    setTab("about");
                     setMessage("Your page was deleted.");
                     window.scrollTo(0, 0);
                   }} />
                 </Fold>
               )}
             </>
+          )}
+
+          {!published && NEXT[tab] && (
+            <button type="button" className="paper-button next-step" onClick={() => jump(NEXT[tab]!)}>
+              Next: {TABS.find((t) => t.id === NEXT[tab])!.name.toLowerCase()}
+            </button>
           )}
         </div>
 

@@ -43,8 +43,8 @@ export function ProfileHeader({ profile }: { profile: Profile }) {
         </a>
       )}
       <p className="status">
-        {profile.status_text}
-        {time && <span className="clock">{profile.status_text ? ", " : ""}{time} there</span>}
+        {profile.status_text.trim()}
+        {time && <span className="clock">{profile.status_text.trim() && <span className="clock-join">, </span>}{time} there</span>}
       </p>
     </header>
   );
