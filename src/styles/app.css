@@ -53,6 +53,9 @@
 .land-claim .claim-note.no { color: #ffd9d3; font-weight: 600; }
 .land-claim .ideas button { color: var(--px-ink); background: var(--px-pale); border: 0; font-family: var(--sans); }
 .land-skip { padding-top: 0; }
+/* The hints sit on a soft patch of night, so a cloud behind them never hides the words. */
+.land-head .claim-note, .land-head .land-skip { margin-top: 8px; padding: 3px 14px; border-radius: 999px; background: rgba(12, 18, 64, 0.62); }
+.land-head .land-skip { padding-block: 0; }
 .land-skip a { display: inline-block; padding: 8px 0; font-weight: 600; text-underline-offset: 3px; }
 
 /* The top of a real page, cut off so it is clear there is more. */

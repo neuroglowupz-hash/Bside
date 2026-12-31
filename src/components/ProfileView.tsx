@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Art } from "./Art";
 import { Birthday } from "./Birthday";
 import { Links } from "./Links";
@@ -53,6 +53,8 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
   const [more, setMore] = useState(!folded);
   const root = `profile-${profile.username}`;
   const [send, setSend] = useState("");
+  // The same sample can be on screen twice, so the wall is found inside this copy and not by id.
+  const box = useRef<HTMLDivElement>(null);
   // The page's address is only known once it is on screen.
   useEffect(() => {
     setSend(whatsapp(`Have a look at @${profile.username}'s page: ${pageLink(profile.username)}`));
@@ -75,7 +77,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
     }
   }
 
-  const toWall = () => document.getElementById(root)?.querySelector(".wall")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const toWall = () => box.current?.querySelector(".wall")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const sign = () => {
     if (theme !== "y2k_daisy" || more) return toWall();
     setMore(true);
@@ -152,7 +154,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
     const name = (profile.display_name || profile.username).split(/\s+/)[0];
     const rest = (part: Part) => <div key={part} className="slot-part">{parts[part]}</div>;
     return (
-      <div className="profile p-y2k_daisy" id={root}>
+      <div className="profile p-y2k_daisy" id={root} ref={box}>
         <div className="clean-top">
           <span>mybside.in/{profile.username}</span>
           <button type="button" className="clean-share" aria-label="Share this page" onClick={share}>
@@ -187,7 +189,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
   }
 
   return (
-    <div className={`profile p-${theme}`} id={root}>
+    <div className={`profile p-${theme}`} id={root} ref={box}>
       {theme === "open_journal" && <p className="journal-date">{day}</p>}
       {theme === "tokyo_zine" && (
         <p className="masthead">
