@@ -1,62 +1,77 @@
 "use client";
 
 import { useState } from "react";
-import { Art } from "./Art";
 import { ClaimBar } from "./ClaimBar";
+import { PixelIcon } from "./PixelIcon";
 import { ProfileView } from "./ProfileView";
-import { Sheet, Stage } from "./Sheet";
+import { Sheet } from "./Sheet";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { paperStar, postageStamp, satinBow } from "@/lib/art";
-import { sampleBundle, samplePhotos } from "@/lib/sample";
+import { sampleBundle } from "@/lib/sample";
 import type { ThemeId } from "@/lib/types";
+
+const PARTS = [
+  { icon: "photo", name: "Photos", text: "Up to nine, as Polaroids, a film strip or a grid." },
+  { icon: "song", name: "A song", text: "Search by name or paste a link." },
+  { icon: "wall", name: "A wall", text: "Friends leave notes and doodles. You choose what stays." },
+  { icon: "quiz", name: "A quiz", text: "Find out who knows you best." },
+] as const;
 
 export function Landing() {
   const [theme, setTheme] = useState<ThemeId>("open_journal");
   return (
-    <Stage theme="open_journal">
-      <div className="landing">
-        <header className="top">
-          <p className="wordmark">bside</p>
+    <main className="land">
+      <section className="land-window">
+        <picture className="land-scene">
+          <source media="(max-width: 699px)" srcSet="/art/roof-tall.png" />
+          <img src="/art/roof-wide.png" alt="" />
+        </picture>
+        <nav className="land-nav">
+          <a className="brand" href="/"><PixelIcon name="logo" />bside</a>
           <a href="/login">Log in</a>
-          <a className="paper-button" href="/signup">Sign up</a>
-        </header>
-        <div className="hero-collage" aria-hidden="true">
-          <Art svg={satinBow()} className="hero-bow" />
-          <div className="hero-strip cut">
-            {samplePhotos.map((p) => (
-              <span key={p.id} className="shot"><img decoding="sync" src={p.image_url} alt="" /></span>
-            ))}
-          </div>
-          <div className="hero-note cut"><span className="tape" />side B is where the good songs hide</div>
-          <Art svg={postageStamp()} className="hero-stamp" />
-          <Art svg={paperStar()} className="hero-star s1" />
-          <Art svg={paperStar("#6b7a3a")} className="hero-star s2" />
-          <Art svg={paperStar("#f2c76b")} className="hero-star s3" />
+          <a className="px-button light" href="/signup">Sign up</a>
+        </nav>
+        <div className="land-head">
+          <h1>Your photos.<br />Your song.<br />Your page.</h1>
+          <p>Make it in a minute, then let friends sign your wall.</p>
         </div>
+        <div className="land-claim">
+          <ClaimBar />
+          <p className="land-skip">No account needed. <a href="/edit">Start without a name</a></p>
+        </div>
+      </section>
 
-        <h1>Your nostalgic <span className="nowrap">B-side.</span></h1>
-        <p className="lede">A living digital scrapbook for your favorite memories, pinned song, and a paper wall your friends can sign.</p>
-        <ClaimBar />
-        <p className="try-first">
-          No account needed to start.
-          <a className="paper-button" href="/edit">Make my page</a>
-        </p>
-
-        <ul className="perks">
-          <li className="cut"><strong>Photos and a song</strong> Up to nine pictures and the track you play on repeat.</li>
-          <li className="cut"><strong>A wall friends sign</strong> Notes, doodles and slam book pages, once you say yes.</li>
-          <li className="cut"><strong>A friendship quiz</strong> Who knows you best? Friends share their score.</li>
+      <section className="land-dark">
+        <h2>What goes on your page</h2>
+        <ul className="land-cards">
+          {PARTS.map((part) => (
+            <li key={part.name}>
+              <PixelIcon name={part.icon} />
+              <h3>{part.name}</h3>
+              <p>{part.text}</p>
+            </li>
+          ))}
         </ul>
+      </section>
 
-        <div className="peek">
-          <h2>Flip through @kai&rsquo;s page</h2>
-          <p>Flick the photos, play the song, sign the wall. No login.</p>
+      <section className="land-sample">
+        <div className="land-sample-copy">
+          <h2>See a sample page</h2>
+          <p>Kai is made up. Pick a look and try the photos, the song and the wall.</p>
           <ThemeSwitcher value={theme} onChange={setTheme} />
+        </div>
+        <div className="land-phone">
           <Sheet key={theme} theme={theme} className="embedded">
             <ProfileView bundle={sampleBundle(theme)} />
           </Sheet>
         </div>
-      </div>
-    </Stage>
+      </section>
+
+      <section className="land-end">
+        <h2>Get your name</h2>
+        <p>mybside.in/yourname is free until someone takes it.</p>
+        <a className="px-button" href="/edit">Make my page</a>
+        <img src="/art/globe.png" alt="" loading="lazy" />
+      </section>
+    </main>
   );
 }

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const question = bundle?.profile.question;
   const description = question
     ? `${question} Answer on my wall.`
-    : bundle?.profile.status_text || "A scrapbook page on mybside.in";
+    : bundle?.profile.status_text || "A page on mybside.in";
   const image = bundle?.photos[0]?.image_url;
   return {
     title,

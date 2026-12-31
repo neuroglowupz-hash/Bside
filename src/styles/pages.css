@@ -1,61 +1,18 @@
-/* ───────── Landing ───────── */
-.landing { display: flex; flex-direction: column; text-align: center; padding: 18px 12px 30px; }
+/* The wordmark shown in the editor. */
 .wordmark { font: italic 26px var(--serif); align-self: flex-start; padding-left: 8px; }
-.hero-collage { position: relative; height: 270px; margin: 6px 0 14px; }
-.hero-strip { position: absolute; left: 50%; top: 56px; translate: -50% 0; rotate: -7deg; display: flex; gap: 8px; padding: 18px 14px; background: #1e1a17; width: 366px; }
-.hero-strip::before, .hero-strip::after { content: ""; position: absolute; left: 4px; right: 4px; height: 8px; background: repeating-linear-gradient(90deg, #efe6d0 0 9px, transparent 9px 18px); }
-.hero-strip::before { top: 5px; } .hero-strip::after { bottom: 5px; }
-.hero-strip .shot { flex: 1; aspect-ratio: 4 / 5; border-radius: 3px; }
-.hero-strip img { filter: sepia(0.12) contrast(1.06) saturate(1.1); }
-.hero-note { position: absolute; right: 14px; bottom: 0; width: 168px; padding: 16px 12px 12px; rotate: 4deg; background: #fdf6dc; font: 23px/1.05 var(--hand); }
-.hero-bow { position: absolute; width: 118px; left: 4px; top: 6px; rotate: -16deg; z-index: 3; filter: var(--cutout); }
-.hero-stamp { position: absolute; width: 74px; right: 8px; top: 2px; rotate: 11deg; z-index: 3; filter: var(--cutout); animation: float 5s ease-in-out infinite alternate; }
-.hero-star { position: absolute; z-index: 3; filter: var(--cutout); }
-.s1 { width: 48px; left: 14px; bottom: 6px; rotate: -10deg; } .s2 { width: 30px; left: 70px; bottom: -4px; rotate: 18deg; } .s3 { width: 34px; left: 56%; top: 14px; rotate: 12deg; }
-@keyframes float { to { translate: 0 8px; } }
-
-.landing h1 { font-size: 54px; line-height: 0.98; padding: 0 4px; }
-.nowrap { white-space: nowrap; }
-.lede { font: 19px/1.45 var(--serif); max-width: 32ch; margin: 14px auto 22px; }
 
 .claim { text-align: left; }
-.pass { display: flex; align-items: stretch; }
-.pass-main, .pass-stub { background: var(--crinkle), #f1dfb6; }
-.pass-main { flex: 1; min-width: 0; padding: 10px 12px 8px 14px; border-radius: 10px 0 0 10px;
-  -webkit-mask: radial-gradient(circle 8px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-  mask: radial-gradient(circle 8px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
-.pass-label { display: block; font: italic 15px var(--serif); border-bottom: 1px solid rgba(59, 42, 32, 0.3); padding-bottom: 3px; }
-.pass-field { display: flex; align-items: baseline; font-size: 17px; }
-.pass-field input { flex: 1; min-width: 0; min-height: 40px; font-size: 17px; font-weight: 700; }
-.pass-field input:focus-visible { outline-offset: -2px; }
-.pass-stub { width: 90px; flex: none; display: grid; place-items: center; border-radius: 0 10px 10px 0; border-left: 2px dashed rgba(59, 42, 32, 0.45);
-  -webkit-mask: radial-gradient(circle 8px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-  mask: radial-gradient(circle 8px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
-.pass-stub span { font-weight: 700; color: #9d3f3a; padding: 12px 9px; border-radius: 50%; rotate: -12deg; box-shadow: 0 0 0 2px currentColor, 0 0 0 4px transparent, 0 0 0 5px currentColor; transition: scale 0.1s; }
-.pass-stub:active:not(:disabled) span { scale: 0.88; }
-.pass-stub:disabled span { color: rgba(59, 42, 32, 0.42); }
 .claim-note { font-size: 12.5px; padding: 14px 4px 0; text-align: center; overflow-wrap: anywhere; }
 .claim-note.free { color: #2f5d3a; font-weight: 700; }
 .claim-note.no { color: #94302b; }
 
-.peek { margin: 44px -14px 0; display: flex; flex-direction: column; gap: 10px; }
-.peek > h2, .peek > p, .peek > .themes { margin-inline: 14px; }
-.peek h2 { font-size: 34px; }
-.peek > p { font-size: 13px; }
 .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .theme-chip { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 11.5px; line-height: 1.25; padding: 6px 8px; min-height: 48px; background: var(--paper-bright); border-radius: 4px; box-shadow: 0 3px 7px rgba(0, 0, 0, 0.16); }
 .theme-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .swatch { width: 30px; height: 30px; flex: none; border-radius: 3px; box-shadow: 0 0 0 2px #fffdf6; }
-.sheet.embedded { margin-top: 8px; border-radius: 18px; text-align: center; box-shadow: 0 16px 34px rgba(40, 25, 10, 0.3); }
+.sheet.embedded { text-align: center; }
 .embedded .made { pointer-events: none; }
 .embedded .wall, .embedded .profile { text-align: initial; }
-
-/* ───────── Not developed yet ───────── */
-.undeveloped { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 40px 18px; min-height: 96dvh; }
-.polaroid.blank { rotate: -4deg; }
-.polaroid.blank .shot { background: linear-gradient(150deg, #5c4f44, #2f2823 55%, #4a3d33); }
-.undeveloped h1 { font-size: 36px; overflow-wrap: anywhere; }
-.undeveloped .claim { width: 100%; }
 
 /* ───────── Studio ───────── */
 .studio-plain { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
@@ -157,12 +114,6 @@
 .moderate .reported { font-size: 11.5px; font-weight: 700; color: #94302b; }
 .moderate .slip { width: 100%; }
 
-.perks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; text-align: left; }
-.perks li { padding: 12px 10px; font-size: 12.5px; line-height: 1.4; background: #fdf9ec; }
-.perks li:nth-child(odd) { rotate: -1.6deg; } .perks li:nth-child(even) { rotate: 1.4deg; }
-.perks strong { display: block; font: italic 400 21px/1.1 var(--serif); margin-bottom: 4px; }
-.try-first { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; font: italic 18px/1.35 var(--serif); }
-.try-first .paper-button { font: 14px var(--mono); text-decoration: none; }
 .preview-tag { font-size: 12px; text-align: center; padding: 6px 10px; background: #f3e3a9; }
 .back { align-self: center; }
 
@@ -181,7 +132,7 @@
 /* ───────── Light shadows for square cards ─────────
  * A drop-shadow filter is worked out again as you scroll, so cards with square
  * edges use a plain box shadow. Torn and punched shapes keep the filter. */
-.polaroid.cut, .strip.cut, .plate .shot.cut, .perks li.cut, .hero-strip.cut, .hero-note.cut, .roll-shot.cut, .roll-add.cut,
+.polaroid.cut, .strip.cut, .plate .shot.cut, .roll-shot.cut, .roll-add.cut,
 .roll-form.cut, .signin-paper.cut, .modal-paper.cut, .your-turn.cut, .no-photos.cut, .edit-tab.cut, .avatar.cut,
 .question.cut, .capsule.cut { filter: none; box-shadow: 0 7px 16px rgba(0, 0, 0, 0.22); }
 .p-y2k_daisy .question.cut, .p-y2k_daisy .capsule.cut { box-shadow: inset 0 0 0 2px #8fb0c9, 0 7px 16px rgba(0, 0, 0, 0.22); }
@@ -195,7 +146,6 @@
 .writer.typed::before { display: none; }
 .typewriter { filter: var(--cutout); }
 .charm { will-change: rotate; }
-.hero-stamp { will-change: translate; }
 
 /* ───────── Phone width fixes ───────── */
 /* Keep the way back to the studio off the masthead and the date. */
@@ -217,7 +167,6 @@
   .snaps .polaroid.mini { width: 96px; }
   .desk .strip { width: 112px; }
 }
-.hero-strip { width: min(366px, 100% + 8px); }
 
 /* Easier to tap, easier to read */
 .slip-actions button { font-size: 12px; min-height: 36px; padding: 4px 10px; }
@@ -411,13 +360,6 @@
 .maker .fold { display: block; }
 
 /* ───────── Sign up and log in ───────── */
-.top { display: flex; align-items: center; gap: 14px; padding: 0 4px; }
-.top .wordmark { flex: 1; text-align: left; }
-.top a { font-size: 13px; text-underline-offset: 3px; }
-.top .paper-button { display: grid; place-items: center; min-height: 38px; padding: 4px 14px; text-decoration: none; }
-.account-screen { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; background: #ece5d0; }
-.account-screen .wordmark { align-self: center; padding: 0; font: italic 34px var(--serif); text-decoration: none; }
-.account-card { width: min(390px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; background: var(--paper-bright); border-radius: 14px; box-shadow: 0 10px 28px rgba(60, 40, 15, 0.18); }
 .account { display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .account h2 { font-size: 28px; font-style: italic; }
 .account .box { width: 100%; min-height: 46px; padding: 8px 12px; font-size: 16px; color: var(--ink); background: #fff; border: 1.5px solid rgba(59, 42, 32, 0.28); border-radius: 8px; }

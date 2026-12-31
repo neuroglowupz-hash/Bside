@@ -5,9 +5,9 @@ import { whatsapp } from "@/lib/site";
 /** Ready-made messages, so asking friends over takes one tap. */
 export function Invites({ link, quiz, onCopy }: { link: string; quiz: boolean; onCopy: (text: string) => void }) {
   const messages = [
-    { name: "Sign my wall", text: `Sign my wall before I see who forgot me: ${link}` },
-    ...(quiz ? [{ name: "Take my quiz", text: `How well do you really know me? Take my quiz: ${link}` }] : []),
-    { name: "Fill my slam book", text: `Remember slam books? Fill a page in mine: ${link}` },
+    { name: "Sign my wall", text: `Leave me a note on my page: ${link}` },
+    ...(quiz ? [{ name: "Take my quiz", text: `How well do you know me? Take my quiz: ${link}` }] : []),
+    { name: "Fill my slam book", text: `Fill a page in my slam book: ${link}` },
   ];
   return (
     <ul className="invites">

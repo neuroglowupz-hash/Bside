@@ -87,7 +87,7 @@
 .your-turn h3 { font: italic 30px var(--serif); }
 .your-turn p { font-size: 13px; margin-bottom: 12px; }
 .your-turn .claim { text-align: left; }
-.your-turn > .claim > .pass { filter: none; }
+.your-turn .px-button { min-height: 40px; padding-inline: 14px; }
 
 /* ───────── Friends' roll ───────── */
 .roll { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

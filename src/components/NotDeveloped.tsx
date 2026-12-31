@@ -1,24 +1,18 @@
 import { ClaimBar } from "./ClaimBar";
-import { Stage } from "./Sheet";
+import { PixelIcon } from "./PixelIcon";
 import { cleanUsername, usernameProblem } from "@/lib/username";
 
-/** The 404 page: a Polaroid that never got developed. */
+/** The 404 page: usually a name nobody has taken yet. */
 export function NotDeveloped({ username }: { username: string }) {
   const name = cleanUsername(username);
   const claimable = !usernameProblem(name);
   return (
-    <Stage theme="open_journal">
-      <div className="undeveloped">
-        <div className="polaroid blank cut">
-          <span className="tape" />
-          <span className="shot" />
-          <span className="caption">{claimable ? `@${name}` : "nothing here"}</span>
-        </div>
-        <h1>{claimable ? `@${name} hasn’t been developed yet.` : "This page hasn’t been developed yet."}</h1>
-        <p>{claimable ? "Nobody has it yet. Claim it below." : "Claim a page of your own below."}</p>
-        <ClaimBar initial={claimable ? name : ""} />
-        <a className="text-link" href="/">Back to the front page</a>
-      </div>
-    </Stage>
+    <main className="missing">
+      <a className="brand" href="/"><PixelIcon name="logo" />bside</a>
+      <h1>{claimable ? `@${name} is still free` : "There is no page here"}</h1>
+      <p>{claimable ? "Claim it and the page is yours." : "You can make one of your own."}</p>
+      <ClaimBar initial={claimable ? name : ""} />
+      <a className="missing-back" href="/">Back to the front page</a>
+    </main>
   );
 }

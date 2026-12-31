@@ -19,6 +19,9 @@ import type { ProfileBundle, ThemeId } from "@/lib/types";
 
 type Part = "photos" | "song" | "links" | "wall" | "roll" | "now" | "quiz";
 
+/** On a wide screen these sit in the left column, and the rest on the right. */
+const LEFT: Part[] = ["photos", "now", "song", "links"];
+
 /** Each theme lays the page out its own way. */
 const ORDER: Record<ThemeId, Part[]> = {
   open_journal: ["photos", "now", "song", "quiz", "wall", "roll", "links"],
@@ -113,6 +116,10 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
     roll: <PhotoRoll key="roll" profile={profile} roll={bundle.roll} developing={bundle.developing} keep={keep} />,
   };
 
+  const place = (part: Part) => (
+    <div key={part} className="slot-part" style={{ order: 10 + ORDER[theme].indexOf(part) }}>{parts[part]}</div>
+  );
+
   return (
     <div className={`profile p-${theme}`} id={root}>
       {theme === "open_journal" && <p className="journal-date">{day}</p>}
@@ -122,42 +129,49 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
           <span>{month}</span>
         </p>
       )}
-      {theme === "open_journal" && (
-        <div className="ticket-to cut" aria-hidden="true">
-          <div><span>Ticket to anywhere</span><small>no. 0214</small></div>
+      {/* On a phone these two wrappers disappear and "order" keeps each theme's own running order. */}
+      <div className="side">
+        {theme === "open_journal" && (
+          <div className="ticket-to cut" aria-hidden="true">
+            <div><span>Ticket to anywhere</span><small>no. 0214</small></div>
+          </div>
+        )}
+        <ProfileHeader profile={profile} />
+
+        <Birthday profile={profile} />
+
+        <div className="quick">
+          <button type="button" className="stamp-button" onClick={sign}>Sign the wall</button>
+          <button type="button" className="paper-button" onClick={share}>{shared || "Share page"}</button>
+          {keep && send && <a className="paper-button" href={send} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
         </div>
-      )}
-      <ProfileHeader profile={profile} />
 
-      <Birthday profile={profile} />
+        <PaperPlane profile={profile} start={bundle.counts} keep={keep} />
 
-      <div className="quick">
-        <button type="button" className="stamp-button" onClick={sign}>Sign the wall</button>
-        <button type="button" className="paper-button" onClick={share}>{shared || "Share page"}</button>
-        {keep && send && <a className="paper-button" href={send} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+        {theme === "summer_clothesline" && (
+          <div className="charm-line" aria-hidden="true">
+            <div className="rope" />
+            <span className="charm c1"><Art svg={clothespin()} className="pin" /><Art svg={heartCharm()} /></span>
+            <span className="charm c2"><Art svg={clothespin()} className="pin" /><Art svg={cherryCharm()} /></span>
+            <span className="charm c3"><Art svg={clothespin()} className="pin" /><Art svg={heartCharm()} /></span>
+          </div>
+        )}
+        {ORDER[theme].filter((part) => LEFT.includes(part)).map(place)}
       </div>
 
-      <PaperPlane profile={profile} start={bundle.counts} keep={keep} />
+      <div className="side">
+        {ORDER[theme].filter((part) => !LEFT.includes(part)).map(place)}
+        <div className="page-end">
+          <VisitorCounter profile={profile} start={bundle.counts} keep={keep} />
 
-      {theme === "summer_clothesline" && (
-        <div className="charm-line" aria-hidden="true">
-          <div className="rope" />
-          <span className="charm c1"><Art svg={clothespin()} className="pin" /><Art svg={heartCharm()} /></span>
-          <span className="charm c2"><Art svg={clothespin()} className="pin" /><Art svg={cherryCharm()} /></span>
-          <span className="charm c3"><Art svg={clothespin()} className="pin" /><Art svg={heartCharm()} /></span>
+          {keep && profile.id !== "sample-kai" && <ReportPage profile={profile} />}
+
+          <footer className="made">
+            {theme === "tokyo_zine" && <Art svg={barcode()} className="barcode" />}
+            <a href="/">made on mybside.in · claim your page →</a>
+          </footer>
         </div>
-      )}
-
-      {ORDER[theme].map((part) => parts[part])}
-
-      <VisitorCounter profile={profile} start={bundle.counts} keep={keep} />
-
-      {keep && profile.id !== "sample-kai" && <ReportPage profile={profile} />}
-
-      <footer className="made">
-        {theme === "tokyo_zine" && <Art svg={barcode()} className="barcode" />}
-        <a href="/">made on mybside.in · claim your page →</a>
-      </footer>
+      </div>
     </div>
   );
 }

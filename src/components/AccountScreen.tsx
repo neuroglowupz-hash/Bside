@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AccountForm, type AccountMode } from "./AccountForm";
+import { PixelIcon } from "./PixelIcon";
 import { setPassword } from "@/lib/auth";
 import { isLive, supabase } from "@/lib/supabase";
 
@@ -24,7 +25,10 @@ export function AccountScreen({ mode }: { mode: AccountMode }) {
 
   return (
     <main className="account-screen">
-      <a className="wordmark" href="/">bside</a>
+      <div className="account-art">
+        <a className="brand" href="/"><PixelIcon name="logo" />bside</a>
+        <p>Your photos, your song and a wall for friends.</p>
+      </div>
       <div className="account-card">
         {who === undefined ? <p className="loading" role="status">One moment</p>
           : who && !who.quiet ? <SignedIn email={who.email} />

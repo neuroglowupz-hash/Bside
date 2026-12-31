@@ -109,7 +109,7 @@ export function AccountForm({ mode, demo, onDone, onSwitch }: {
   return (
     <form className="account" onSubmit={submit} noValidate>
       <h2>{joining ? "Sign up with email" : "Log in"}</h2>
-      <p className="hint">{joining ? "Then you can edit your page from any phone." : "Open your page on this phone."}</p>
+      <p className="hint">{joining ? "Then you can edit your page from any phone." : "Log in to edit your page."}</p>
       <label className="field">Email
         <input className="box" type="email" name="email" value={email} autoComplete="email" autoCapitalize="none" spellCheck={false} onChange={(e) => setEmail(e.target.value)} />
       </label>

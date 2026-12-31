@@ -323,7 +323,7 @@ export function Studio() {
     return () => window.clearTimeout(id);
   }, [tab, view, later?.profile.theme, later?.photos.length, later?.profile.photo_layout, later?.profile.pinned_song?.url]);
 
-  if (!bundle || !preview || !later) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your scrapbook"}</p></main>;
+  if (!bundle || !preview || !later) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your page"}</p></main>;
 
   const { profile, photos, entries, roll } = bundle;
   const change = (next: (b: ProfileBundle) => ProfileBundle) => {
@@ -504,9 +504,9 @@ export function Studio() {
 
           {justPublished && !dirty && (
             <div className="live-card">
-              <p><strong>mybside.in/{profile.username}</strong> is live. Now get friends on your wall.</p>
+              <p><strong>mybside.in/{profile.username}</strong> is live. Share it with your friends.</p>
               <div className="save-actions">
-                <button type="button" className="stamp-button" onClick={() => copy(`Sign my wall: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
+                <button type="button" className="stamp-button" onClick={() => copy(`Leave me a note on my page: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
                 <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
                 {!account?.secured && <button type="button" className="paper-button" onClick={() => jump("more")}>Sign up to keep it</button>}
               </div>

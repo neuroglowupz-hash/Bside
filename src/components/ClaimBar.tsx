@@ -51,17 +51,12 @@ export function ClaimBar({ initial = "" }: { initial?: string }) {
 
   return (
     <form className="claim" onSubmit={claim}>
-      <div className="pass cut">
-        <label className="pass-main">
-          <span className="pass-label">Boarding pass for your page</span>
-          <span className="pass-field">
-            <span className="pass-host">mybside.in/</span>
-            <input value={name} placeholder="username" spellCheck={false} autoCapitalize="none" autoComplete="off" enterKeyHint="go" aria-label="Choose a username" onChange={(e) => setName(cleanUsername(e.target.value))} />
-          </span>
+      <div className="claim-bar">
+        <label className="claim-field">
+          <span className="pass-host">mybside.in/</span>
+          <input value={name} placeholder="yourname" spellCheck={false} autoCapitalize="none" autoComplete="off" enterKeyHint="go" aria-label="Choose a username" onChange={(e) => setName(cleanUsername(e.target.value))} />
         </label>
-        <button type="submit" className="pass-stub" disabled={status.kind !== "free"}>
-          <span>Claim</span>
-        </button>
+        <button type="submit" className="px-button" disabled={status.kind !== "free"}>Claim</button>
       </div>
       <p className={`claim-note ${status.kind}`} role="status">{status.text}</p>
       {!!status.ideas?.length && (
