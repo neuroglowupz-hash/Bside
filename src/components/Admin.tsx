@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AccountForm } from "./AccountForm";
 import { AdminPeople } from "./AdminPeople";
+import { PixelIcon } from "./PixelIcon";
 import { adminAct, adminOverview, adminPeople, adminSignOut, signedInAs, type AdminAction, type Overview, type People } from "@/lib/admin";
 import { ready } from "@/lib/device";
 import { isLive } from "@/lib/supabase";
@@ -64,17 +65,21 @@ export function Admin() {
     );
   };
 
-  if (data === undefined) return <main className="studio-plain"><p className="loading" role="status">Checking</p></main>;
-  if (data === null) {
+  if (data === undefined || data === null) {
     return (
-      <main className="studio-plain">
-        <div>
-          <p className="loading">This page is for the site admin.</p>
-          {account ? (
-            <>
+      <main className="account-screen">
+        <div className="account-art">
+          <a className="brand" href="/"><PixelIcon name="logo" />bside</a>
+          <p>This page is for the site admin.</p>
+        </div>
+        <div className="account-card">
+          {data === undefined ? (
+            <p className="loading" role="status">Checking</p>
+          ) : account ? (
+            <div className="account">
               <p className="hint">You are logged in as {account}, which is not an admin account.</p>
               <button type="button" className="paper-button" onClick={() => adminSignOut().then(() => { setAccount(""); load(); })}>Log out</button>
-            </>
+            </div>
           ) : (
             <AccountForm mode="login" demo={!isLive} onDone={load} />
           )}

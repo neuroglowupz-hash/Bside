@@ -189,7 +189,7 @@ body:has(.land) { background: #e3f2ff; }
 }
 
 /* ───────── The editor and account forms in the same look ───────── */
-.account-card, .maker .sheetbody, .maker .publish-bar, .maker .dock-bar, .maker .tabs, .full-preview > .back-to-edit {
+.account-card, .maker .sheetbody, .maker .publish-bar, .maker .dock-bar, .maker .tabs, .full-preview > .back-to-edit, .studio.admin {
   --ink: #0f1a30; --ink-soft: #56688c; --paper: #f6faff; --paper-bright: #ffffff;
   --olive: #1c55b8; --navy: #1c55b8; --rose: #3f8fe8;
   --serif: var(--pixel); --mono: var(--sans);
@@ -338,7 +338,10 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
 .ready b { flex: none; width: 20px; height: 20px; }
 
 /* ───────── Admin: numbers, people and visits ───────── */
-.studio.admin .editor { max-width: 760px; margin: 0 auto; }
+.studio.admin { min-height: 100dvh; background: #e8f1fd; }
+.studio.admin .editor { max-width: 760px; margin: 0 auto; padding-inline: 16px; }
+.admin h1, .studio.admin h2 { font-family: var(--pixel); font-style: normal; font-weight: 600; color: var(--ink); }
+.studio.admin .panel { background: #fff; border: 1px solid #d3e3f8; border-radius: 12px; box-shadow: none; padding: 14px; }
 .admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .admin-tabs button { min-height: 40px; padding: 6px 16px; border-radius: 20px; border: 1px solid #b4cbe6; background: #fff; color: #17305c; font-weight: 600; }
 .admin-tabs button[aria-pressed="true"] { background: #1c55b8; border-color: #1c55b8; color: #fff; }
