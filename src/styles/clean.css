@@ -110,7 +110,7 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy .deck .player.youtube { border: 0; background: #000; }
 .deck-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin: 0; padding: 6px 4px 0; color: #fff; font-size: 13px; }
 .deck-line span { min-width: 0; overflow-wrap: anywhere; }
-.p-y2k_daisy .deck-line .song-out { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.p-y2k_daisy .deck-line .song-out { padding: 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Every photo, on the screen of a silver flip phone. */
 .clean-print { width: min(342px, 100% - 6px); margin: 30px auto 0; padding: 0 14px; border-radius: 34px 34px 22px 22px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 16px 28px rgba(30, 80, 160, 0.28); rotate: -1deg; text-align: center; }

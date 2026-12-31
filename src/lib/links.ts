@@ -122,6 +122,7 @@ export function linkDetail(url: string): string {
       if (name && !["p", "reel", "watch", "joinchat"].includes(name)) return `@${name}`;
     }
     if (kind === "youtube" && parts[0]?.startsWith("@")) return `@${first}`;
+    if (kind === "linkedin" && ["in", "company"].includes(parts[0]) && parts[1]) return `@${decode(parts[1])}`;
     if (kind === "paypal" && bareHost(u) === "paypal.me" && first) return `paypal.me/${first}`;
     return bareHost(u);
   } catch {
