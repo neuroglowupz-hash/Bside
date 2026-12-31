@@ -20,7 +20,7 @@ export const blankProfile = (id: string, username: string, timezone = "UTC"): Pr
   photo_layout: "polaroid",
   analog_filter: true,
   photo_filter: "warm",
-  stickers: ["satin_bow", "plumeria"],
+  stickers: ["postage_stamp"],
   pinned_song: null,
   socials: {},
   wall_auto_approve: false,
@@ -34,7 +34,7 @@ export const blankProfile = (id: string, username: string, timezone = "UTC"): Pr
   suspended: false,
   birthday: "",
   right_now: {},
-  date_stamp: false,
+  date_stamp: true,
 });
 
 const DRAFT_KEY = "bside:draft";

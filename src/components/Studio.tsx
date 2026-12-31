@@ -4,7 +4,8 @@ import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "re
 import { LINK_KINDS } from "./Links";
 import { ProfileView } from "./ProfileView";
 import { ShareModal } from "./ShareModal";
-import { Sheet } from "./Sheet";
+import { PreviewFrame } from "./PreviewFrame";
+import { Sheet, Stage } from "./Sheet";
 import { BadgePanel } from "./BadgePanel";
 import { Invites } from "./Invites";
 import { PageTools } from "./PageTools";
@@ -45,8 +46,13 @@ const TABS: { id: Tab; name: string }[] = [
   { id: "friends", name: "Friends" },
   { id: "more", name: "More" },
 ];
-/** The part of the page each tab changes, so the small preview can show it. */
-const SHOWS: Record<Tab, string> = { photos: ".collage", about: ".who", look: "", song: ".song-wrap", friends: ".question, .wall", more: "" };
+/** The part of the page each tab changes, so the preview can show it. */
+const SHOWS: Record<Tab, string | null> = { photos: ".collage", about: ".who", look: "", song: ".song-wrap", friends: ".question, .wall", more: null };
+/** And the other way round: the tab that edits the part someone taps in the preview. */
+const PARTS: readonly (readonly [string, Tab])[] = [
+  [".who", "about"], [".collage", "photos"], [".song-wrap", "song"], [".right-now", "about"], [".links-part", "about"],
+  [".question", "friends"], [".capsule", "friends"], [".quiz", "friends"], [".wall", "friends"], [".slot-part .roll", "friends"],
+];
 
 /** The page as visitors will see it. Memoised so typing stays quick. */
 const Live = memo(function Live({ bundle }: { bundle: ProfileBundle }) {
@@ -111,7 +117,7 @@ export function Studio() {
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [tab, setTab] = useState<Tab>("photos");
   const [adding, setAdding] = useState(false);
-  const mini = useRef<HTMLDivElement>(null);
+  const [device, setDevice] = useState<"phone" | "computer">("phone");
   const wide = useWide();
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -311,18 +317,6 @@ export function Studio() {
   }, [bundle]);
   const later = useDeferredValue(preview);
 
-  // Bring the part being edited into the small preview.
-  useEffect(() => {
-    const box = mini.current;
-    if (!box) return;
-    const id = window.setTimeout(() => {
-      const part = SHOWS[tab] ? box.querySelector(SHOWS[tab]) : null;
-      const top = part ? box.scrollTop + part.getBoundingClientRect().top - box.getBoundingClientRect().top - 8 : 0;
-      box.scrollTo?.({ top: Math.max(0, top), behavior: "smooth" });
-    }, 60);
-    return () => window.clearTimeout(id);
-  }, [tab, view, later?.profile.theme, later?.photos.length, later?.profile.photo_layout, later?.profile.pinned_song?.url]);
-
   if (!bundle || !preview || !later) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your page"}</p></main>;
 
   const { profile, photos, entries, roll } = bundle;
@@ -406,6 +400,9 @@ export function Studio() {
     setBundle((b) => b && { ...b, roll: next });
   }
 
+  // Changes that move things about, so the preview looks for the edited part again.
+  const shape = `${later.profile.theme} ${later.photos.length} ${later.profile.photo_layout} ${later.profile.pinned_song?.url ?? ""}`;
+
   const link = () => pageLink(profile.username);
   const uid = account?.id ?? null;
 
@@ -450,16 +447,17 @@ export function Studio() {
 
   return (
     <main className="maker">
-      {view === "preview" && !wide && (
+      {view === "preview" && (
         <div className="full-preview">
           <button type="button" className="stamp-button back-to-edit" onClick={() => show("edit")}>Back to editing</button>
-          <div className="preview" aria-label="Full preview">
-            <Live bundle={later} />
-          </div>
+          {/* The page exactly as visitors get it, to try out. */}
+          <Stage as="div" theme={later.profile.theme}>
+            <ProfileView bundle={later} keep={false} />
+          </Stage>
         </div>
       )}
 
-      <div className="maker-edit" hidden={view === "preview" && !wide}>
+      <div className="maker-edit" hidden={view === "preview"}>
         <div className="dock">
           <header className="dock-bar">
             <a className="wordmark" href="/">bside</a>
@@ -469,14 +467,14 @@ export function Studio() {
               : <span className="dock-link quiet-link">{published ? "Unsaved" : "Draft"}</span>}
           </header>
           {!wide && (
-            <button type="button" className="mini-wrap" onClick={() => show("preview")} aria-label="See the full page">
-              <div className="mini" ref={mini}>
-                <div className="mini-page" inert>
+            <div className="peek-wrap">
+              <div className="peek">
+                <PreviewFrame mode="strip" focus={SHOWS[tab]} watch={shape} parts={PARTS} onPick={jump}>
                   <Live bundle={later} />
-                </div>
+                </PreviewFrame>
               </div>
-              <span className="mini-tag">Full view</span>
-            </button>
+              <button type="button" className="peek-full" onClick={() => show("preview")}>Full view</button>
+            </div>
           )}
           <nav className="tabs" aria-label="What to edit">
             {TABS.map((t) => (
@@ -664,11 +662,19 @@ export function Studio() {
         </div>
       </div>
 
-      {wide && (
+      {wide && view !== "preview" && (
         <div className="preview side" aria-label="Live preview">
-          <div className="preview-frame">
-            <Live bundle={later} />
+          <div className="view-bar">
+            <div className="view-switch" role="group" aria-label="Preview size">
+              <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}>Phone</button>
+              <button type="button" aria-pressed={device === "computer"} onClick={() => setDevice("computer")}>Computer</button>
+            </div>
+            <span className="view-hint">Click a part to edit it</span>
+            <button type="button" className="view-try" onClick={() => show("preview")}>Try the page</button>
           </div>
+          <PreviewFrame key={device} mode={device} focus={SHOWS[tab]} watch={shape} parts={PARTS} onPick={jump}>
+            <Live bundle={later} />
+          </PreviewFrame>
         </div>
       )}
 

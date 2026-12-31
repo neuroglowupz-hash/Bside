@@ -186,3 +186,20 @@ hero(480, 290, "roof-wide", True)
 hero(200, 372, "roof-tall", False)
 clouds_strip()
 globe()
+
+# The app's own mark, a cassette, as the home-screen icons.
+MARK = ["################", "#..............#", "#.############.#", "#.#..........#.#", "#.#.##....##.#.#",
+        "#.#.##....##.#.#", "#.#..........#.#", "#.############.#", "#....######....#", "#...#.#..#.#...#", "################"]
+
+def icon(size):
+    img = Image.new("RGB", (size, size), NAVY)
+    cell = size * 2 // 3 // 16
+    left, top = (size - cell * 16) // 2, (size - cell * len(MARK)) // 2
+    for y, row in enumerate(MARK):
+        for x, c in enumerate(row):
+            if c == "#":
+                img.paste((246, 249, 255), (left + x * cell, top + y * cell, left + (x + 1) * cell, top + (y + 1) * cell))
+    img.save(f"public/icon-{size}.png", optimize=True)
+
+icon(192)
+icon(512)

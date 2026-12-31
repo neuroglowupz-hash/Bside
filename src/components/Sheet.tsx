@@ -53,11 +53,11 @@ export function Sheet({ theme, children, className = "" }: { theme: ThemeId; chi
 }
 
 /** Phone: just the sheet. Desktop: the sheet centred over a soft, blurred copy of its backdrop. */
-export function Stage({ theme, children }: { theme: ThemeId; children: ReactNode }) {
+export function Stage({ theme, children, as: Tag = "main" }: { theme: ThemeId; children: ReactNode; as?: "main" | "div" }) {
   return (
-    <main className={`stage theme-${theme}`} style={art}>
+    <Tag className={`stage theme-${theme}`} style={art}>
       <div className="backdrop" aria-hidden="true" />
       <Sheet theme={theme}>{children}</Sheet>
-    </main>
+    </Tag>
   );
 }

@@ -11,7 +11,7 @@ import { PhotoRoll } from "./PhotoRoll";
 import { Photos } from "./Photos";
 import { ReportPage } from "./ReportPage";
 import { ProfileHeader } from "./ProfileHeader";
-import { SongCard } from "./SongCard";
+import { BlankTape, SongCard } from "./SongCard";
 import { Wall } from "./Wall";
 import { pageLink, whatsapp } from "@/lib/site";
 import { barcode, cherryCharm, clothespin, clover, goldStar, heartCharm, paperStar, plumeria, waxSeal } from "@/lib/art";
@@ -103,7 +103,7 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
         {theme === "open_journal" && stickers.includes("wax_seal") && <Art svg={waxSeal("#8a4b3a")} className="song-seal" />}
         <SongCard song={profile.pinned_song} />
       </div>
-    ) : null,
+    ) : keep ? null : <div key="song" className="song-wrap"><BlankTape /></div>,
     links: (
       <div key="links" className="links-part">
         {Object.values(profile.socials).some(Boolean) && theme === "tokyo_zine" && <h2 className="section-title">Also in this issue</h2>}

@@ -149,28 +149,43 @@
 .lightbox-bar { display: flex; gap: 10px; }
 .lightbox-bar button { color: #fdf6e6; border: 1.5px dashed rgba(253, 246, 230, 0.6); border-radius: 6px; padding: 10px 14px; min-height: 44px; }
 
-/* ───────── Pinned song ───────── */
+/* ───────── Pinned song: a cassette ───────── */
 .song-wrap { position: relative; }
 .song-seal { position: absolute; width: 46px; top: -18px; right: -4px; z-index: 2; rotate: 14deg; filter: var(--cutout); }
-.song { display: flex; align-items: center; gap: 22px; padding: 14px; border-radius: 16px; text-decoration: none; rotate: 0.8deg;
-  background: var(--crinkle), rgba(184, 186, 158, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 0 30px rgba(255, 255, 255, 0.25); }
-.sleeve { position: relative; width: 92px; height: 92px; flex: none; }
-.cover { position: absolute; inset: 0; background: #cdbf9f; border-radius: 6px; overflow: hidden; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); }
-.cover img { width: 100%; height: 100%; object-fit: cover; }
-.disc { position: absolute; width: 84px; height: 84px; top: 4px; left: 24px; border-radius: 50%; transition: left 0.35s, rotate 0.6s;
-  background: radial-gradient(circle, #d8b98a 0 14%, #1d1916 15% 30%, #2d2723 31% 32%, #1d1916 33% 44%, #2d2723 45% 46%, #1d1916 47%); }
-.song:hover .disc { left: 34px; rotate: 90deg; }
-.song-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.song-title { font: 24px/1.1 var(--serif); overflow-wrap: anywhere; }
-.song-artist { font-size: 12.5px; overflow-wrap: anywhere; }
-.tracks { display: flex; align-items: center; gap: 2.5px; height: 24px; margin: 3px 0; }
-.tracks i { width: 2.5px; border-radius: 2px; background: rgba(59, 42, 32, 0.45); }
-.song-where { font-size: 11.5px; text-decoration: underline; text-underline-offset: 3px; }
+.song { --shell: #453b34; --stripe: #b5626b; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 320px; margin: 0 auto; text-decoration: none; rotate: 0.8deg; }
+.cassette { position: relative; display: block; width: 100%; aspect-ratio: 100 / 63; border-radius: 12px;
+  background:
+    radial-gradient(circle at 11px 11px, #cfc8ba 0 2.5px, rgba(0, 0, 0, 0.35) 3px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 11px) 11px, #cfc8ba 0 2.5px, rgba(0, 0, 0, 0.35) 3px 4px, transparent 4.5px),
+    radial-gradient(circle at 11px calc(100% - 11px), #cfc8ba 0 2.5px, rgba(0, 0, 0, 0.35) 3px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), #cfc8ba 0 2.5px, rgba(0, 0, 0, 0.35) 3px 4px, transparent 4.5px),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.2), transparent 45%),
+    var(--shell);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22), inset 0 -4px 0 rgba(0, 0, 0, 0.2), 0 8px 16px rgba(0, 0, 0, 0.28); }
+.tape-label { position: absolute; left: 6.5%; right: 6.5%; top: 8%; height: 68%; display: flex; flex-direction: column; padding: 6px 12px 8px; border-radius: 7px; overflow: hidden;
+  background: linear-gradient(var(--stripe) 0 0) 0 62% / 100% 8px no-repeat, linear-gradient(var(--stripe) 0 0) 0 76% / 100% 3px no-repeat, #fbf4e0; color: var(--ink); }
+.tape-words { display: flex; flex-direction: column; min-width: 0; padding-bottom: 2px; border-bottom: 1px solid rgba(96, 124, 150, 0.45); }
+.song-title { font: 25px/1.1 var(--hand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-artist { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 16px; color: var(--ink-soft); }
+.tape-art { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; object-fit: cover; border-radius: 3px; }
+.tape-art + .tape-window { margin-top: auto; }
+.tape-words:has(+ .tape-art) { padding-right: 40px; }
+.tape-window { align-self: center; margin-top: auto; display: flex; align-items: center; width: 74%; height: 46%; min-height: 36px; padding: 0 5px; border-radius: 40px; background: #2a221d; box-shadow: inset 0 0 0 2px #efe6cf; }
+.reel { flex: none; height: 76%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #2a221d 0 30%, #f6efdc 31% 44%, transparent 45%), repeating-conic-gradient(#f6efdc 0 16deg, #2a221d 16deg 60deg); }
+.ribbon { flex: 1; height: 46%; margin: 0 9px; border-radius: 3px; background: radial-gradient(circle at -30% 50%, #6b4a32 0 55%, transparent 56%), #1a1512; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.tape-foot { position: absolute; left: 20%; right: 20%; bottom: 0; height: 17%; display: flex; align-items: center; justify-content: space-between; padding: 0 9%; background: rgba(0, 0, 0, 0.28); clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
+.tape-foot i { width: 7px; height: 7px; border-radius: 50%; background: #1a1512; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.25); }
+.tape-foot i:nth-child(2), .tape-foot i:nth-child(3) { width: 5px; height: 5px; border-radius: 1px; }
+.song:is(a):hover .reel, .song.spinning .reel { animation: spin 2.4s linear infinite; }
+.song-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 0 2px; }
+.song-where { font-size: 12px; text-decoration: underline; text-underline-offset: 3px; background: rgba(251, 248, 239, 0.92); padding: 4px 10px; border-radius: 4px; }
+.song.empty { opacity: 0.85; rotate: -0.8deg; }
 .play { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--paper-bright); position: relative; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); }
 .play::after { content: ""; position: absolute; left: 13px; top: 10px; border-left: 11px solid var(--ink); border-block: 7px solid transparent; }
-.theme-y2k_daisy .song { background-color: #dbe9f2; }
-.theme-tokyo_zine .song { background-color: #f0d9b8; border-radius: 4px; rotate: -0.8deg; }
-.theme-summer_clothesline .song { background-color: rgba(251, 247, 234, 0.9); }
+.theme-y2k_daisy .song { --shell: rgba(138, 192, 232, 0.88); --stripe: #7fb04a; }
+.theme-tokyo_zine .song { --shell: #221d1a; --stripe: #d9632b; rotate: -0.8deg; }
+.theme-summer_clothesline .song { --shell: #3f77a8; --stripe: #e5a83b; }
 
 /* ───────── Link stamps ───────── */
 .stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; }
@@ -194,10 +209,8 @@
 button.play { border: 0; cursor: pointer; width: 46px; height: 46px; }
 button.play::after { left: 18px; top: 14px; border-left-width: 15px; border-block-width: 9px; }
 button.play.pause::after { left: 15px; top: 14px; width: 16px; height: 18px; border: 0; border-inline: 5px solid var(--ink); }
-.song.spinning .disc { left: 34px; animation: spin 2.4s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
 .song-stack { display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.song-stack > .song { width: 100%; }
 .play-here { font-size: 12.5px; min-height: 36px; padding: 4px 14px; background: var(--paper-bright); border: 1.5px dashed rgba(59, 42, 32, 0.45); border-radius: 18px; }
 .player { width: 100%; border: 0; border-radius: 12px; }
 .player.spotify { height: 152px; }

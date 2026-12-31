@@ -113,3 +113,7 @@
 .roll-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .roll .form-note:not(:empty) { align-self: center; background: rgba(251, 248, 239, 0.92); padding: 4px 10px; text-align: center; }
 .waiting-tag { font-size: 11px; text-align: center; margin-top: 6px; padding: 3px 6px; background: #f3e3a9; }
+
+/* Notes are written on airmail paper. */
+.writer > .writer-paper { border: 7px solid transparent; border-image: repeating-linear-gradient(-45deg, #b4483f 0 9px, transparent 9px 14px, #3d5a86 14px 23px, transparent 23px 28px) 7; }
+.writer:not(.typed) > .writer-paper { clip-path: none; }
