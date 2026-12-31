@@ -1,26 +1,89 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ClaimBar } from "./ClaimBar";
+import { Overlay } from "./Overlay";
 import { PixelIcon } from "./PixelIcon";
 import { ProfileView } from "./ProfileView";
 import { Sheet } from "./Sheet";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { sampleBundle } from "@/lib/sample";
-import type { ThemeId } from "@/lib/types";
+import type { ProfileBundle, ThemeId } from "@/lib/types";
 
-const PARTS = [
-  { icon: "photo", name: "Photos", text: "Up to nine, with your first one shown large." },
-  { icon: "song", name: "A song", text: "Search by name or paste a link." },
-  { icon: "wall", name: "A wall", text: "Friends leave notes and doodles. You choose what stays." },
-  { icon: "quiz", name: "A quiz", text: "Find out who knows you best." },
+const STEPS = [
+  { icon: "logo", name: "Pick your name", text: "Your page lives at mybside.in/yourname." },
+  { icon: "photo", name: "Add photos and a song", text: "Up to nine photos. Find a song by name or paste a link." },
+  { icon: "wall", name: "Send your link", text: "Friends leave notes and take your quiz. You choose what stays." },
 ] as const;
+
+const ANSWERS = [
+  ["Is it free?", "Yes. Making and sharing a page costs nothing."],
+  ["Do I need an account?", "No. You can make and publish a page without one."],
+  ["Who can write on my wall?", "Anyone with your link. Notes show after you say yes, unless you turn that off."],
+  ["Can I delete my page?", "Yes, from the editor, whenever you like."],
+] as const;
+
+/** The sample shows without stickers, so the front page stays calm. */
+function plainSample(theme: ThemeId): ProfileBundle {
+  const sample = sampleBundle(theme);
+  return { ...sample, profile: { ...sample.profile, stickers: [] } };
+}
+
+/** The page at the top takes on the name being typed, so it looks like the visitor's own. */
+function heroSample(name: string): ProfileBundle {
+  const sample = plainSample("y2k_daisy");
+  if (!name) return sample;
+  return { ...sample, profile: { ...sample.profile, username: name, display_name: name, avatar_url: null } };
+}
 
 export function Landing() {
   const [theme, setTheme] = useState<ThemeId>("y2k_daisy");
-  // The sample shows without stickers, so the front page stays calm.
-  const sample = sampleBundle(theme);
-  const plain = { ...sample, profile: { ...sample.profile, stickers: [] } };
+  const [name, setName] = useState("");
+  const [open, setOpen] = useState(false);
+  const [away, setAway] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  const hero = useMemo(() => heroSample(name), [name]);
+  const sample = useMemo(() => plainSample(theme), [theme]);
+
+  // A button follows the reader down the page while neither name box is on screen.
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const seen = new Map<Element, boolean>();
+    const watcher = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting));
+      setAway(![...seen.values()].some(Boolean));
+    });
+    [top.current, end.current].forEach((el) => el && watcher.observe(el));
+    return () => watcher.disconnect();
+  }, []);
+
+  // The full sample also closes with Escape and with the phone's back button.
+  useEffect(() => {
+    if (!open) return;
+    const back = () => setOpen(false);
+    const key = (e: KeyboardEvent) => {
+      // A photo or share box opened from the sample closes itself first.
+      if (e.key === "Escape" && !document.querySelector(".lightbox, .modal")) window.history.back();
+    };
+    window.addEventListener("popstate", back);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("popstate", back);
+      window.removeEventListener("keydown", key);
+    };
+  }, [open]);
+
+  function openSample() {
+    window.history.pushState({ sample: true }, "");
+    setOpen(true);
+  }
+
+  function toName() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    top.current?.querySelector("input")?.focus({ preventScroll: true });
+  }
+
   return (
     <main className="land">
       <section className="land-window">
@@ -31,50 +94,100 @@ export function Landing() {
         <nav className="land-nav">
           <a className="brand" href="/"><PixelIcon name="logo" />bside</a>
           <a href="/login">Log in</a>
-          <a className="px-button light" href="/signup">Sign up</a>
         </nav>
         <div className="land-head">
           <h1>Your photos.<br />Your song.<br />Your page.</h1>
-          <p>Make it in a minute, then let friends sign your wall.</p>
+          <p>A free page for your photos and a song, with a wall your friends can sign.</p>
+          <div className="land-claim" ref={top}>
+            <ClaimBar onName={setName} />
+            <p className="land-skip">No account needed. <a href="/edit">Start without a name</a></p>
+          </div>
         </div>
-        <div className="land-claim">
-          <ClaimBar />
-          <p className="land-skip">No account needed. <a href="/edit">Start without a name</a></p>
-        </div>
-      </section>
-
-      <section className="land-dark">
-        <h2>What goes on your page</h2>
-        <ul className="land-cards">
-          {PARTS.map((part) => (
-            <li key={part.name}>
-              <PixelIcon name={part.icon} />
-              <h3>{part.name}</h3>
-              <p>{part.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="land-sample">
-        <div className="land-sample-copy">
-          <h2>See a sample page</h2>
-          <p>Kai is made up. Pick a look and try the photos, the song and the wall.</p>
-          <ThemeSwitcher value={theme} onChange={setTheme} />
-        </div>
-        <div className="land-phone">
-          <Sheet key={theme} theme={theme} className="embedded">
-            <ProfileView bundle={plain} />
+        <div className="hero-phone" aria-hidden="true" inert>
+          <Sheet theme="y2k_daisy" className="embedded">
+            <ProfileView bundle={hero} keep={false} folded />
           </Sheet>
         </div>
       </section>
 
+      <section className="land-dark">
+        <h2>Make it in three steps</h2>
+        <ol className="land-steps">
+          {STEPS.map((step, i) => (
+            <li key={step.name}>
+              <span className="step-no" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{step.name}</h3>
+                <p>{step.text}</p>
+              </div>
+              <PixelIcon name={step.icon} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="land-sample">
+        <div className="land-sample-copy">
+          <h2>Try a sample page</h2>
+          <p>Kai is made up. Pick a look, then open the page and tap around.</p>
+          <ThemeSwitcher value={theme} onChange={setTheme} />
+        </div>
+        <div className="land-phone">
+          {/* A still picture here, so a thumb scrolling the page is never caught inside it. */}
+          <div className="land-screen" aria-hidden="true" inert>
+            <Sheet key={theme} theme={theme} className="embedded">
+              <ProfileView bundle={sample} keep={false} folded />
+            </Sheet>
+          </div>
+          <button type="button" className="land-open" onClick={openSample}>
+            <span className="px-button">Open Kai&rsquo;s page</span>
+          </button>
+        </div>
+      </section>
+
+      <section className="land-dark land-ask">
+        <h2>Good to know</h2>
+        <dl>
+          {ANSWERS.map(([question, answer]) => (
+            <div key={question}>
+              <dt>{question}</dt>
+              <dd>{answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <section className="land-end">
         <h2>Get your name</h2>
-        <p>mybside.in/yourname is free until someone takes it.</p>
-        <a className="px-button" href="/edit">Make my page</a>
+        <p>Each name goes to one person.</p>
+        <div className="land-claim" ref={end}>
+          <ClaimBar />
+        </div>
+        <p className="land-links">
+          <a href="/signup">Sign up with email</a>
+          <a href="/login">Log in</a>
+        </p>
         <img src="/art/globe.png" alt="" loading="lazy" />
       </section>
+
+      {away && !open && (
+        <div className="land-stick">
+          <button type="button" className="px-button light" onClick={toName}>Get your name</button>
+        </div>
+      )}
+
+      {open && (
+        <Overlay>
+          <div className="land-full" role="dialog" aria-modal="true" aria-label="Sample page">
+            <div className="land-full-screen">
+              <Sheet key={theme} theme={theme} className="embedded">
+                <ProfileView bundle={sample} />
+              </Sheet>
+            </div>
+            <button type="button" className="px-button light" autoFocus onClick={() => window.history.back()}>Close sample</button>
+          </div>
+        </Overlay>
+      )}
     </main>
   );
 }

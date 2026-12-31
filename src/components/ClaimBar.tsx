@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { isUsernameFree } from "@/lib/data";
 import { setItem } from "@/lib/device";
@@ -16,12 +16,14 @@ const ideasFor = (name: string) =>
     .map(cleanUsername)
     .filter((n) => !usernameProblem(n));
 
-export function ClaimBar({ initial = "" }: { initial?: string }) {
+export function ClaimBar({ initial = "", onName }: { initial?: string; onName?: (name: string) => void }) {
+  const field = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [name, setName] = useState(cleanUsername(initial));
   const [status, setStatus] = useState<Status>(HINT);
 
   useEffect(() => {
+    onName?.(name);
     if (!name) return setStatus(HINT);
     const problem = usernameProblem(name);
     if (problem) return setStatus({ kind: "no", text: problem });
@@ -44,7 +46,12 @@ export function ClaimBar({ initial = "" }: { initial?: string }) {
 
   function claim(e: FormEvent) {
     e.preventDefault();
-    if (status.kind !== "free") return;
+    if (status.kind !== "free") {
+      // The button is always ready to press, so it says what is missing.
+      if (!name) setStatus({ kind: "no", text: "Type a name first." });
+      field.current?.focus();
+      return;
+    }
     setItem("bside:claim", name);
     router.push(`/edit?claim=${encodeURIComponent(name)}`);
   }
@@ -54,9 +61,9 @@ export function ClaimBar({ initial = "" }: { initial?: string }) {
       <div className="claim-bar">
         <label className="claim-field">
           <span className="pass-host">mybside.in/</span>
-          <input value={name} placeholder="yourname" spellCheck={false} autoCapitalize="none" autoComplete="off" enterKeyHint="go" aria-label="Choose a username" onChange={(e) => setName(cleanUsername(e.target.value))} />
+          <input ref={field} value={name} placeholder="yourname" spellCheck={false} autoCapitalize="none" autoComplete="off" enterKeyHint="go" aria-label="Choose a username" onChange={(e) => setName(cleanUsername(e.target.value))} />
         </label>
-        <button type="submit" className="px-button" disabled={status.kind !== "free"}>Claim</button>
+        <button type="submit" className="px-button">Claim</button>
       </div>
       <p className={`claim-note ${status.kind}`} role="status">{status.text}</p>
       {!!status.ideas?.length && (
