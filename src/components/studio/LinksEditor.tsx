@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
 import { LinkIcon } from "@/components/LinkIcon";
 import { kindOf, linkDetail, linkKind, MAX_LINKS, newLinkId, pageLinks, QUICK, quickLink, readPaste, type Made, type Quick } from "@/lib/links";
@@ -16,7 +16,9 @@ interface Props {
 }
 
 export function LinksEditor({ profile, taps, live, set }: Props) {
-  const links: LinkItem[] = pageLinks(profile).map(({ href: _, ...l }) => l);
+  // Dragging follows each row by the object itself, so the saved objects are handed on unchanged.
+  const old = useMemo<LinkItem[]>(() => pageLinks({ links: [], socials: profile.socials }).map(({ href: _, ...l }) => l), [profile.socials]);
+  const links = profile.links?.length ? profile.links : old;
   const [text, setText] = useState("");
   const [quick, setQuick] = useState<Quick | null>(null);
   const [choices, setChoices] = useState<Made[]>([]);
@@ -127,7 +129,6 @@ interface RowProps {
 function Row({ link, index, count, taps, change, remove, move }: RowProps) {
   const drag = useDragControls();
   const kind = kindOf(linkKind(link.url));
-  // The list holds fresh copies on every change, so rows are told apart by their id.
   return (
     <Reorder.Item as="li" value={link} dragListener={false} dragControls={drag} className={`link-row tone-${kind.tone}`}>
       <button type="button" className="grip" aria-label={`Move ${link.title}. Use the arrow keys.`}
