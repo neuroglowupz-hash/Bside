@@ -87,6 +87,14 @@ function readInstagramLink(u: URL): SongLink | null {
   };
 }
 
+/** Apple's official player lives at the same path on its embed host. */
+function appleEmbed(u: URL): string | null {
+  const [country, kind] = u.pathname.split("/").filter(Boolean);
+  if (!/^[a-z]{2}$/.test(country ?? "") || !["album", "song", "playlist", "music-video"].includes(kind)) return null;
+  const track = u.searchParams.get("i") ?? "";
+  return `https://embed.music.apple.com${u.pathname}${/^\d+$/.test(track) ? `?i=${track}` : ""}`;
+}
+
 /**
  * Everything the pinned song can point to. The wall takes Spotify and YouTube
  * only (the database checks that), so it keeps using readSongLink.
@@ -100,7 +108,7 @@ export function readPinnedLink(raw: string): SongLink | null {
     const host = u.hostname.toLowerCase();
     if (host === "instagram.com" || host === "www.instagram.com") return readInstagramLink(u);
     if (host === "music.apple.com" && u.pathname.length > 1) {
-      return { source: "apple", url: u.toString(), label: "A song on Apple Music", embed: null, art: null };
+      return { source: "apple", url: u.toString(), label: "A song on Apple Music", embed: appleEmbed(u), art: null };
     }
     return null;
   } catch {

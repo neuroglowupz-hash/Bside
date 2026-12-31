@@ -75,7 +75,7 @@ export function PhotoEditor({ photos, profile, busy, set, change, add, replace }
 
       <section className="panel">
         {profile.theme === "y2k_daisy" ? (
-          <p className="hint">Your first photo shows large. The others sit further down the page.</p>
+          <p className="hint">Your photos slide across the phone on your page, the first one first.</p>
         ) : (
           <>
             <h3>Layout</h3>

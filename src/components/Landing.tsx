@@ -12,7 +12,7 @@ import type { ProfileBundle, ThemeId } from "@/lib/types";
 
 const STEPS = [
   { icon: "logo", name: "Pick your name", text: "Your page lives at mybside.in/yourname." },
-  { icon: "photo", name: "Add photos and a song", text: "Up to nine photos. Find a song by name or paste a link." },
+  { icon: "photo", name: "Add photos and a song", text: "Up to nine photos. Your song plays right on the page." },
   { icon: "wall", name: "Send your link", text: "Friends leave notes and take your quiz. You choose what stays." },
 ] as const;
 

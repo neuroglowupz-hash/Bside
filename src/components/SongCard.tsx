@@ -85,16 +85,28 @@ export function SongCard({ song }: { song: PinnedSong }) {
   if (!href) return null;
   const link = readPinnedLink(href);
   const where = link ? WHERE[link.source] : "Open the link";
+  // Apple's and YouTube's own players sit right on the page. Nothing starts until the visitor presses play.
+  const onPage = canEmbed && !!link?.embed && (link.source === "apple" || link.source === "youtube");
+  const tall = link?.source === "apple" && /\/(album|playlist)\//.test(link.embed ?? "") && !link.embed?.includes("?i=");
   return (
     <div className="song-stack">
       <a className="song" href={href} target="_blank" rel="noopener noreferrer">
         <Body song={song} />
-        <span className="song-line">
-          <span className="song-where">{where}</span>
-          <span className="play" aria-hidden="true" />
-        </span>
+        {!onPage && (
+          <span className="song-line">
+            <span className="song-where">{where}</span>
+            <span className="play" aria-hidden="true" />
+          </span>
+        )}
       </a>
-      {canEmbed && link?.embed && (
+      {onPage && link?.embed && (
+        link.source === "apple"
+          ? <iframe className={`player apple ${tall ? "tall" : ""}`} src={link.embed} title={`${song.title} on Apple Music`} loading="lazy"
+              allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" />
+          : <iframe className="player youtube" src={link.embed.replace(/[?&]autoplay=1$/, "")} title={`${song.title} on YouTube`} loading="lazy"
+              allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+      )}
+      {!onPage && canEmbed && link?.embed && (
         embed
           ? <iframe className={`player ${link.source}`} src={link.embed} title={`${song.title} player`} allow="autoplay; encrypted-media" />
           : <button type="button" className="play-here" onClick={() => setEmbed(true)}>{link.source === "instagram" ? "Show it here" : "Play it here"}</button>

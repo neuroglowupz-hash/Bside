@@ -146,7 +146,6 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
   if (theme === "y2k_daisy") {
     const filter = profile.photo_filter ?? (profile.analog_filter ? "warm" : "none");
     const extra = [
-      photos.length > 1 ? `${photos.length - 1} more ${photos.length === 2 ? "photo" : "photos"}` : "",
       entries.length ? `${entries.length} ${entries.length === 1 ? "note" : "notes"}` : "",
       bundle.quiz ? "a quiz" : "",
     ].filter(Boolean);
@@ -170,7 +169,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
         <Birthday profile={profile} />
         {parts.song}
         <div className="collage">
-          <CleanPhotos photos={photos} filter={filter} dateStamp={profile.date_stamp} part="first" />
+          <CleanPhotos photos={photos} filter={filter} dateStamp={profile.date_stamp} />
         </div>
         <div className="clean-actions">
           <button type="button" className="stamp-button" onClick={sign}>Leave {name} a note</button>
@@ -178,7 +177,6 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
         </div>
 
         <div className="clean-rest" hidden={!more}>
-          <CleanPhotos photos={photos} filter={filter} dateStamp={profile.date_stamp} part="rest" />
           {(["now", "links", "quiz", "wall", "roll"] as Part[]).map(rest)}
           <PaperPlane profile={profile} start={bundle.counts} keep={keep} />
           {keep && send && <a className="paper-button clean-send" href={send} target="_blank" rel="noopener noreferrer">Send this page on WhatsApp</a>}

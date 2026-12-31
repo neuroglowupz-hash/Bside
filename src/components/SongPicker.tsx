@@ -5,7 +5,7 @@ import { keepSongFile } from "@/lib/data";
 import { MAX_SONG_BYTES, fromFileName, lookUpSong, readPinnedLink, searchSongs, splitSongText, type FoundSong } from "@/lib/songs";
 import type { PinnedSong } from "@/lib/types";
 
-const OPENS = { spotify: "Opens in Spotify", youtube: "Opens in YouTube", apple: "Opens in Apple Music", instagram: "Opens on Instagram" };
+const OPENS = { spotify: "Opens in Spotify", youtube: "Plays on your page with YouTube's player", apple: "Plays on your page with Apple's player", instagram: "Opens on Instagram" };
 
 /** One box that searches by name or takes a pasted link, plus a file from the phone. */
 export function SongPicker({ song, onChange }: { song: PinnedSong | null; onChange: (song: PinnedSong | null) => void }) {
@@ -96,7 +96,7 @@ export function SongPicker({ song, onChange }: { song: PinnedSong | null; onChan
           ))}
         </ul>
       )}
-      <p className="hint">YouTube, Spotify, Instagram and Apple Music links work. Search results come from Apple.</p>
+      <p className="hint">Apple Music and YouTube songs play right on your page. Spotify and Instagram links work too. Search results come from Apple.</p>
       <label className="paper-button pick-many">
         Or pick a song from your phone
         <input type="file" accept="audio/*" aria-label="Song file" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />

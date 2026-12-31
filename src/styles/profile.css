@@ -180,7 +180,9 @@ button.play.pause::after { left: 15px; top: 14px; width: 16px; height: 18px; bor
 .play-here { font-size: 12.5px; min-height: 36px; padding: 4px 14px; background: var(--paper-bright); border: 1.5px dashed rgba(59, 42, 32, 0.45); border-radius: 18px; }
 .player { width: 100%; border: 0; border-radius: 12px; }
 .player.spotify { height: 152px; }
-.player.youtube { aspect-ratio: 16 / 9; }
+.player.apple { height: 175px; }
+.player.apple.tall { height: 450px; }
+.player.youtube { aspect-ratio: 16 / 9; min-height: 200px; }
 .player.instagram { height: 480px; background: #fff; }
 
 .verified { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; text-decoration: none; padding: 3px 10px 3px 4px; margin-bottom: 6px; background: #eef2f8; color: var(--navy); border-radius: 16px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18); }

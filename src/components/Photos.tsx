@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, type PanInfo } from "framer-motion";
 import { Art } from "./Art";
 import { Overlay } from "./Overlay";
@@ -245,25 +245,64 @@ export function Photos(props: Props) {
 }
 
 /**
- * Clean Y2K shows one photo large, as a flash print. The others sit together
- * further down the page. Every photo opens in the same full view.
+ * Clean Y2K keeps every photo on the phone's screen. They slide on by themselves
+ * until someone swipes or uses the phone's keys, and each one opens in full.
  */
-export function CleanPhotos({ photos: all, filter, dateStamp, part }: { photos: Photo[]; filter: PhotoFilter; dateStamp?: boolean; part: "first" | "rest" }) {
+export function CleanPhotos({ photos: all, filter, dateStamp }: { photos: Photo[]; filter: PhotoFilter; dateStamp?: boolean }) {
   const photos = [...all].sort((a, b) => a.position - b.position).slice(0, MAX_PHOTOS);
   const [viewing, setViewing] = useState<number | null>(null);
-  if (!photos.length || (part === "rest" && photos.length < 2)) return null;
-  const open = (p: Photo) => setViewing(photos.findIndex((x) => x.id === p.id));
-  const first = photos[0];
+  const [at, setAt] = useState(0);
+  const [held, setHeld] = useState(false);
+  const screen = useRef<HTMLDivElement>(null);
+  const count = photos.length;
+  const current = Math.min(at, Math.max(0, count - 1));
+
+  // Only the strip inside the phone moves, never the page around it.
+  const go = (to: number) => {
+    const el = screen.current;
+    if (el) el.scrollTo({ left: ((to + count) % count) * el.clientWidth, behavior: "smooth" });
+  };
+  const shown = () => {
+    const el = screen.current;
+    return el?.clientWidth ? Math.round(el.scrollLeft / el.clientWidth) : 0;
+  };
+
+  useEffect(() => {
+    if (count < 2 || held || viewing !== null) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) go(shown() + 1);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [count, held, viewing]);
+
+  if (!count) return null;
+  const press = (step: number) => {
+    setHeld(true);
+    go(shown() + step);
+  };
   return (
-    <section className={`photos filter-${filter}`} aria-label={part === "first" ? "Photo" : "More photos"}>
-      {part === "first" ? (
-        <button type="button" className="clean-print" aria-label={label(first)} onClick={() => open(first)}>
-          <span className="shot" data-date={dateStamp ? stampText(first.taken_on) : undefined}><img decoding="sync" src={first.image_url} alt={first.caption} /></span>
-          <span className="caption">{first.caption}</span>
-        </button>
-      ) : (
-        <Sheet9 photos={photos.slice(1)} open={open} dateStamp={dateStamp} />
-      )}
+    <section className={`photos filter-${filter}`} aria-label="Photos">
+      <div className="clean-print">
+        <div className="phone-screen" ref={screen} onScroll={() => setAt(shown())} onPointerDown={() => setHeld(true)} onWheel={() => setHeld(true)} onFocus={() => setHeld(true)}>
+          {photos.map((photo, i) => (
+            <button key={photo.id} type="button" className="slide" aria-label={label(photo)} onClick={() => setViewing(i)}>
+              <span className="shot" data-date={dateStamp ? stampText(photo.taken_on) : undefined}><img decoding="async" loading={i < 2 ? "eager" : "lazy"} src={photo.image_url} alt={photo.caption} draggable={false} /></span>
+            </button>
+          ))}
+        </div>
+        <p className="caption">{photos[current].caption || (count > 1 ? `${current + 1} of ${count}` : "")}</p>
+        {count > 1 && (
+          <div className="phone-dots" aria-hidden="true">
+            {photos.map((photo, i) => <i key={photo.id} className={i === current ? "on" : undefined} />)}
+          </div>
+        )}
+        <div className="phone-keys">
+          <button type="button" className="key-side" aria-label="Previous photo" disabled={count < 2} onClick={() => press(-1)}>‹</button>
+          <button type="button" className="key-ok" aria-label="Open this photo" onClick={() => setViewing(current)}>ok</button>
+          <button type="button" className="key-side" aria-label="Next photo" disabled={count < 2} onClick={() => press(1)}>›</button>
+        </div>
+      </div>
       <Lightbox photos={photos} index={viewing} setIndex={setViewing} filter={filter} />
     </section>
   );

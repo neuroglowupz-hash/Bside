@@ -46,12 +46,12 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .clean-shared { align-self: flex-end; font-size: 12.5px; color: var(--clean-accent); overflow-wrap: anywhere; }
 .sheet.theme-y2k_daisy .edit-tab + .profile.p-y2k_daisy { padding-top: 58px; }
 
-.p-y2k_daisy .who { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; justify-items: start; text-align: left; margin-top: 16px; }
-.p-y2k_daisy .avatar, .p-y2k_daisy .avatar.cut { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 64px; height: 64px; margin: 0; padding: 3px; border-radius: 18px; background: #fff; transform: none; filter: none; box-shadow: 0 0 0 1px #8b9cba; }
-.p-y2k_daisy .avatar img, .p-y2k_daisy .avatar span { border-radius: 15px; }
+.p-y2k_daisy .who { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; justify-items: start; text-align: left; margin-top: 16px; }
+.p-y2k_daisy .avatar, .p-y2k_daisy .avatar.cut { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 76px; height: 76px; margin: 0; padding: 3px; border-radius: 22px; background: #fff; transform: none; filter: none; box-shadow: 0 0 0 1px #8b9cba; }
+.p-y2k_daisy .avatar img, .p-y2k_daisy .avatar span { border-radius: 19px; }
 .p-y2k_daisy .avatar span { font: 600 28px var(--clean-pixel); background: var(--clean-chrome); }
 .p-y2k_daisy .handle, .p-y2k_daisy .who-stamp, .p-y2k_daisy .who-seal { display: none; }
-.p-y2k_daisy .who h1 { grid-column: 2; font-size: 32px; line-height: 1.1; margin: 0; text-shadow: 2px 2px 0 #a9d4ff; }
+.p-y2k_daisy .who h1 { grid-column: 2; font-size: 34px; line-height: 1.1; margin: 0; text-shadow: 2px 2px 0 #a9d4ff; }
 .p-y2k_daisy .verified { grid-column: 2; margin: 2px 0; background: #fff; }
 .p-y2k_daisy .status { grid-column: 2; font: 400 14px/1.4 var(--clean-sans); color: var(--ink-soft); }
 
@@ -85,25 +85,38 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy button.play.pause::after { left: 14px; border-inline-color: var(--clean-accent); }
 .p-y2k_daisy .play-here { background: #fff; border: 1px solid #b4cbe6; }
 .p-y2k_daisy .song.empty { rotate: none; }
+.p-y2k_daisy .song-stack { width: 100%; gap: 12px; }
+.p-y2k_daisy .song-stack > .song { width: 100%; }
+.p-y2k_daisy .player { border-radius: 14px; box-shadow: var(--clean-shadow); }
+.p-y2k_daisy .player.youtube { border: 4px solid #122a52; background: #122a52; }
 
-/* One photo, on the screen of a silver flip phone. */
-.clean-print { display: block; width: 236px; margin: 30px auto 0; padding: 0 14px; border-radius: 34px 34px 22px 22px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 16px 28px rgba(30, 80, 160, 0.28); rotate: -3deg; text-align: center; }
+/* Every photo, on the screen of a silver flip phone. */
+.clean-print { width: min(310px, 100% - 6px); margin: 30px auto 0; padding: 0 14px; border-radius: 34px 34px 22px 22px; background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba, 0 16px 28px rgba(30, 80, 160, 0.28); rotate: -1deg; text-align: center; }
 .clean-print::before { content: ""; display: block; width: 46px; height: 6px; margin: 11px auto; background: repeating-linear-gradient(90deg, #2c4670 0 4px, transparent 4px 7px); }
-.clean-print .shot { display: block; aspect-ratio: 1; border-radius: 10px; border: 4px solid #122a52; background: #dcebfb; overflow: hidden; }
+.phone-screen { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 10px; border: 4px solid #122a52; background: #122a52; }
+.phone-screen::-webkit-scrollbar { display: none; }
+.phone-screen .slide { flex: 0 0 100%; min-width: 0; padding: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.clean-print .shot { display: block; aspect-ratio: 1; border-radius: 6px; background: #dcebfb; overflow: hidden; }
 .clean-print .shot img { width: 100%; height: 100%; object-fit: cover; }
 .p-y2k_daisy .clean-print .shot::after { box-shadow: none; background: radial-gradient(ellipse at 40% 68%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.3) 100%); }
-.clean-print .caption { display: block; font: 500 13px/18px var(--clean-sans); min-height: 34px; padding: 8px 2px; color: #1d3054; }
-/* The hinge and the three top keys. */
-.clean-print::after { content: ""; display: block; height: 46px; margin: 0 -14px; border-top: 3px solid #7f93b5;
-  background: radial-gradient(circle 11px at 22% 50%, #fff 60%, #8b9cba 92%, transparent), radial-gradient(circle 15px at 50% 50%, #9fd0ff 55%, #1b63c4 94%, transparent), radial-gradient(circle 11px at 78% 50%, #fff 60%, #8b9cba 92%, transparent); }
-.p-y2k_daisy .filter-warm .shot img { filter: brightness(1.1) contrast(1.14) saturate(1.1); }
+.clean-print .caption { font: 500 13px/18px var(--clean-sans); min-height: 18px; margin: 0; padding: 9px 2px 0; color: #1d3054; overflow-wrap: anywhere; }
+.phone-dots { display: flex; justify-content: center; gap: 6px; padding-top: 8px; }
+.phone-dots i { width: 6px; height: 6px; border-radius: 3px; background: #8b9cba; transition: width 0.25s, background 0.25s; }
+.phone-dots i.on { width: 16px; background: var(--clean-accent); }
+/* The hinge, then the three top keys. They work. */
+.phone-keys { display: flex; justify-content: space-around; align-items: center; margin: 9px -14px 0; padding: 6px 12px 8px; border-top: 3px solid #7f93b5; }
+.phone-keys button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 600 22px/1 var(--clean-sans); color: #1d3054; background: radial-gradient(circle at 50% 35%, #fff 40%, #c3d2ea); box-shadow: 0 0 0 1px #8b9cba; }
+.phone-keys .key-ok { width: 48px; height: 48px; font: 600 15px/1 var(--clean-pixel); color: #0b2c5e; background: radial-gradient(circle at 50% 35%, #e3f2ff, #7cbcff); box-shadow: 0 0 0 2px var(--clean-accent); }
+.phone-keys button:active:not(:disabled) { transform: translateY(1px); }
+.phone-keys button:disabled { opacity: 0.45; }
 /* Small pixel digits were hard to read, so the date uses the plain face. */
 .p-y2k_daisy .shot[data-date]::before { font: 700 12px var(--clean-sans); letter-spacing: 1px; color: #fff; text-shadow: 0 0 4px rgba(0, 0, 0, 0.85); }
 
 /* One main button, everything else behind one quiet line. */
 .clean-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 28px; }
 .clean-actions .stamp-button { min-height: 56px; border-radius: 28px; font-size: 17px; white-space: normal; overflow-wrap: anywhere; }
-.clean-more { min-height: 44px; font-size: 14px; color: #33507e; text-decoration: underline; text-underline-offset: 3px; }
+.clean-actions { gap: 10px; }
+.clean-more { min-height: 48px; padding: 8px 18px; font-size: 15px; font-weight: 600; color: var(--clean-accent); background: rgba(255, 255, 255, 0.86); border: 1px solid #b4cbe6; border-radius: 24px; }
 
 /* ───────── Controls ───────── */
 .p-y2k_daisy .stamp-button { font-family: var(--clean-sans); font-weight: 600; color: #fff; border-radius: 22px; background: var(--clean-gloss); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px #0f468f, 0 8px 16px rgba(27, 99, 196, 0.3); }
@@ -118,6 +131,7 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .clean-rest .planes { margin-top: 0; }
 .clean-send { align-self: center; text-decoration: none; }
 .p-y2k_daisy .page-end { padding-top: 36px; }
+.p-y2k_daisy .digits b { color: var(--ink); background: var(--clean-chrome); box-shadow: 0 0 0 1px #8b9cba; border-radius: 4px; }
 .p-y2k_daisy .section-title { font-size: 22px; margin-bottom: 2px; }
 .p-y2k_daisy .tape, .p-y2k_daisy .pushpin, .p-y2k_daisy .blank-slip { display: none; }
 
