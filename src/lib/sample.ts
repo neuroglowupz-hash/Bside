@@ -110,7 +110,8 @@ export const sampleRoll: RollPhoto[] = [
 export const sampleBundle = (theme?: ThemeId): ProfileBundle => ({
   profile: {
     ...sampleProfile,
-    birthday: soon(),
+    // Left off the clean look, so its sample opens as quiet as a new page.
+    birthday: (theme ?? sampleProfile.theme) === "y2k_daisy" ? "" : soon(),
     capsule_opens_at: nextNewYear(),
     theme: theme ?? sampleProfile.theme,
     photo_layout: sampleProfile.photo_layout,

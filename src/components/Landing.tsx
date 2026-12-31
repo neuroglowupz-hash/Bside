@@ -10,7 +10,7 @@ import { sampleBundle } from "@/lib/sample";
 import type { ThemeId } from "@/lib/types";
 
 const PARTS = [
-  { icon: "photo", name: "Photos", text: "Up to nine, as Polaroids, a film strip or a grid." },
+  { icon: "photo", name: "Photos", text: "Up to nine, with your first one shown large." },
   { icon: "song", name: "A song", text: "Search by name or paste a link." },
   { icon: "wall", name: "A wall", text: "Friends leave notes and doodles. You choose what stays." },
   { icon: "quiz", name: "A quiz", text: "Find out who knows you best." },
