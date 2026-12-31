@@ -8,7 +8,7 @@ import { PaperPlane, VisitorCounter } from "./Planes";
 import { Quiz } from "./Quiz";
 import { RightNow } from "./RightNow";
 import { PhotoRoll } from "./PhotoRoll";
-import { Photos } from "./Photos";
+import { CleanPhotos, Photos } from "./Photos";
 import { ReportPage } from "./ReportPage";
 import { ProfileHeader } from "./ProfileHeader";
 import { BlankTape, SongCard } from "./SongCard";
@@ -26,7 +26,7 @@ const LEFT: Part[] = ["photos", "now", "song", "links"];
 const ORDER: Record<ThemeId, Part[]> = {
   open_journal: ["photos", "now", "song", "quiz", "wall", "roll", "links"],
   summer_clothesline: ["photos", "links", "now", "song", "quiz", "roll", "wall"],
-  y2k_daisy: ["photos", "song", "now", "links", "quiz", "roll", "wall"],
+  y2k_daisy: ["photos", "song", "now", "links", "quiz", "wall", "roll"],
   tokyo_zine: ["photos", "now", "wall", "quiz", "song", "roll", "links"],
 };
 
@@ -43,12 +43,14 @@ function useToday(timeZone: string, options: Intl.DateTimeFormatOptions) {
   return today;
 }
 
-export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; keep?: boolean }) {
+export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: ProfileBundle; keep?: boolean; folded?: boolean }) {
   const { profile, photos, entries } = bundle;
   const { theme, stickers } = profile;
   const day = useToday(profile.timezone, { weekday: "long", day: "numeric", month: "long" });
   const month = useToday(profile.timezone, { month: "long", year: "numeric" });
   const [shared, setShared] = useState("");
+  // Clean Y2K keeps the first screen quiet. The editor's scaled preview starts opened, so every part can be reached.
+  const [more, setMore] = useState(!folded);
   const root = `profile-${profile.username}`;
   const [send, setSend] = useState("");
   // The page's address is only known once it is on screen.
@@ -73,7 +75,13 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
     }
   }
 
-  const sign = () => document.getElementById(root)?.querySelector(".wall")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const toWall = () => document.getElementById(root)?.querySelector(".wall")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const sign = () => {
+    if (theme !== "y2k_daisy" || more) return toWall();
+    setMore(true);
+    // The wall has to be on screen before it can be scrolled to.
+    window.setTimeout(toWall, 60);
+  };
 
   const parts: Record<Part, ReactNode> = {
     photos: (
@@ -120,6 +128,64 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
     <div key={part} className="slot-part" style={{ order: 10 + ORDER[theme].indexOf(part) }}>{parts[part]}</div>
   );
 
+  const footer = (
+    <div className="page-end">
+      <VisitorCounter profile={profile} start={bundle.counts} keep={keep} />
+
+      {keep && profile.id !== "sample-kai" && <ReportPage profile={profile} />}
+
+      <footer className="made">
+        {theme === "tokyo_zine" && <Art svg={barcode()} className="barcode" />}
+        <a href="/">made on mybside.in · claim your page →</a>
+      </footer>
+    </div>
+  );
+
+  if (theme === "y2k_daisy") {
+    const filter = profile.photo_filter ?? (profile.analog_filter ? "warm" : "none");
+    const extra = [
+      photos.length > 1 ? `${photos.length - 1} more ${photos.length === 2 ? "photo" : "photos"}` : "",
+      entries.length ? `${entries.length} ${entries.length === 1 ? "note" : "notes"}` : "",
+      bundle.quiz ? "a quiz" : "",
+    ].filter(Boolean);
+    const inside = extra.length > 1 ? `${extra.slice(0, -1).join(", ")} and ${extra[extra.length - 1]}` : extra[0] ?? "Notes and more";
+    const name = (profile.display_name || profile.username).split(/\s+/)[0];
+    const rest = (part: Part) => <div key={part} className="slot-part">{parts[part]}</div>;
+    return (
+      <div className="profile p-y2k_daisy" id={root}>
+        <div className="clean-top">
+          <span>mybside.in/{profile.username}</span>
+          <button type="button" className="clean-share" aria-label="Share this page" onClick={share}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 15V4" />
+              <path d="M7.5 8.5 12 4l4.5 4.5" />
+              <path d="M5 13v6h14v-6" />
+            </svg>
+          </button>
+        </div>
+        {shared && <p className="clean-shared" role="status">{shared}</p>}
+        <ProfileHeader profile={profile} />
+        <Birthday profile={profile} />
+        {parts.song}
+        <div className="collage">
+          <CleanPhotos photos={photos} filter={filter} dateStamp={profile.date_stamp} part="first" />
+        </div>
+        <div className="clean-actions">
+          <button type="button" className="stamp-button" onClick={sign}>Leave {name} a note</button>
+          <button type="button" className="clean-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Show less" : inside}</button>
+        </div>
+
+        <div className="clean-rest" hidden={!more}>
+          <CleanPhotos photos={photos} filter={filter} dateStamp={profile.date_stamp} part="rest" />
+          {(["now", "links", "quiz", "wall", "roll"] as Part[]).map(rest)}
+          <PaperPlane profile={profile} start={bundle.counts} keep={keep} />
+          {keep && send && <a className="paper-button clean-send" href={send} target="_blank" rel="noopener noreferrer">Send this page on WhatsApp</a>}
+        </div>
+        {footer}
+      </div>
+    );
+  }
+
   return (
     <div className={`profile p-${theme}`} id={root}>
       {theme === "open_journal" && <p className="journal-date">{day}</p>}
@@ -161,16 +227,7 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
 
       <div className="col">
         {ORDER[theme].filter((part) => !LEFT.includes(part)).map(place)}
-        <div className="page-end">
-          <VisitorCounter profile={profile} start={bundle.counts} keep={keep} />
-
-          {keep && profile.id !== "sample-kai" && <ReportPage profile={profile} />}
-
-          <footer className="made">
-            {theme === "tokyo_zine" && <Art svg={barcode()} className="barcode" />}
-            <a href="/">made on mybside.in · claim your page →</a>
-          </footer>
-        </div>
+        {footer}
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ export const blankProfile = (id: string, username: string, timezone = "UTC"): Pr
   avatar_url: null,
   status_text: "",
   timezone,
-  theme: "open_journal",
+  theme: "y2k_daisy",
   photo_layout: "polaroid",
   analog_filter: true,
   photo_filter: "warm",

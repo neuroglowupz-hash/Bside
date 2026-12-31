@@ -8,7 +8,7 @@ import { DoodlePad } from "./DoodlePad";
 import { MakeYourOwn } from "./MakeYourOwn";
 import { ShareModal } from "./ShareModal";
 import { WallNote } from "./WallNote";
-import { envelope, typewriter } from "@/lib/art";
+import { envelope } from "@/lib/art";
 import { postEntry, readDemoWall, readReported, reportItem, sortEntries } from "@/lib/data";
 import { daysLeft, isAhead, shortDate } from "@/lib/dates";
 import { cooldownLeft, hasProfanity, startCooldown } from "@/lib/safety";
@@ -43,7 +43,7 @@ const STARTERS = ["remember when ", "you still owe me ", "my favourite thing abo
 const HEADINGS: Record<ThemeId, string> = {
   open_journal: "Write in the margins",
   summer_clothesline: "Peg up a note",
-  y2k_daisy: "Type me something",
+  y2k_daisy: "Leave a note",
   tokyo_zine: "Letters to the editor",
 };
 const EMPTY: Doodle = { v: 1, s: [] };
@@ -226,7 +226,6 @@ export function Wall({ profile, entries, sealed, theme, keep }: {
   const kinds = FILTERS.filter((f) => f.id === "all" || all.some((e) => matches(e, f.id)));
   const listed = all.filter((e) => matches(e, filter));
   const shut = sealed + mine.filter((e) => e.is_approved && isAhead(e.opens_at)).length;
-  const typing = theme === "y2k_daisy";
 
   return (
     <section className="wall" aria-label="Guestbook wall">
@@ -256,7 +255,7 @@ export function Wall({ profile, entries, sealed, theme, keep }: {
         </div>
       )}
 
-      <form className={`writer ${typing ? "typed" : ""}`} onSubmit={submit}>
+      <form className="writer" onSubmit={submit}>
         <div className="writer-paper cut">
           <div className="modes" role="group" aria-label="What to leave">
             {MODES.map((m) => (
@@ -315,7 +314,6 @@ export function Wall({ profile, entries, sealed, theme, keep }: {
           <p className="form-note" role="status">{message}</p>
           {party > 0 && <Confetti key={party} />}
         </div>
-        {typing && <Art svg={typewriter()} className="typewriter" />}
       </form>
 
       {signedAs && <MakeYourOwn nickname={signedAs} owner={owner} />}

@@ -123,40 +123,6 @@ function Sheet9({ photos, open, dateStamp }: { photos: Photo[]; open: (photo: Ph
   );
 }
 
-function FlipPhone({ ordered, next, open, stickers, dateStamp }: ViewProps) {
-  const photo = ordered[0];
-  return (
-    <div className="phone cut">
-      {stickers.includes("satin_bow") && <Art svg={satinBow("#e79bb0", "#b8607a", "#ffd3de")} className="phone-bow" />}
-      <div className="lid">
-        <span className="speaker" />
-        <motion.button
-          type="button"
-          className="screen"
-          aria-label={label(photo)}
-          drag={ordered.length > 1 ? "x" : false}
-          dragSnapToOrigin
-          dragElastic={0.25}
-          onDragEnd={(_: unknown, info: PanInfo) => flicked(info) && next()}
-          onTap={() => open(photo)}
-        >
-          <span className="shot" data-date={dateStamp ? stampText(photo.taken_on) : undefined}><img decoding="sync" src={photo.image_url} alt={photo.caption} draggable={false} /></span>
-          <span className="screen-caption">{photo.caption}</span>
-        </motion.button>
-      </div>
-      <div className="hinge" />
-      <div className="keys">
-        <button type="button" className="soft" onClick={() => next(ordered.length - 1)} aria-label="Previous photo">‹</button>
-        <button type="button" className="ok" onClick={() => open(photo)} aria-label="Open photo">ok</button>
-        <button type="button" className="soft" onClick={() => next()} aria-label="Next photo">›</button>
-        {["1", "2 abc", "3 def", "4 ghi", "5 jkl", "6 mno", "7 pqrs", "8 tuv", "9 wxyz", "* +", "0", "#"].map((k) => (
-          <span key={k} className="key" aria-hidden="true">{k}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Zine({ ordered, next, open, dateStamp }: ViewProps) {
   return (
     <div className="zine">
@@ -252,25 +218,6 @@ export function Photos(props: Props) {
   if (props.layout === "grid") {
     more = false;
     body = <Sheet9 photos={photos} open={view.open} dateStamp={props.dateStamp} />;
-  } else if (props.theme === "y2k_daisy") {
-    body = (
-      <div className={`desk layout-${props.layout}`}>
-        <FlipPhone {...view} />
-        {props.layout === "film_strip" ? (
-          <FilmStrip {...view} />
-        ) : (
-          <div className="snaps">
-            {ordered.slice(1, 3).map((p) => (
-              <motion.button key={p.id} type="button" className="polaroid mini cut" aria-label={label(p)} layout onTap={() => view.open(p)}>
-                <span className="tape" />
-                <span className="shot" data-date={props.dateStamp ? stampText(p.taken_on) : undefined}><img decoding="sync" src={p.image_url} alt={p.caption} draggable={false} /></span>
-                <span className="caption">{p.caption}</span>
-              </motion.button>
-            ))}
-          </div>
-        )}
-      </div>
-    );
   } else if (props.layout === "film_strip") {
     more = false;
     body = <div className="strip-wrap"><FilmStrip {...view} /></div>;
@@ -293,6 +240,31 @@ export function Photos(props: Props) {
         </div>
       )}
       <Lightbox photos={photos} index={viewing} setIndex={setViewing} filter={props.filter} />
+    </section>
+  );
+}
+
+/**
+ * Clean Y2K shows one photo large, as a flash print. The others sit together
+ * further down the page. Every photo opens in the same full view.
+ */
+export function CleanPhotos({ photos: all, filter, dateStamp, part }: { photos: Photo[]; filter: PhotoFilter; dateStamp?: boolean; part: "first" | "rest" }) {
+  const photos = [...all].sort((a, b) => a.position - b.position).slice(0, MAX_PHOTOS);
+  const [viewing, setViewing] = useState<number | null>(null);
+  if (!photos.length || (part === "rest" && photos.length < 2)) return null;
+  const open = (p: Photo) => setViewing(photos.findIndex((x) => x.id === p.id));
+  const first = photos[0];
+  return (
+    <section className={`photos filter-${filter}`} aria-label={part === "first" ? "Photo" : "More photos"}>
+      {part === "first" ? (
+        <button type="button" className="clean-print" aria-label={label(first)} onClick={() => open(first)}>
+          <span className="shot" data-date={dateStamp ? stampText(first.taken_on) : undefined}><img decoding="sync" src={first.image_url} alt={first.caption} /></span>
+          <span className="caption">{first.caption}</span>
+        </button>
+      ) : (
+        <Sheet9 photos={photos.slice(1)} open={open} dateStamp={dateStamp} />
+      )}
+      <Lightbox photos={photos} index={viewing} setIndex={setViewing} filter={filter} />
     </section>
   );
 }

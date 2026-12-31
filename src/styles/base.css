@@ -90,14 +90,6 @@ button:disabled { cursor: default; }
 .cloud-3 { width: 250px; left: -110px; top: 760px; opacity: 0.9; }
 .hills { width: 100%; left: 0; bottom: -2px; }
 
-/* 3. Y2K Daisy Desk: lawn, denim, silver and pastel blue */
-.theme-y2k_daisy .backdrop,
-.sheet.theme-y2k_daisy { background: var(--lawn) repeat, #5c8b33; background-size: 220px 220px; }
-.sheet.theme-y2k_daisy > .page { padding: 0 14px; }
-.big-daisy.d1 { width: 110px; right: -38px; top: 190px; }
-.big-daisy.d2 { width: 90px; left: -36px; top: 640px; }
-.big-daisy.d3 { width: 120px; right: -48px; top: 1120px; }
-
 /* 4. 2007 Tokyo Zine: golden hour around a cream magazine page */
 .theme-tokyo_zine .backdrop,
 .sheet.theme-tokyo_zine {

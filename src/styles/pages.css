@@ -135,14 +135,11 @@
 .polaroid.cut, .strip.cut, .plate .shot.cut, .roll-shot.cut, .roll-add.cut,
 .roll-form.cut, .signin-paper.cut, .modal-paper.cut, .your-turn.cut, .no-photos.cut, .edit-tab.cut, .avatar.cut,
 .question.cut, .capsule.cut { filter: none; box-shadow: 0 7px 16px rgba(0, 0, 0, 0.22); }
-.p-y2k_daisy .question.cut, .p-y2k_daisy .capsule.cut { box-shadow: inset 0 0 0 2px #8fb0c9, 0 7px 16px rgba(0, 0, 0, 0.22); }
 .p-tokyo_zine .question.cut { box-shadow: none; }
 .lift > .slip { box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2); }
 /* The writing paper is torn, so its shadow is a plain sheet just behind it. */
 .writer { filter: none; isolation: isolate; }
 .writer::before { content: ""; position: absolute; inset: 7px 5px; z-index: -1; box-shadow: 0 6px 18px 4px rgba(0, 0, 0, 0.22); }
-.writer.typed::before { display: none; }
-.typewriter { filter: var(--cutout); }
 .charm { will-change: rotate; }
 
 /* ───────── Phone width fixes ───────── */
@@ -154,17 +151,6 @@
 .zine-flower { right: -46px; }
 .zine-star.z1 { right: -28px; }
 .zine-star.z2 { left: -22px; }
-/* Flip phone and snaps side by side need to fit a 360px screen. */
-@media (max-width: 400px) {
-  .desk { gap: 10px; }
-  .desk .phone, .desk.layout-polaroid .phone { width: 188px; }
-  .snaps .polaroid.mini { width: 106px; }
-}
-@media (max-width: 345px) {
-  .desk .phone, .desk.layout-polaroid .phone { width: 168px; }
-  .snaps .polaroid.mini { width: 96px; }
-  .desk .strip { width: 112px; }
-}
 
 /* Easier to tap, easier to read */
 .slip-actions button { font-size: 12px; min-height: 36px; padding: 4px 10px; }

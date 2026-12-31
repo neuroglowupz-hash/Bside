@@ -74,12 +74,18 @@ export function PhotoEditor({ photos, profile, busy, set, change, add, replace }
       </section>
 
       <section className="panel">
-        <h3>Layout</h3>
-        <div className="chips" role="group" aria-label="Photo layout">
-          {PHOTO_LAYOUTS.map((l) => (
-            <button key={l.id} type="button" aria-pressed={profile.photo_layout === l.id} onClick={() => set({ photo_layout: l.id })}>{l.name}</button>
-          ))}
-        </div>
+        {profile.theme === "y2k_daisy" ? (
+          <p className="hint">Your first photo shows large. The others sit further down the page.</p>
+        ) : (
+          <>
+            <h3>Layout</h3>
+            <div className="chips" role="group" aria-label="Photo layout">
+              {PHOTO_LAYOUTS.map((l) => (
+                <button key={l.id} type="button" aria-pressed={profile.photo_layout === l.id} onClick={() => set({ photo_layout: l.id })}>{l.name}</button>
+              ))}
+            </div>
+          </>
+        )}
         <h3>Filter</h3>
         <div className="chips" role="group" aria-label="Photo filter">
           {PHOTO_FILTERS.map((f) => (

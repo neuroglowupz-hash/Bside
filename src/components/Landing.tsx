@@ -17,7 +17,7 @@ const PARTS = [
 ] as const;
 
 export function Landing() {
-  const [theme, setTheme] = useState<ThemeId>("open_journal");
+  const [theme, setTheme] = useState<ThemeId>("y2k_daisy");
   // The sample shows without stickers, so the front page stays calm.
   const sample = sampleBundle(theme);
   const plain = { ...sample, profile: { ...sample.profile, stickers: [] } };

@@ -1,9 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Art } from "./Art";
-import { cloud, cssUrl, daisy, fern, hills, lawn, paperStar, plumeria } from "@/lib/art";
+import { cloud, fern, hills, paperStar, plumeria } from "@/lib/art";
 import type { ThemeId } from "@/lib/types";
-
-const art = { "--lawn": cssUrl(lawn()) } as CSSProperties;
 
 function Scenery({ theme }: { theme: ThemeId }) {
   if (theme === "summer_clothesline") {
@@ -24,15 +22,8 @@ function Scenery({ theme }: { theme: ThemeId }) {
       </div>
     );
   }
-  if (theme === "y2k_daisy") {
-    return (
-      <div className="scenery" aria-hidden="true">
-        <Art svg={daisy()} className="big-daisy d1" />
-        <Art svg={daisy()} className="big-daisy d2" />
-        <Art svg={daisy()} className="big-daisy d3" />
-      </div>
-    );
-  }
+  // Clean Y2K has a plain backdrop on purpose.
+  if (theme === "y2k_daisy") return null;
   return (
     <div className="scenery" aria-hidden="true">
       <Art svg={paperStar()} className="zine-star z1" />
@@ -45,7 +36,7 @@ function Scenery({ theme }: { theme: ThemeId }) {
 /** The 430px scrapbook itself, dressed for one theme. */
 export function Sheet({ theme, children, className = "" }: { theme: ThemeId; children: ReactNode; className?: string }) {
   return (
-    <div className={`sheet theme-${theme} ${className}`} style={art}>
+    <div className={`sheet theme-${theme} ${className}`}>
       <Scenery theme={theme} />
       <div className="page">{children}</div>
     </div>
@@ -55,7 +46,7 @@ export function Sheet({ theme, children, className = "" }: { theme: ThemeId; chi
 /** Phone: just the sheet. Desktop: the sheet centred over a soft, blurred copy of its backdrop. */
 export function Stage({ theme, children, as: Tag = "main" }: { theme: ThemeId; children: ReactNode; as?: "main" | "div" }) {
   return (
-    <Tag className={`stage theme-${theme}`} style={art}>
+    <Tag className={`stage theme-${theme}`}>
       <div className="backdrop" aria-hidden="true" />
       <Sheet theme={theme}>{children}</Sheet>
     </Tag>

@@ -17,12 +17,6 @@
 .papers button[aria-pressed="true"] { border-bottom-color: var(--rose); font-weight: 700; }
 .send-row { display: flex; gap: 10px; align-items: flex-end; }
 
-/* Y2K: the paper comes out of a typewriter */
-.writer.typed .writer-paper { margin: 0 24px; padding-bottom: 46px; clip-path: var(--torn-b); }
-.typed .modes button { font-size: 11px; }
-.writer.typed .send-row { flex-direction: column; align-items: stretch; }
-.typewriter { width: 100%; margin-top: -34px; position: relative; z-index: 2; }
-
 /* Doodle pad */
 .pad canvas { width: 100%; aspect-ratio: 3 / 2; touch-action: none; cursor: crosshair; background: var(--crinkle), #f4ecd6; box-shadow: inset 0 0 0 1.5px rgba(59, 42, 32, 0.25); border-radius: 4px; }
 .inks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; }
@@ -116,4 +110,4 @@
 
 /* Notes are written on airmail paper. */
 .writer > .writer-paper { border: 7px solid transparent; border-image: repeating-linear-gradient(-45deg, #b4483f 0 9px, transparent 9px 14px, #3d5a86 14px 23px, transparent 23px 28px) 7; }
-.writer:not(.typed) > .writer-paper { clip-path: none; }
+.writer > .writer-paper { clip-path: none; }

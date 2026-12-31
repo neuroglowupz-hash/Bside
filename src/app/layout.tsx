@@ -9,6 +9,7 @@ import "@/styles/wall.css";
 import "@/styles/themes.css";
 import "@/styles/pages.css";
 import "@/styles/app.css";
+import "@/styles/clean.css";
 
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "block" });
 const hand = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "block" });

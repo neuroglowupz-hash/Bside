@@ -452,7 +452,7 @@ export function Studio() {
           <button type="button" className="stamp-button back-to-edit" onClick={() => show("edit")}>Back to editing</button>
           {/* The page exactly as visitors get it, to try out. */}
           <Stage as="div" theme={later.profile.theme}>
-            <ProfileView bundle={later} keep={false} />
+            <ProfileView bundle={later} keep={false} folded />
           </Stage>
         </div>
       )}
@@ -582,15 +582,17 @@ export function Studio() {
                 <h2>Theme</h2>
                 <ThemeSwitcher value={profile.theme} onChange={(theme) => set({ theme })} />
               </section>
-              <section className="panel">
-                <h2>Stickers</h2>
-                <div className="chips">
-                  {STICKERS.map((s) => (
-                    <button key={s.id} type="button" aria-pressed={profile.stickers.includes(s.id)} disabled={s.id === "gold_star" && notesForStar > 0 && !profile.stickers.includes(s.id)} onClick={() => toggleSticker(s.id)}>{s.name}</button>
-                  ))}
-                </div>
-                <p className="hint">Up to three.{notesForStar > 0 && ` The gold star opens at ${GOLD_STAR_NOTES} wall notes.`}</p>
-              </section>
+              {profile.theme !== "y2k_daisy" && (
+                <section className="panel">
+                  <h2>Stickers</h2>
+                  <div className="chips">
+                    {STICKERS.map((s) => (
+                      <button key={s.id} type="button" aria-pressed={profile.stickers.includes(s.id)} disabled={s.id === "gold_star" && notesForStar > 0 && !profile.stickers.includes(s.id)} onClick={() => toggleSticker(s.id)}>{s.name}</button>
+                    ))}
+                  </div>
+                  <p className="hint">Up to three.{notesForStar > 0 && ` The gold star opens at ${GOLD_STAR_NOTES} wall notes.`}</p>
+                </section>
+              )}
             </>
           )}
 

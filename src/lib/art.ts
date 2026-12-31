@@ -93,20 +93,6 @@ export const hills = () =>
   <path d="M0 126c80-44 160-18 230 6s140-40 200-38v96H0z" fill="url(#d)"/>
   ${Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 97) % 430}" cy="${138 + ((i * 53) % 48)}" r="${1.2 + (i % 3) * 0.6}" fill="${i % 4 === 0 ? "#f6d14b" : "#fdfaf0"}" opacity=".9"/>`).join("")}`);
 
-/** Repeating lawn with a few daisies, used behind the Y2K desk. */
-export const lawn = () => {
-  const blades = Array.from({ length: 150 }, (_, i) => {
-    const x = (i * 67 + (i % 7) * 11) % 220;
-    const y = (i * 41 + (i % 5) * 29) % 220;
-    const lean = ((i % 9) - 4) * 2;
-    const tone = ["#3f6b24", "#78a843", "#8fbc52", "#4f7f2c"][i % 4];
-    return `<path d="M${x} ${y + 16}q${lean / 3}-10 ${lean}-18" stroke="${tone}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  }).join("");
-  const flower = (x: number, y: number, k: number) =>
-    `<g transform="translate(${x} ${y}) scale(${k})">${petals(12, (d) => `<ellipse transform="rotate(${d})" cy="-9" rx="3" ry="8" fill="#fffcef"/>`)}<circle r="4.6" fill="#f2bd2f"/></g>`;
-  return svg(220, 220, `<rect width="220" height="220" fill="#5c8b33"/>${blades}${flower(36, 44, 1.15)}${flower(160, 118, 0.85)}${flower(82, 182, 0.7)}${flower(196, 22, 0.55)}`);
-};
-
 export const fern = () =>
   svg(120, 220, `
   <path d="M62 216C58 150 60 80 82 8" fill="none" stroke="#7c8a52" stroke-width="2.5"/>

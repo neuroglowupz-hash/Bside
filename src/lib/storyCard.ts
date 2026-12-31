@@ -1,4 +1,4 @@
-import { clothespin, hills, lawn, cloud, fern, paperStar, plumeria, satinBow, uri, waxSeal } from "./art";
+import { clothespin, hills, cloud, fern, paperStar, plumeria, satinBow, uri, waxSeal } from "./art";
 import { paintDoodle } from "./doodle";
 import { SLAM_FIELDS, type Photo, type Profile, type QuizScore, type ThemeId, type WallEntry } from "./types";
 
@@ -61,10 +61,8 @@ async function background(ctx: Ctx, theme: ThemeId) {
     await paint(cloud(), 40, 900, 360, 180);
     await paint(hills(), 0, CARD_H - 478, CARD_W, 478);
   } else if (theme === "y2k_daisy") {
-    const tile = await load(uri(lawn()));
-    ctx.fillStyle = "#5c8b33";
+    ctx.fillStyle = "#e4edff";
     ctx.fillRect(0, 0, CARD_W, CARD_H);
-    if (tile) for (let y = 0; y < CARD_H; y += 440) for (let x = 0; x < CARD_W; x += 440) ctx.drawImage(tile, x, y, 440, 440);
   } else if (theme === "tokyo_zine") {
     const dusk = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
     dusk.addColorStop(0, "#f7d08a");
@@ -91,11 +89,15 @@ async function background(ctx: Ctx, theme: ThemeId) {
   }
 }
 
-async function fonts() {
+async function fonts(theme: ThemeId) {
   const root = getComputedStyle(document.documentElement);
-  const serif = root.getPropertyValue("--serif").trim() || "serif";
-  const hand = root.getPropertyValue("--hand").trim() || "cursive";
-  const mono = root.getPropertyValue("--mono").trim() || "monospace";
+  // Clean Y2K has its own two typefaces.
+  const clean = theme === "y2k_daisy";
+  const sans = `${root.getPropertyValue("--font-geist").trim() || "system-ui"}, sans-serif`;
+  const pixel = `${root.getPropertyValue("--font-pixelify").trim() || "Pixelify Sans"}, monospace`;
+  const serif = clean ? pixel : root.getPropertyValue("--serif").trim() || "serif";
+  const hand = clean ? sans : root.getPropertyValue("--hand").trim() || "cursive";
+  const mono = clean ? sans : root.getPropertyValue("--mono").trim() || "monospace";
   await Promise.all(
     [`italic 72px ${serif}`, `56px ${hand}`, `36px ${mono}`].map((f) => document.fonts.load(f).catch(() => [])),
   );
@@ -128,24 +130,27 @@ export async function drawNoteCard(canvas: HTMLCanvasElement, profile: Profile, 
   canvas.height = CARD_H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This browser cannot draw the card.");
-  const { serif, hand, mono } = await fonts();
   const { theme } = profile;
+  const { serif, hand, mono } = await fonts(theme);
   await background(ctx, theme);
 
-  const busy = theme === "y2k_daisy" || theme === "summer_clothesline";
+  const busy = theme === "summer_clothesline";
+  const clean = theme === "y2k_daisy";
   if (busy) sheetOfPaper(ctx, 130, 150, 820, 170, "#fbf7ea");
   ctx.textAlign = "center";
   ctx.fillStyle = theme === "tokyo_zine" ? "#c2521f" : "#3b2a20";
-  ctx.font = `italic 72px ${serif}`;
+  ctx.font = clean ? `600 60px ${serif}` : `italic 72px ${serif}`;
   ctx.fillText(fit(ctx, `a note for ${profile.display_name || profile.username}`, 760), CARD_W / 2, 262);
 
-  const paper = entry.paper_style === "ticket" ? "#edd69f" : entry.paper_style === "postcard" ? "#fdfaf0" : "#fdf8e6";
+  const paper = clean ? "#fff" : entry.paper_style === "ticket" ? "#edd69f" : entry.paper_style === "postcard" ? "#fdfaf0" : "#fdf8e6";
   ctx.save();
   ctx.translate(CARD_W / 2, 900);
   ctx.rotate((-2 * Math.PI) / 180);
   sheetOfPaper(ctx, -420, -480, 840, 960, paper);
-  ctx.fillStyle = "rgba(228,208,150,0.85)";
-  ctx.fillRect(-130, -510, 260, 66);
+  if (!clean) {
+    ctx.fillStyle = "rgba(228,208,150,0.85)";
+    ctx.fillRect(-130, -510, 260, 66);
+  }
   ctx.strokeStyle = "rgba(96,124,150,0.22)";
   ctx.lineWidth = 3;
   for (let y = -330; y < 400; y += 96) { ctx.beginPath(); ctx.moveTo(-380, y); ctx.lineTo(380, y); ctx.stroke(); }
@@ -195,7 +200,7 @@ export async function drawNoteCard(canvas: HTMLCanvasElement, profile: Profile, 
   ctx.fillText(fit(ctx, `from ${entry.author_name || "anon"}`, 700), 0, 420);
   ctx.restore();
 
-  const sticker = await load(uri(theme === "tokyo_zine" ? paperStar() : theme === "open_journal" ? waxSeal() : plumeria()));
+  const sticker = theme === "y2k_daisy" ? null : await load(uri(theme === "tokyo_zine" ? paperStar() : theme === "open_journal" ? waxSeal() : plumeria()));
   if (sticker) { shadow(ctx, true); ctx.drawImage(sticker, 820, 1300, 190, 190); shadow(ctx, false); }
 
   if (busy) sheetOfPaper(ctx, 130, 1560, 820, 230, "#fbf7ea");
@@ -213,7 +218,7 @@ export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile,
   canvas.height = CARD_H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This browser cannot draw the card.");
-  const { serif, hand, mono } = await fonts();
+  const { serif, hand, mono } = await fonts(profile.theme);
   await background(ctx, profile.theme);
   sheetOfPaper(ctx, 130, 420, 820, 1000, "#fbf8ef");
   ctx.textAlign = "center";
@@ -237,16 +242,17 @@ export async function drawWallPoster(canvas: HTMLCanvasElement, profile: Profile
   canvas.height = CARD_H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This browser cannot draw the card.");
-  const { serif, hand, mono } = await fonts();
+  const { serif, hand, mono } = await fonts(profile.theme);
   await background(ctx, profile.theme);
-  sheetOfPaper(ctx, 130, 110, 820, 200, "#fbf7ea");
+  const clean = profile.theme === "y2k_daisy";
+  sheetOfPaper(ctx, 130, 110, 820, 200, clean ? "#fff" : "#fbf7ea");
   ctx.textAlign = "center";
   ctx.fillStyle = "#3b2a20";
   ctx.font = `italic 80px ${serif}`;
   ctx.fillText("what they wrote", CARD_W / 2, 205);
   ctx.font = `36px ${mono}`;
   ctx.fillText(`mybside.in/${profile.username}`, CARD_W / 2, 272);
-  const papers = ["#fdf8e6", "#edd69f", "#f4e3da", "#e4ead6"];
+  const papers = clean ? ["#fff"] : ["#fdf8e6", "#edd69f", "#f4e3da", "#e4ead6"];
   entries.slice(0, 6).forEach((entry, i) => {
     const x = 90 + (i % 2) * 480;
     const y = 370 + Math.floor(i / 2) * 480;
@@ -268,19 +274,133 @@ export async function drawWallPoster(canvas: HTMLCanvasElement, profile: Profile
   });
 }
 
+/** A box with rounded corners, filled with one colour or a top-to-bottom blend. */
+function rounded(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, stops: string | [number, string][]) {
+  if (typeof stops === "string") ctx.fillStyle = stops;
+  else {
+    const blend = ctx.createLinearGradient(0, y, 0, y + h);
+    for (const [at, colour] of stops) blend.addColorStop(at, colour);
+    ctx.fillStyle = blend;
+  }
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+}
+
+const CHROME: [number, string][] = [[0, "#fdfeff"], [0.4, "#d8deea"], [0.52, "#a9b3c6"], [1, "#eef1f7"]];
+const GLOSS: [number, string][] = [[0, "#5b88ff"], [0.46, "#2a5cf0"], [0.52, "#1b47d1"], [1, "#1f52e6"]];
+
+function reelWheel(ctx: Ctx, x: number, y: number) {
+  const disc = (r: number, fill: string) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  disc(64, "#b9c2d4");
+  disc(54, "#eef1f7");
+  ctx.fillStyle = "#0b0d14";
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.arc(x, y, 54, (i * Math.PI) / 3, (i * Math.PI) / 3 + 0.4);
+    ctx.fill();
+  }
+  disc(26, "#eef1f7");
+}
+
+/** The share picture for Clean Y2K: the name, the cassette and one flash print. */
+async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel: string, sans: string) {
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#33407a";
+  ctx.font = `500 38px ${sans}`;
+  ctx.fillText(fit(ctx, `mybside.in/${profile.username}`, 880), CARD_W / 2, 150);
+  ctx.fillStyle = "#0b0d14";
+  ctx.font = `600 112px ${pixel}`;
+  ctx.fillText(fit(ctx, profile.display_name || profile.username, 900), CARD_W / 2, 285);
+  if (profile.status_text) {
+    ctx.fillStyle = "#3c4670";
+    ctx.font = `40px ${sans}`;
+    ctx.fillText(fit(ctx, profile.status_text, 880), CARD_W / 2, 355);
+  }
+
+  const song = profile.pinned_song;
+  if (song) {
+    shadow(ctx, true);
+    rounded(ctx, 90, 430, 900, 560, 48, CHROME);
+    shadow(ctx, false);
+    rounded(ctx, 128, 468, 824, 408, 28, GLOSS);
+    const art = song.art ? await load(song.art) : null;
+    if (art) {
+      rounded(ctx, 794, 504, 122, 122, 18, "#fff");
+      cover(ctx, art, 800, 510, 110, 110);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#fff";
+    ctx.font = `600 70px ${pixel}`;
+    ctx.fillText(fit(ctx, song.title, art ? 590 : 740), 170, 570);
+    ctx.font = `40px ${sans}`;
+    ctx.fillText(fit(ctx, song.artist, art ? 590 : 740), 170, 628);
+    rounded(ctx, 170, 672, 740, 176, 88, "#0b0d14");
+    rounded(ctx, 376, 730, 328, 60, 8, "#2b1f19");
+    reelWheel(ctx, 270, 760);
+    reelWheel(ctx, 810, 760);
+    ctx.fillStyle = "rgba(11,13,20,0.12)";
+    ctx.beginPath();
+    ctx.moveTo(330, 900);
+    ctx.lineTo(750, 900);
+    ctx.lineTo(780, 990);
+    ctx.lineTo(300, 990);
+    ctx.fill();
+    ctx.fillStyle = "#3b4256";
+    for (const x of [390, 470, 610, 690]) {
+      ctx.beginPath();
+      ctx.arc(x, 945, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const first = [...photos].sort((a, b) => a.position - b.position)[0];
+  const picture = first ? await load(first.image_url) : null;
+  if (first && picture) {
+    // With no song, the photo takes the cassette's room.
+    const w = song ? 560 : 820;
+    const h = song ? 430 : 880;
+    ctx.save();
+    ctx.translate(CARD_W / 2, song ? 1330 : 1000);
+    ctx.rotate((-3 * Math.PI) / 180);
+    sheetOfPaper(ctx, -w / 2 - 22, -h / 2 - 22, w + 44, h + 108, "#fff");
+    ctx.filter = profile.photo_filter === "bw" ? "grayscale(1) contrast(1.1)" : "brightness(1.08) contrast(1.14) saturate(1.1)";
+    cover(ctx, picture, -w / 2, -h / 2, w, h);
+    ctx.filter = "none";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#2b3150";
+    ctx.font = `34px ${sans}`;
+    ctx.fillText(fit(ctx, first.caption, w), 0, h / 2 + 56);
+    ctx.restore();
+  }
+
+  shadow(ctx, true);
+  rounded(ctx, 140, 1660, 800, 132, 66, GLOSS);
+  shadow(ctx, false);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fff";
+  ctx.font = `600 50px ${sans}`;
+  ctx.fillText("leave me a note", CARD_W / 2, 1744);
+}
+
 export async function drawStoryCard(canvas: HTMLCanvasElement, profile: Profile, photos: Photo[]) {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This browser cannot draw the card.");
 
-  const { serif, hand, mono } = await fonts();
   const { theme } = profile;
+  const { serif, hand, mono } = await fonts(theme);
   await background(ctx, theme);
-  const ink = theme === "y2k_daisy" ? "#fffdf2" : "#3b2a20";
+  if (theme === "y2k_daisy") return drawCleanStory(ctx, profile, photos, serif, mono);
+  const ink = "#3b2a20";
 
-  // Name, on its own paper label where the backdrop is busy.
-  if (theme === "y2k_daisy") sheetOfPaper(ctx, 190, 100, 700, 200, "#fbf7ea");
   ctx.textAlign = "center";
   ctx.fillStyle = theme === "tokyo_zine" ? "#c2521f" : "#3b2a20";
   ctx.font = `${theme === "tokyo_zine" ? 104 : 88}px ${serif}`;
@@ -364,9 +484,9 @@ export async function drawStoryCard(canvas: HTMLCanvasElement, profile: Profile,
     ctx.restore();
   }
 
-  if (theme === "y2k_daisy" || theme === "summer_clothesline") sheetOfPaper(ctx, 130, 1620, 820, 210, "#fbf7ea");
+  if (theme === "summer_clothesline") sheetOfPaper(ctx, 130, 1620, 820, 210, "#fbf7ea");
   ctx.textAlign = "center";
-  ctx.fillStyle = theme === "y2k_daisy" ? "#3b2a20" : theme === "summer_clothesline" ? "#3b2a20" : ink;
+  ctx.fillStyle = ink;
   ctx.font = `italic 64px ${serif}`;
   ctx.fillText("leave a note on my wall", CARD_W / 2, 1710);
   ctx.font = `38px ${mono}`;
