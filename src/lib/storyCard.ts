@@ -61,7 +61,7 @@ async function background(ctx: Ctx, theme: ThemeId) {
     await paint(cloud(), 40, 900, 360, 180);
     await paint(hills(), 0, CARD_H - 478, CARD_W, 478);
   } else if (theme === "y2k_daisy") {
-    ctx.fillStyle = "#e4edff";
+    ctx.fillStyle = "#fae6fb";
     ctx.fillRect(0, 0, CARD_W, CARD_H);
   } else if (theme === "tokyo_zine") {
     const dusk = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
@@ -287,39 +287,27 @@ function rounded(ctx: Ctx, x: number, y: number, w: number, h: number, r: number
   ctx.fill();
 }
 
-const CHROME: [number, string][] = [[0, "#fdfeff"], [0.4, "#d8deea"], [0.52, "#a9b3c6"], [1, "#eef1f7"]];
-const GLOSS: [number, string][] = [[0, "#5b88ff"], [0.46, "#2a5cf0"], [0.52, "#1b47d1"], [1, "#1f52e6"]];
+const CHROME: [number, string][] = [[0, "#fffdff"], [0.4, "#e2dbec"], [0.52, "#b7aec9"], [1, "#f3eff8"]];
+const GLOSS: [number, string][] = [[0, "#ff74b8"], [0.46, "#d92f86"], [0.52, "#b81a6c"], [1, "#c92478"]];
 
-function reelWheel(ctx: Ctx, x: number, y: number) {
-  const disc = (r: number, fill: string) => {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  disc(64, "#b9c2d4");
-  disc(54, "#eef1f7");
-  ctx.fillStyle = "#0b0d14";
-  for (let i = 0; i < 6; i++) {
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.arc(x, y, 54, (i * Math.PI) / 3, (i * Math.PI) / 3 + 0.4);
-    ctx.fill();
-  }
-  disc(26, "#eef1f7");
+function dot(ctx: Ctx, x: number, y: number, r: number, fill: string | CanvasGradient) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
 }
 
-/** The share picture for Clean Y2K: the name, the cassette and one flash print. */
+/** The share picture for Clean Y2K: the name, the CD player and one flash print. */
 async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel: string, sans: string) {
   ctx.textAlign = "center";
-  ctx.fillStyle = "#33407a";
+  ctx.fillStyle = "#5e3a78";
   ctx.font = `500 38px ${sans}`;
   ctx.fillText(fit(ctx, `mybside.in/${profile.username}`, 880), CARD_W / 2, 150);
-  ctx.fillStyle = "#0b0d14";
+  ctx.fillStyle = "#1e1030";
   ctx.font = `600 112px ${pixel}`;
   ctx.fillText(fit(ctx, profile.display_name || profile.username, 900), CARD_W / 2, 285);
   if (profile.status_text) {
-    ctx.fillStyle = "#3c4670";
+    ctx.fillStyle = "#5b4470";
     ctx.font = `40px ${sans}`;
     ctx.fillText(fit(ctx, profile.status_text, 880), CARD_W / 2, 355);
   }
@@ -327,43 +315,47 @@ async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel
   const song = profile.pinned_song;
   if (song) {
     shadow(ctx, true);
-    rounded(ctx, 90, 430, 900, 560, 48, CHROME);
+    rounded(ctx, 90, 430, 900, 560, 40, CHROME);
     shadow(ctx, false);
-    rounded(ctx, 128, 468, 824, 408, 28, GLOSS);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1e1030";
+    ctx.font = `600 40px ${pixel}`;
+    ctx.fillText("now playing", 140, 500);
+    ["#fff", "#b69cf0", "#e0368c"].forEach((colour, i) => dot(ctx, 850 + i * 48, 486, 15, colour));
+    const screen = ctx.createLinearGradient(115, 530, 965, 965);
+    screen.addColorStop(0, "#3b1560");
+    screen.addColorStop(0.55, "#7a2390");
+    screen.addColorStop(1, "#c02a80");
+    ctx.fillStyle = screen;
+    ctx.fillRect(115, 530, 850, 435);
+    // The CD.
+    const shine = typeof ctx.createConicGradient === "function" ? ctx.createConicGradient(0.35, 315, 748) : null;
+    const hues = ["#f4f1fa", "#ffc3e6", "#d9c6ff", "#c4f0ee", "#f6f3c9", "#f4f1fa", "#c9bfe0", "#ffc3e6", "#d9c6ff", "#f4f1fa"];
+    hues.forEach((colour, i) => shine?.addColorStop(i / (hues.length - 1), colour));
+    dot(ctx, 315, 748, 160, shine ?? "#d9c6ff");
+    dot(ctx, 315, 748, 62, "rgba(255,255,255,0.7)");
     const art = song.art ? await load(song.art) : null;
     if (art) {
-      rounded(ctx, 794, 504, 122, 122, 18, "#fff");
-      cover(ctx, art, 800, 510, 110, 110);
-    }
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#fff";
-    ctx.font = `600 70px ${pixel}`;
-    ctx.fillText(fit(ctx, song.title, art ? 590 : 740), 170, 570);
-    ctx.font = `40px ${sans}`;
-    ctx.fillText(fit(ctx, song.artist, art ? 590 : 740), 170, 628);
-    rounded(ctx, 170, 672, 740, 176, 88, "#0b0d14");
-    rounded(ctx, 376, 730, 328, 60, 8, "#2b1f19");
-    reelWheel(ctx, 270, 760);
-    reelWheel(ctx, 810, 760);
-    ctx.fillStyle = "rgba(11,13,20,0.12)";
-    ctx.beginPath();
-    ctx.moveTo(330, 900);
-    ctx.lineTo(750, 900);
-    ctx.lineTo(780, 990);
-    ctx.lineTo(300, 990);
-    ctx.fill();
-    ctx.fillStyle = "#3b4256";
-    for (const x of [390, 470, 610, 690]) {
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(x, 945, 13, 0, Math.PI * 2);
-      ctx.fill();
-    }
+      ctx.arc(315, 748, 54, 0, Math.PI * 2);
+      ctx.clip();
+      cover(ctx, art, 261, 694, 108, 108);
+      ctx.restore();
+    } else dot(ctx, 315, 748, 40, "#3b1560");
+    ctx.fillStyle = "#fff";
+    ctx.font = `600 66px ${pixel}`;
+    ctx.fillText(fit(ctx, song.title, 420), 515, 735);
+    ctx.fillStyle = "#fbe8ff";
+    ctx.font = `38px ${sans}`;
+    ctx.fillText(fit(ctx, song.artist, 420), 515, 800);
+    ctx.textAlign = "center";
   }
 
   const first = [...photos].sort((a, b) => a.position - b.position)[0];
   const picture = first ? await load(first.image_url) : null;
   if (first && picture) {
-    // With no song, the photo takes the cassette's room.
+    // With no song, the photo takes the player's room.
     const w = song ? 560 : 820;
     const h = song ? 430 : 880;
     ctx.save();
@@ -374,7 +366,7 @@ async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel
     cover(ctx, picture, -w / 2, -h / 2, w, h);
     ctx.filter = "none";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#2b3150";
+    ctx.fillStyle = "#38224c";
     ctx.font = `34px ${sans}`;
     ctx.fillText(fit(ctx, first.caption, w), 0, h / 2 + 56);
     ctx.restore();
