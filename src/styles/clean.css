@@ -89,6 +89,7 @@ body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
 .p-y2k_daisy .song-stack { width: 100%; gap: 12px; }
 .p-y2k_daisy .song-stack > .song { width: 100%; }
 .p-y2k_daisy .player { border-radius: 14px; box-shadow: var(--clean-shadow); }
+.p-y2k_daisy .song-out { min-height: 36px; display: inline-flex; align-items: center; }
 .p-y2k_daisy .player.youtube { border: 4px solid #122a52; background: #122a52; }
 
 /* Every photo, on the screen of a silver flip phone. */

@@ -106,6 +106,8 @@ export function SongCard({ song }: { song: PinnedSong }) {
           : <iframe className="player youtube" src={link.embed.replace(/[?&]autoplay=1$/, "")} title={`${song.title} on YouTube`} loading="lazy"
               allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
       )}
+      {/* Some official videos refuse to play on other sites, so there is always a way out. */}
+      {onPage && link?.source === "youtube" && <a className="song-where song-out" href={href} target="_blank" rel="noopener noreferrer">Open in YouTube</a>}
       {!onPage && canEmbed && link?.embed && (
         embed
           ? <iframe className={`player ${link.source}`} src={link.embed} title={`${song.title} player`} allow="autoplay; encrypted-media" />
