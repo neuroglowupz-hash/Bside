@@ -345,7 +345,8 @@
 .publish-bar .form-note { min-height: 0; padding-bottom: 4px; }
 .publish-row { display: flex; gap: 8px; }
 .publish-row .primary { flex: 1; }
-.full-preview { min-height: 100dvh; min-width: 0; grid-column: 1 / -1; }
+.full-preview { min-height: 100dvh; min-width: 0; grid-column: 1 / -1; background: #d9ddc3; }
+.maker:has(> .full-preview) { display: block; max-width: none; padding: 0; }
 .back-to-edit { position: fixed; z-index: 85; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0; }
 .full-preview .profile { text-align: left; padding-bottom: 90px; }
 

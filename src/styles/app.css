@@ -159,6 +159,7 @@
 .maker .demo-note, .maker .inbox-note, .maker .lock-teaser, .account-card .warn { background: #fff3c9; box-shadow: none; rotate: none; border-radius: 8px; }
 .maker .recap div { box-shadow: none; background: #e9eefc; border-radius: 8px; }
 .maker .publish-bar { background: #fff; box-shadow: 0 -6px 16px -8px rgba(15, 22, 70, 0.3); }
+.maker-edit .danger .stamp-button { background: #a3261f; }
 .account .box { border-color: #c7d0ee; }
 .account .form-note { color: #a3261f; }
 
