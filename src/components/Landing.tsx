@@ -18,6 +18,9 @@ const PARTS = [
 
 export function Landing() {
   const [theme, setTheme] = useState<ThemeId>("open_journal");
+  // The sample shows without stickers, so the front page stays calm.
+  const sample = sampleBundle(theme);
+  const plain = { ...sample, profile: { ...sample.profile, stickers: [] } };
   return (
     <main className="land">
       <section className="land-window">
@@ -61,7 +64,7 @@ export function Landing() {
         </div>
         <div className="land-phone">
           <Sheet key={theme} theme={theme} className="embedded">
-            <ProfileView bundle={sampleBundle(theme)} />
+            <ProfileView bundle={plain} />
           </Sheet>
         </div>
       </section>

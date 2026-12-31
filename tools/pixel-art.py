@@ -129,7 +129,7 @@ def hero(w, h, name, wide):
         px[x, y] = (PALE if rnd.random() < 0.7 else WHITE) + (255,)
     if wide:
         cloud(img, 38, 150, 21, 1); cloud(img, 432, 128, 24, 5); cloud(img, 118, 196, 17, 9)
-        cloud(img, 372, 196, 18, 3); cloud(img, 240, 214, 13, 11); cloud(img, 318, 112, 7, 4)
+        cloud(img, 372, 196, 18, 3); cloud(img, 240, 214, 13, 11); cloud(img, 46, 92, 7, 4)
     else:
         cloud(img, 10, 190, 17, 1); cloud(img, 188, 166, 19, 5); cloud(img, 96, 232, 13, 9); cloud(img, 52, 150, 6, 4)
     city(img, horizon, 21, (96, 130, 214), PALE, 14, 40 if wide else 46, 0.12)

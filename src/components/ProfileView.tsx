@@ -130,7 +130,7 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
         </p>
       )}
       {/* On a phone these two wrappers disappear and "order" keeps each theme's own running order. */}
-      <div className="side">
+      <div className="col">
         {theme === "open_journal" && (
           <div className="ticket-to cut" aria-hidden="true">
             <div><span>Ticket to anywhere</span><small>no. 0214</small></div>
@@ -159,7 +159,7 @@ export function ProfileView({ bundle, keep = true }: { bundle: ProfileBundle; ke
         {ORDER[theme].filter((part) => LEFT.includes(part)).map(place)}
       </div>
 
-      <div className="side">
+      <div className="col">
         {ORDER[theme].filter((part) => !LEFT.includes(part)).map(place)}
         <div className="page-end">
           <VisitorCounter profile={profile} start={bundle.counts} keep={keep} />

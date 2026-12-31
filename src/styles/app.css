@@ -135,7 +135,7 @@
 }
 .maker { background: #e9eefc; }
 .maker .dock { background: #fff; box-shadow: 0 6px 14px -10px rgba(15, 22, 70, 0.45); }
-.maker .dock-bar .wordmark { font: 600 22px/1 var(--pixel); }
+.maker .dock-bar .wordmark { font: 600 22px/1 var(--pixel); align-self: flex-start; }
 .maker .quiet-link { color: var(--ink-soft); }
 .maker .mini { background: #d9ddc3; }
 .mini-tag { font-family: var(--sans); background: var(--px-ink); color: #fff; }
@@ -183,7 +183,7 @@
 }
 
 /* ───────── Wide screens: someone's page, as a two-page spread ───────── */
-.side { display: contents; }
+.profile > .col { display: contents; }
 .slot-part { min-width: 0; }
 .slot-part:empty { display: none; }
 .page-end { order: 100; display: flex; flex-direction: column; gap: 30px; }
@@ -191,6 +191,9 @@
   .stage > .sheet { max-width: 1040px; }
   .stage .profile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; row-gap: 30px; align-items: start; }
   .stage .profile > .masthead, .stage .profile > .journal-date { grid-column: 1 / -1; }
-  .stage .profile > .side { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+  .stage .profile > .col { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
   .stage .edit-tab + .profile { padding-inline: 8px; }
 }
+
+/* The paper grain belongs to people's pages; the app's own screens stay clean. */
+body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .grain, body:has(.maker) .grain { display: none; }
