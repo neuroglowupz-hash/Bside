@@ -149,6 +149,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
       <footer className="made">
         {theme === "tokyo_zine" && <Art svg={barcode()} className="barcode" />}
         <a href="/">made on mybside.in · claim your page →</a>
+        <p className="privacy-line">Visits note the device, browser, country and referring site. No IP address or name is saved.</p>
       </footer>
     </div>
   );

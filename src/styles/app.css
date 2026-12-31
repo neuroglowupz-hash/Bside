@@ -97,6 +97,7 @@ body:has(.land) { background: var(--px-ink); }
 .land-end > p { padding: 10px 0 18px; color: var(--px-muted); }
 .land-end .land-claim .claim-note { text-shadow: none; }
 .land-end > .land-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 28px; padding: 18px 0 0; }
+.privacy-line { max-width: 34ch; margin: 6px auto 0; text-align: center; font-size: 11.5px; line-height: 1.5; opacity: 0.8; text-wrap: balance; }
 .land-links a { display: inline-block; min-height: 44px; padding: 10px 0; font-weight: 600; font-size: 14px; color: var(--px-pale); text-underline-offset: 4px; }
 .land-end img { width: min(760px, 135%); max-width: none; height: auto; margin: 24px 0 0; position: relative; left: 50%; translate: -50% 0; image-rendering: pixelated; }
 
@@ -335,3 +336,20 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
 .ready { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .ready button { gap: 5px; padding: 0 4px; font-size: 13px; }
 .ready b { flex: none; width: 20px; height: 20px; }
+
+/* ───────── Admin: numbers, people and visits ───────── */
+.studio.admin .editor { max-width: 760px; margin: 0 auto; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-tabs button { min-height: 40px; padding: 6px 16px; border-radius: 20px; border: 1px solid #b4cbe6; background: #fff; color: #17305c; font-weight: 600; }
+.admin-tabs button[aria-pressed="true"] { background: #1c55b8; border-color: #1c55b8; color: #fff; }
+.admin-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.admin-totals div { padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(28, 85, 184, 0.14); color: #17305c; font-size: 12.5px; }
+.admin-totals strong { display: block; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.admin-bars { display: flex; flex-direction: column; gap: 6px; }
+.admin-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+.admin-bars b { font-variant-numeric: tabular-nums; }
+.admin-bars i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #1c55b8; }
+.admin-list { display: flex; flex-direction: column; gap: 12px; }
+.admin-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #fff; color: #17305c; box-shadow: 0 3px 10px rgba(28, 85, 184, 0.12); }
+.admin-list li span { color: #4b628d; font-size: 12.5px; }
+.admin-list li button { align-self: flex-start; min-height: 34px; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; color: #1c55b8; }

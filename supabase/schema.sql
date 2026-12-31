@@ -903,3 +903,91 @@ end;
 $$;
 revoke all on function public.tap_link(uuid, text) from public;
 grant execute on function public.tap_link(uuid, text) to anon, authenticated;
+
+-- ═════════ Visit details and the admin's list of people ═════════
+
+-- One row per device per page per day: what kind of device, never an IP address, a place or a name.
+create table if not exists public.visits (
+  id         bigint generated always as identity primary key,
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  at         timestamptz not null default now(),
+  device     text not null default '' check (char_length(device) <= 60),
+  browser    text not null default '' check (char_length(browser) <= 40),
+  country    text not null default '' check (country ~ '^[A-Z]{0,2}$'),
+  referrer   text not null default '' check (char_length(referrer) <= 80)
+);
+create index if not exists visits_at on public.visits (at desc);
+create index if not exists visits_page on public.visits (profile_id, at desc);
+-- No policies: nobody reads or writes this from the browser except through the functions below.
+alter table public.visits enable row level security;
+revoke all on public.visits from anon, authenticated;
+
+-- The country is read from the request on the server, so the page never sends a location.
+create or replace function public.log_visit(page uuid, device text, browser text, referrer text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  headers json;
+  land text;
+  source text;
+begin
+  -- The owner's own visits are not noted.
+  if not public.page_live(page) or auth.uid() = page then return; end if;
+  -- At most 60 a minute on one page, so a script cannot fill the table quickly.
+  if (select count(*) from visits v where v.profile_id = page and v.at > now() - interval '1 minute') >= 60 then return; end if;
+  headers := coalesce(nullif(current_setting('request.headers', true), '')::json, '{}'::json);
+  land := upper(coalesce(headers->>'cf-ipcountry', ''));
+  if land !~ '^[A-Z]{2}$' or land = 'XX' then land := ''; end if;
+  source := lower(left(coalesce(referrer, ''), 80));
+  if source !~ '^[a-z0-9.-]*$' then source := ''; end if;
+  insert into visits (profile_id, device, browser, country, referrer)
+  values (page, left(coalesce(device, ''), 60), left(coalesce(browser, ''), 40), land, source);
+end;
+$$;
+
+create or replace function public.admin_people()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Admins only.';
+  end if;
+  return jsonb_build_object(
+    'totals', jsonb_build_object(
+      'accounts', (select count(*) from auth.users where is_anonymous is false),
+      'pages', (select count(*) from profiles),
+      'visits', (select coalesce(sum(c.visits), 0) from page_counts c),
+      'day', (select count(*) from visits where at > now() - interval '24 hours'),
+      'week', (select count(*) from visits where at > now() - interval '7 days'),
+      'taps', (select coalesce(sum(l.taps), 0) from link_taps l)
+    ),
+    'people', coalesce((
+      select jsonb_agg(x order by x.joined desc) from (
+        select u.id, coalesce(u.email, '') as email, u.created_at as joined, u.last_sign_in_at as seen,
+               p.username, coalesce(p.display_name, '') as name, p.last_active_at as active,
+               coalesce(p.suspended, false) as suspended, coalesce(p.verified, false) as verified,
+               coalesce(c.visits, 0) as visits, coalesce(c.planes, 0) as planes,
+               (select coalesce(sum(l.taps), 0) from link_taps l where l.profile_id = p.id) as taps,
+               (select count(*) from wall_entries w where w.profile_id = p.id) as notes,
+               (select count(*) from scrapbook_photos s where s.profile_id = p.id) as photos,
+               coalesce(jsonb_array_length(p.links), 0) as links
+          from auth.users u
+          left join profiles p on p.id = u.id
+          left join page_counts c on c.profile_id = p.id
+         where p.id is not null or u.is_anonymous is false
+         order by u.created_at desc limit 1000
+      ) x), '[]'::jsonb),
+    'visits', coalesce((
+      select jsonb_agg(x order by x.at desc) from (
+        select v.at, p.username, v.device, v.browser, v.country, v.referrer
+          from visits v join profiles p on p.id = v.profile_id order by v.at desc limit 500
+      ) x), '[]'::jsonb),
+    'devices', coalesce((select jsonb_agg(x) from (select device as name, count(*) as n from visits group by device order by count(*) desc limit 8) x), '[]'::jsonb),
+    'browsers', coalesce((select jsonb_agg(x) from (select browser as name, count(*) as n from visits group by browser order by count(*) desc limit 8) x), '[]'::jsonb),
+    'countries', coalesce((select jsonb_agg(x) from (select country as name, count(*) as n from visits group by country order by count(*) desc limit 8) x), '[]'::jsonb),
+    'referrers', coalesce((select jsonb_agg(x) from (select referrer as name, count(*) as n from visits group by referrer order by count(*) desc limit 8) x), '[]'::jsonb)
+  );
+end;
+$$;
+
+revoke all on function public.log_visit(uuid, text, text, text), public.admin_people() from public, anon, authenticated;
+grant execute on function public.log_visit(uuid, text, text, text) to anon, authenticated;
+grant execute on function public.admin_people() to authenticated;

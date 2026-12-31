@@ -167,6 +167,7 @@ export function Landing() {
           <a href="/signup">Sign up with email</a>
           <a href="/login">Log in</a>
         </p>
+        <p className="privacy-line">Visits to a page note the device, browser, country and referring site. No IP address or name is saved.</p>
         <img src="/art/light-globe.png" alt="" loading="lazy" />
       </section>
 

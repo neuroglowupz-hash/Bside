@@ -13,6 +13,72 @@ export interface Overview {
   reserved: string[];
 }
 
+export interface Person {
+  id: string;
+  email: string;
+  joined: string;
+  seen: string | null;
+  username: string | null;
+  name: string;
+  active: string | null;
+  suspended: boolean;
+  verified: boolean;
+  visits: number;
+  planes: number;
+  taps: number;
+  notes: number;
+  photos: number;
+  links: number;
+}
+
+export interface Visit {
+  at: string;
+  username: string;
+  device: string;
+  browser: string;
+  country: string;
+  referrer: string;
+}
+
+export interface Tally {
+  name: string;
+  n: number;
+}
+
+export interface People {
+  totals: { accounts: number; pages: number; visits: number; day: number; week: number; taps: number };
+  people: Person[];
+  visits: Visit[];
+  devices: Tally[];
+  browsers: Tally[];
+  countries: Tally[];
+  referrers: Tally[];
+}
+
+/** Demo mode has no other people to show. */
+function demoPeople(): People {
+  const pages = readPublished() ? 1 : 0;
+  return { totals: { accounts: 0, pages, visits: 0, day: 0, week: 0, taps: 0 }, people: [], visits: [], devices: [], browsers: [], countries: [], referrers: [] };
+}
+
+/** Null means this account is not an admin. */
+export async function adminPeople(): Promise<People | null> {
+  if (!isLive) return demoPeople();
+  const { data, error } = await supabase().rpc("admin_people");
+  return error ? null : (data as People);
+}
+
+/** The email this browser is logged in with, if any. */
+export async function signedInAs(): Promise<string> {
+  if (!isLive) return "";
+  const { data } = await supabase().auth.getSession();
+  return data.session?.user.email ?? "";
+}
+
+export async function adminSignOut() {
+  if (isLive) await supabase().auth.signOut();
+}
+
 export type AdminAction =
   | "reserve" | "unreserve" | "remove_note" | "keep_note" | "remove_photo" | "keep_photo"
   | "suspend" | "unsuspend" | "dismiss" | "approve" | "reject" | "unverify" | "take_name";

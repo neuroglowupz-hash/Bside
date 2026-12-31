@@ -5,6 +5,7 @@
 import { clearDemoInbox, clearDraft, isLocal } from "./data";
 import { getItem, removeItem, setItem } from "./device";
 import { isLive, supabase } from "./supabase";
+import { visitDetails } from "./visit";
 import type { Counts, Profile, ProfileBundle, Quiz, QuizScore, WallEntry } from "./types";
 
 const readJson = <T,>(key: string, fallback: T): T => {
@@ -43,6 +44,10 @@ export async function bump(profile: Profile, what: "visit" | "plane"): Promise<C
   }
   const db = supabase();
   if (!counted) await db.rpc("bump_count", { page: profile.id, what });
+  // The details for the site's admin. Nothing waits for them, and a failure changes nothing.
+  if (!counted && what === "visit") {
+    visitDetails().then((d) => db.rpc("log_visit", { page: profile.id, ...d })).then(() => {}, () => {});
+  }
   const { data } = await db.from("page_counts").select("visits,planes").eq("profile_id", profile.id).maybeSingle();
   return (data ?? { visits: 0, planes: 0 }) as Counts;
 }

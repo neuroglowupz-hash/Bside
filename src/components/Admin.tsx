@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { AccountForm } from "./AccountForm";
-import { adminAct, adminOverview, type AdminAction, type Overview } from "@/lib/admin";
+import { AdminPeople } from "./AdminPeople";
+import { adminAct, adminOverview, adminPeople, adminSignOut, signedInAs, type AdminAction, type Overview, type People } from "@/lib/admin";
 import { ready } from "@/lib/device";
 import { isLive } from "@/lib/supabase";
 import { cleanUsername } from "@/lib/username";
@@ -16,13 +17,28 @@ function Block({ title, empty, children }: { title: string; empty: boolean; chil
   );
 }
 
+type Tab = "overview" | "people" | "visits" | "reports";
+const TABS: [Tab, string][] = [["overview", "Overview"], ["people", "People"], ["visits", "Visitors"], ["reports", "Reports"]];
+
 export function Admin() {
   const [data, setData] = useState<Overview | null | undefined>(undefined);
   const [name, setName] = useState("");
   const [sure, setSure] = useState("");
   const [message, setMessage] = useState("");
 
-  const load = () => ready().then(adminOverview).then(setData).catch(() => setData(null));
+  const [people, setPeople] = useState<People | null>(null);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [account, setAccount] = useState("");
+
+  const load = () =>
+    ready()
+      .then(async () => {
+        const [overview, everyone, email] = await Promise.all([adminOverview(), adminPeople(), signedInAs()]);
+        setPeople(everyone);
+        setAccount(email);
+        setData(overview);
+      })
+      .catch(() => setData(null));
   useEffect(() => {
     load();
   }, []);
@@ -54,7 +70,14 @@ export function Admin() {
       <main className="studio-plain">
         <div>
           <p className="loading">This page is for the site admin.</p>
-          <AccountForm mode="login" demo={!isLive} onDone={load} />
+          {account ? (
+            <>
+              <p className="hint">You are logged in as {account}, which is not an admin account.</p>
+              <button type="button" className="paper-button" onClick={() => adminSignOut().then(() => { setAccount(""); load(); })}>Log out</button>
+            </>
+          ) : (
+            <AccountForm mode="login" demo={!isLive} onDone={load} />
+          )}
         </div>
       </main>
     );
@@ -64,8 +87,19 @@ export function Admin() {
     <main className="studio admin">
       <div className="editor">
         <h1>Admin</h1>
-        <p className="hint">{data.pages} {data.pages === 1 ? "page" : "pages"}.{!isLive && " Demo: on the live site only you can open this."}</p>
+        {!isLive && <p className="hint">Demo: on the live site only you can open this.</p>}
+        <div className="admin-tabs" role="group" aria-label="Part of the admin page">
+          {TABS.map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+          ))}
+          <button type="button" onClick={() => load()}>Refresh</button>
+        </div>
         <p className="form-note" role="status">{message}</p>
+
+        {tab !== "reports" && (people ? <AdminPeople tab={tab} data={people} /> : <p className="hint">The list did not load. Try Refresh.</p>)}
+
+        {tab === "reports" && (
+        <>
 
         <Block title="Badge requests" empty={!data.requests.length}>
           <ul className="moderate">
@@ -150,6 +184,8 @@ export function Admin() {
             ))}
           </ul>
         </Block>
+        </>
+        )}
       </div>
     </main>
   );
