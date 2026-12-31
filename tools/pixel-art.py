@@ -135,7 +135,7 @@ def hero(w, h, name, wide):
     city(img, horizon, 21, (96, 130, 214), PALE, 14, 40 if wide else 46, 0.12)
     city(img, horizon + 14, 8, (43, 62, 150), (255, 232, 168), 8, 30, 0.16)
     # the roof we are standing on
-    floor = h - (26 if wide else 40)
+    floor = h - (26 if wide else 54)
     rect(img, 0, floor - 6, w, h - floor + 6, PANEL)
     rect(img, 0, floor - 6, w, 2, (74, 88, 150))
     rnd = random.Random(3)
@@ -151,7 +151,7 @@ def hero(w, h, name, wide):
     else:
         cassette(img, w - 58, floor - 34)
         rect(img, 8, floor - 64, 1, 58, INK); lights(img, 8, 96, floor - 62, 12)
-        kite(img, 168, 128, 7)
+        kite(img, 132, 180, 7)
     img.convert("RGB").save(f"public/art/{name}.png", optimize=True)
 
 def clouds_strip():

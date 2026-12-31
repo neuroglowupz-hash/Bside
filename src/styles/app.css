@@ -179,7 +179,7 @@
   .maker .sheetbody { grid-column: 2; grid-row: 1; gap: 14px; padding: 24px; }
   .maker .publish-bar { grid-column: 2; grid-row: 2; padding: 10px 24px 16px; }
   .preview.side { position: sticky; top: 0; align-self: start; height: 100dvh; padding: 24px; background: var(--px-ink) url("/art/roof-wide.png") center bottom / cover; image-rendering: pixelated; }
-  .preview.side .preview-frame { border: 7px solid var(--px-ink); border-radius: 30px; image-rendering: auto; }
+  .preview.side .preview-frame { background: #d9ddc3; border: 7px solid var(--px-ink); border-radius: 30px; image-rendering: auto; }
 }
 
 /* ───────── Wide screens: someone's page, as a two-page spread ───────── */
