@@ -88,8 +88,8 @@ export function Landing() {
     <main className="land">
       <section className="land-window">
         <picture className="land-scene">
-          <source media="(max-width: 699px)" srcSet="/art/dusk-roof-tall.png" />
-          <img src="/art/dusk-roof-wide.png" alt="" />
+          <source media="(max-width: 699px)" srcSet="/art/light-roof-tall.png" />
+          <img src="/art/light-roof-wide.png" alt="" />
         </picture>
         <nav className="land-nav">
           <a className="brand" href="/"><PixelIcon name="logo" />bside</a>
@@ -167,7 +167,7 @@ export function Landing() {
           <a href="/signup">Sign up with email</a>
           <a href="/login">Log in</a>
         </p>
-        <img src="/art/dusk-globe.png" alt="" loading="lazy" />
+        <img src="/art/light-globe.png" alt="" loading="lazy" />
       </section>
 
       {away && !open && (

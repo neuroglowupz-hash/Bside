@@ -61,7 +61,7 @@ async function background(ctx: Ctx, theme: ThemeId) {
     await paint(cloud(), 40, 900, 360, 180);
     await paint(hills(), 0, CARD_H - 478, CARD_W, 478);
   } else if (theme === "y2k_daisy") {
-    ctx.fillStyle = "#fae6fb";
+    ctx.fillStyle = "#e6f3ff";
     ctx.fillRect(0, 0, CARD_W, CARD_H);
   } else if (theme === "tokyo_zine") {
     const dusk = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
@@ -287,8 +287,8 @@ function rounded(ctx: Ctx, x: number, y: number, w: number, h: number, r: number
   ctx.fill();
 }
 
-const CHROME: [number, string][] = [[0, "#fffdff"], [0.4, "#e2dbec"], [0.52, "#b7aec9"], [1, "#f3eff8"]];
-const GLOSS: [number, string][] = [[0, "#ff74b8"], [0.46, "#d92f86"], [0.52, "#b81a6c"], [1, "#c92478"]];
+const CHROME: [number, string][] = [[0, "#fdfeff"], [0.4, "#d8e3f1"], [0.52, "#a9bcd8"], [1, "#eef4fb"]];
+const GLOSS: [number, string][] = [[0, "#6db8ff"], [0.46, "#2f86dd"], [0.52, "#1b63c4"], [1, "#2173d0"]];
 
 function dot(ctx: Ctx, x: number, y: number, r: number, fill: string | CanvasGradient) {
   ctx.fillStyle = fill;
@@ -300,14 +300,14 @@ function dot(ctx: Ctx, x: number, y: number, r: number, fill: string | CanvasGra
 /** The share picture for Clean Y2K: the name, the CD player and one flash print. */
 async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel: string, sans: string) {
   ctx.textAlign = "center";
-  ctx.fillStyle = "#5e3a78";
+  ctx.fillStyle = "#33507e";
   ctx.font = `500 38px ${sans}`;
   ctx.fillText(fit(ctx, `mybside.in/${profile.username}`, 880), CARD_W / 2, 150);
-  ctx.fillStyle = "#1e1030";
+  ctx.fillStyle = "#0d1c38";
   ctx.font = `600 112px ${pixel}`;
   ctx.fillText(fit(ctx, profile.display_name || profile.username, 900), CARD_W / 2, 285);
   if (profile.status_text) {
-    ctx.fillStyle = "#5b4470";
+    ctx.fillStyle = "#3c5578";
     ctx.font = `40px ${sans}`;
     ctx.fillText(fit(ctx, profile.status_text, 880), CARD_W / 2, 355);
   }
@@ -318,21 +318,21 @@ async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel
     rounded(ctx, 90, 430, 900, 560, 40, CHROME);
     shadow(ctx, false);
     ctx.textAlign = "left";
-    ctx.fillStyle = "#1e1030";
+    ctx.fillStyle = "#0d1c38";
     ctx.font = `600 40px ${pixel}`;
     ctx.fillText("now playing", 140, 500);
-    ["#fff", "#b69cf0", "#e0368c"].forEach((colour, i) => dot(ctx, 850 + i * 48, 486, 15, colour));
+    ["#fff", "#8fc4f4", "#2f86dd"].forEach((colour, i) => dot(ctx, 850 + i * 48, 486, 15, colour));
     const screen = ctx.createLinearGradient(115, 530, 965, 965);
-    screen.addColorStop(0, "#3b1560");
-    screen.addColorStop(0.55, "#7a2390");
-    screen.addColorStop(1, "#c02a80");
+    screen.addColorStop(0, "#143a78");
+    screen.addColorStop(0.55, "#1d5cb4");
+    screen.addColorStop(1, "#2a7ed0");
     ctx.fillStyle = screen;
     ctx.fillRect(115, 530, 850, 435);
     // The CD.
     const shine = typeof ctx.createConicGradient === "function" ? ctx.createConicGradient(0.35, 315, 748) : null;
-    const hues = ["#f4f1fa", "#ffc3e6", "#d9c6ff", "#c4f0ee", "#f6f3c9", "#f4f1fa", "#c9bfe0", "#ffc3e6", "#d9c6ff", "#f4f1fa"];
+    const hues = ["#f1f6fc", "#bfe0ff", "#cfd8ff", "#c4f0ee", "#f1f6cf", "#f1f6fc", "#bccbe6", "#bfe0ff", "#cfd8ff", "#f1f6fc"];
     hues.forEach((colour, i) => shine?.addColorStop(i / (hues.length - 1), colour));
-    dot(ctx, 315, 748, 160, shine ?? "#d9c6ff");
+    dot(ctx, 315, 748, 160, shine ?? "#cfd8ff");
     dot(ctx, 315, 748, 62, "rgba(255,255,255,0.7)");
     const art = song.art ? await load(song.art) : null;
     if (art) {
@@ -342,11 +342,11 @@ async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel
       ctx.clip();
       cover(ctx, art, 261, 694, 108, 108);
       ctx.restore();
-    } else dot(ctx, 315, 748, 40, "#3b1560");
+    } else dot(ctx, 315, 748, 40, "#143a78");
     ctx.fillStyle = "#fff";
     ctx.font = `600 66px ${pixel}`;
     ctx.fillText(fit(ctx, song.title, 420), 515, 735);
-    ctx.fillStyle = "#fbe8ff";
+    ctx.fillStyle = "#e6f3ff";
     ctx.font = `38px ${sans}`;
     ctx.fillText(fit(ctx, song.artist, 420), 515, 800);
     ctx.textAlign = "center";
@@ -366,7 +366,7 @@ async function drawCleanStory(ctx: Ctx, profile: Profile, photos: Photo[], pixel
     cover(ctx, picture, -w / 2, -h / 2, w, h);
     ctx.filter = "none";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#38224c";
+    ctx.fillStyle = "#1d3054";
     ctx.font = `34px ${sans}`;
     ctx.fillText(fit(ctx, first.caption, w), 0, h / 2 + 56);
     ctx.restore();

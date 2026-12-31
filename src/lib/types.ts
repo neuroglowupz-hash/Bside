@@ -182,7 +182,7 @@ export interface ProfileBundle {
 }
 
 export const THEMES: { id: ThemeId; name: string; swatch: string }[] = [
-  { id: "y2k_daisy", name: "Clean Y2K", swatch: "linear-gradient(135deg,#f9d7ef 0%,#c9b6ff 50%,#c01a70 50%)" },
+  { id: "y2k_daisy", name: "Clean Y2K", swatch: "linear-gradient(135deg,#eaf6ff 0%,#a9d4ff 50%,#1b63c4 50%)" },
   { id: "open_journal", name: "Open Journal", swatch: "linear-gradient(135deg,#f6f1e3 55%,#6b7a3a 55%)" },
   { id: "summer_clothesline", name: "Summer Clothesline", swatch: "linear-gradient(180deg,#8cc4ec 55%,#7fa94a 55%)" },
   { id: "tokyo_zine", name: "2007 Tokyo Zine", swatch: "linear-gradient(160deg,#f6efdd 50%,#d9632b 50%)" },
