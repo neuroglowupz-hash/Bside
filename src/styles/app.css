@@ -495,3 +495,9 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
 /* No paper grain on the quiz screens. */
 body:has(.mk) .grain { display: none; }
 .mk .field { color: #0f1a30; }
+/* Nothing competes with a quiz that is being played. */
+.sheet:has(.quiz-first [data-playing]) .clean-actions { display: none; }
+/* Small text buttons big enough for a thumb, and taps that show on Android. */
+.quiz-back, .mk-tools button, .mk-next button, .maker .quiz-edit-tools button { min-height: 44px; font-size: 14px; }
+.sec-head, .view-tabs button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.sec-head:active, .view-tabs button:active { background: #eaf4ff; }
