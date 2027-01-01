@@ -265,7 +265,8 @@ body:has(.land) { background: #e3f2ff; }
 /* ───────── Editor: Edit and Preview side by side, and one open section at a time ───────── */
 .maker-loading { background: #e8f1fd; color: #0f1a30; }
 .maker-loading .loading { font: 600 20px var(--pixel); }
-.maker .dock-bar .wordmark { display: inline-flex; align-items: center; gap: 6px; align-self: center; }
+.maker .dock-bar .wordmark { display: inline-flex; flex: none; align-items: center; gap: 6px; align-self: center; }
+.maker .dock-bar .wordmark svg { width: 24px; height: 24px; }
 .maker .dock-link { font-weight: 600; }
 .view-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
 .view-tabs button { min-height: 48px; font: 600 18px var(--pixel); color: var(--ink-soft); }
