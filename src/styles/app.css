@@ -189,7 +189,7 @@ body:has(.land) { background: #e3f2ff; }
 }
 
 /* ───────── The editor and account forms in the same look ───────── */
-.account-card, .maker .sheetbody, .maker .publish-bar, .maker .dock, .full-preview > .back-to-edit, .studio.admin {
+.account-card, .maker .sheetbody, .maker .publish-bar, .maker .dock, .full-preview > .back-to-edit, .studio.admin, .modal-paper {
   --ink: #0f1a30; --ink-soft: #56688c; --paper: #f6faff; --paper-bright: #ffffff;
   --olive: #1c55b8; --navy: #1c55b8; --rose: #3f8fe8;
   --serif: var(--pixel); --mono: var(--sans);
@@ -371,7 +371,7 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
 .quiz-turn .claim-field, .quiz-turn .claim-field input { font-size: 15px; }
 .quiz-turn .px-button { flex: none; padding-inline: 12px; font-size: 15px; }
 .quiz-turn .claim-note { padding-top: 8px; }
-.quiz-first { margin-bottom: 18px; }
+.quiz-first { margin: 16px 0 18px; }
 .quiz-count { font-weight: 600; font-size: 14px; }
 .maker .quiz-edit { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1.5px solid #c2d8f4; border-radius: 14px; background: #f8fbff; }
 .maker .quiz-edit[data-picked] { border-color: #1c55b8; }
@@ -380,3 +380,8 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
 .maker .quiz-answer input[type="radio"] { flex: none; width: 24px; height: 24px; accent-color: #1c55b8; }
 .maker .quiz-answer input:not([type="radio"]) { flex: 1; min-width: 0; min-height: 40px; font-size: 16px; background: transparent; border: 0; }
 .quiz-edit-tools { display: flex; justify-content: space-between; gap: 10px; }
+/* Share cards open in the same light blue. */
+.modal-paper { background: #f6faff; border-radius: 16px; }
+.modal h2 { font-family: var(--pixel); font-style: normal; font-weight: 600; }
+.modal .stamp-button { font: 600 17px/1 var(--pixel); color: #fff; background: var(--px-navy); border-radius: 999px; box-shadow: none; }
+.modal .paper-button { font-family: var(--sans); font-weight: 600; background: #fff; border: 1.5px solid #c2d8f4; border-radius: 999px; }

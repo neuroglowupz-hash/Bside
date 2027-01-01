@@ -212,6 +212,17 @@ export async function drawNoteCard(canvas: HTMLCanvasElement, profile: Profile, 
   ctx.fillText(`mybside.in/${profile.username}`, CARD_W / 2, 1740);
 }
 
+/** Clean Y2K cards are white, navy and blue; the other looks keep their paper. */
+function cardColours(theme: ThemeId, serif: string) {
+  const clean = theme === "y2k_daisy";
+  return {
+    paper: clean ? "#ffffff" : "#fbf8ef",
+    ink: clean ? "#0f1a30" : "#3b2a20",
+    accent: clean ? "#1b63c4" : "#9d4a45",
+    heading: (size: number) => (clean ? `600 ${size}px ${serif}` : `italic ${size}px ${serif}`),
+  };
+}
+
 /** "I scored 3 of 4", with the way to try it. */
 export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile, result: QuizScore) {
   canvas.width = CARD_W;
@@ -220,16 +231,17 @@ export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile,
   if (!ctx) throw new Error("This browser cannot draw the card.");
   const { serif, hand, mono } = await fonts(profile.theme);
   await background(ctx, profile.theme);
-  sheetOfPaper(ctx, 130, 420, 820, 1000, "#fbf8ef");
+  const { paper, ink, accent, heading } = cardColours(profile.theme, serif);
+  sheetOfPaper(ctx, 130, 420, 820, 1000, paper);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#3b2a20";
-  ctx.font = `italic 72px ${serif}`;
+  ctx.fillStyle = ink;
+  ctx.font = heading(72);
   ctx.fillText("How well do I know", CARD_W / 2, 570);
   ctx.fillText(fit(ctx, `${profile.display_name || profile.username}?`, 740), CARD_W / 2, 660);
-  ctx.fillStyle = "#9d4a45";
-  ctx.font = `italic 300px ${serif}`;
+  ctx.fillStyle = accent;
+  ctx.font = heading(260);
   ctx.fillText(`${result.score}/${result.total}`, CARD_W / 2, 1040);
-  ctx.fillStyle = "#3b2a20";
+  ctx.fillStyle = ink;
   ctx.font = `64px ${hand}`;
   ctx.fillText(fit(ctx, result.player === "anon" ? "can you beat me?" : `${result.player} got this. can you?`, 740), CARD_W / 2, 1220);
   ctx.font = `40px ${mono}`;
@@ -244,16 +256,17 @@ export async function drawQuizCard(canvas: HTMLCanvasElement, profile: Profile, 
   if (!ctx) throw new Error("This browser cannot draw the card.");
   const { serif, hand, mono } = await fonts(profile.theme);
   await background(ctx, profile.theme);
-  sheetOfPaper(ctx, 130, 420, 820, 1000, "#fbf8ef");
+  const { paper, ink, accent, heading } = cardColours(profile.theme, serif);
+  sheetOfPaper(ctx, 130, 420, 820, 1000, paper);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#3b2a20";
-  ctx.font = `italic 72px ${serif}`;
+  ctx.fillStyle = ink;
+  ctx.font = heading(72);
   ctx.fillText("How well do you", CARD_W / 2, 580);
   ctx.fillText("know me?", CARD_W / 2, 670);
-  ctx.fillStyle = "#1b63c4";
+  ctx.fillStyle = accent;
   ctx.font = `62px ${hand}`;
   wrap(ctx, question, 700).slice(0, 4).forEach((line, i) => ctx.fillText(line, CARD_W / 2, 840 + i * 86));
-  ctx.fillStyle = "#3b2a20";
+  ctx.fillStyle = ink;
   ctx.font = `48px ${hand}`;
   ctx.fillText(`${total} ${total === 1 ? "question" : "questions"}. One go.`, CARD_W / 2, 1230);
   ctx.font = `40px ${mono}`;
