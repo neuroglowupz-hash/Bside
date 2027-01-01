@@ -100,7 +100,7 @@ export function Landing() {
           <p>A free page for your links, photos and a song, with a wall your friends can sign.</p>
           <div className="land-claim" ref={top}>
             <ClaimBar onName={setName} />
-            <p className="land-skip">No account needed. <a href="/edit">Start without a name</a></p>
+            <p className="land-skip">No account needed. <a href="/make">Make a friend quiz</a> or <a href="/edit">start without a name</a></p>
           </div>
         </div>
         <div className="hero-phone" aria-hidden="true" inert>

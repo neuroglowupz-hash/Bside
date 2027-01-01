@@ -2,7 +2,7 @@ export const USERNAME_RE = /^[a-z0-9._]{3,20}$/;
 
 /** Addresses the app itself uses, so nobody can claim them. */
 export const RESERVED = new Set([
-  "edit", "api", "auth", "admin", "login", "logout", "signup", "settings", "about", "help",
+  "edit", "make", "api", "auth", "admin", "login", "logout", "signup", "settings", "about", "help",
   "support", "terms", "privacy", "www", "bside", "sample", "kai", "favicon.ico", "robots.txt",
   "sitemap.xml", "_next",
 ]);

@@ -1,5 +1,6 @@
 import { clothespin, hills, cloud, fern, paperStar, plumeria, satinBow, uri, waxSeal } from "./art";
 import { paintDoodle } from "./doodle";
+import { titleFor } from "./quiz";
 import { SLAM_FIELDS, type Photo, type Profile, type QuizScore, type ThemeId, type WallEntry } from "./types";
 
 export const CARD_W = 1080;
@@ -223,7 +224,7 @@ function cardColours(theme: ThemeId, serif: string) {
   };
 }
 
-/** "I scored 3 of 4", with the way to try it. */
+/** "I am their Inner circle", with a dare to do better. */
 export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile, result: QuizScore) {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
@@ -235,15 +236,18 @@ export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile,
   sheetOfPaper(ctx, 130, 420, 820, 1000, paper);
   ctx.textAlign = "center";
   ctx.fillStyle = ink;
-  ctx.font = heading(72);
-  ctx.fillText("How well do I know", CARD_W / 2, 570);
-  ctx.fillText(fit(ctx, `${profile.display_name || profile.username}?`, 740), CARD_W / 2, 660);
+  ctx.font = `52px ${hand}`;
+  ctx.fillText(fit(ctx, `How well do I know ${profile.display_name || profile.username}?`, 740), CARD_W / 2, 545);
   ctx.fillStyle = accent;
-  ctx.font = heading(260);
-  ctx.fillText(`${result.score}/${result.total}`, CARD_W / 2, 1040);
+  ctx.font = heading(104);
+  const title = wrap(ctx, titleFor(result.score, result.total).title, 740).slice(0, 2);
+  title.forEach((line, i) => ctx.fillText(line, CARD_W / 2, (title.length > 1 ? 690 : 740) + i * 112));
   ctx.fillStyle = ink;
-  ctx.font = `64px ${hand}`;
-  ctx.fillText(fit(ctx, result.player === "anon" ? "can you beat me?" : `${result.player} got this. can you?`, 740), CARD_W / 2, 1220);
+  ctx.font = heading(260);
+  ctx.fillText(`${result.score}/${result.total}`, CARD_W / 2, 1080);
+  ctx.font = `58px ${hand}`;
+  ctx.fillText(fit(ctx, result.score === result.total ? "Bet you can't match it." : "Think you can beat me?", 740), CARD_W / 2, 1230);
+  ctx.fillStyle = accent;
   ctx.font = `40px ${mono}`;
   ctx.fillText(fit(ctx, `mybside.in/${profile.username}/quiz`, 760), CARD_W / 2, 1340);
 }

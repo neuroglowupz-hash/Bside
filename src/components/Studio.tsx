@@ -156,12 +156,6 @@ export function Studio() {
     setPublished(isPublished);
     setDirty(false);
     if (isPublished) setTab(null);
-    // Someone who just played a friend's quiz came here to make their own.
-    if (getItem("bside:want") === "quiz") {
-      removeItem("bside:want");
-      reveal.current = "quiz";
-      setTab("quiz");
-    }
   };
 
   /** This browser has an account: show its page. */
@@ -634,8 +628,18 @@ export function Studio() {
         <>
           <section className="panel">
             <QuizEditor quiz={bundle.quiz} onChange={(quiz) => change((b) => ({ ...b, quiz }))} />
-            {(bundle.scores?.length ?? 0) > 0 && <p className="hint">{bundle.scores!.length} {bundle.scores!.length === 1 ? "friend has" : "friends have"} played.</p>}
           </section>
+          {(bundle.scores?.length ?? 0) > 0 && (
+            <section className="panel">
+              <h2>Who knows you best</h2>
+              <p className="hint">{bundle.scores!.length} {bundle.scores!.length === 1 ? "friend has" : "friends have"} played.</p>
+              <ol className="who-knows">
+                {[...bundle.scores!].sort((a, b) => b.score - a.score).slice(0, 10).map((row, i) => (
+                  <li key={`${row.player}-${i}`}><span>{i + 1}. {row.player}</span><strong>{row.score}/{row.total}</strong></li>
+                ))}
+              </ol>
+            </section>
+          )}
           {quizReady && (published ? (
             <section className="panel">
               <h2>Send it to friends</h2>

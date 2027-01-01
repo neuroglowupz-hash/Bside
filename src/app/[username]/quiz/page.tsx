@@ -20,12 +20,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `How well do you know ${name}?`;
   const count = bundle?.quiz?.questions.length;
   const description = count ? `${count} ${count === 1 ? "question" : "questions"}, one go. Can you get them all?` : "A page on mybside.in";
-  const image = bundle?.photos[0]?.image_url;
+  // The picture comes from opengraph-image.tsx beside this file.
   return {
     title,
     description,
-    openGraph: { title, description, url: `/${username}/quiz`, type: "profile", images: image ? [image] : undefined },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
+    openGraph: { title, description, url: `/${username}/quiz`, type: "profile" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

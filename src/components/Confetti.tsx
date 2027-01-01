@@ -1,4 +1,4 @@
-const COLORS = ["#d9632b", "#6b7a3a", "#33486b", "#b5626b", "#f2c33d"];
+const COLORS = ["#1c55b8", "#5aa6ff", "#9ed0ff", "#f2c33d", "#0f1a30"];
 
 /** A short shower of paper bits. It runs once and fades; still screens show none. */
 export function Confetti() {

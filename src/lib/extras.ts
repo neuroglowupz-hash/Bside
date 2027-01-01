@@ -58,15 +58,15 @@ const best = (rows: QuizScore[]) => [...rows].sort((a, b) => b.score - a.score).
 export async function takeQuiz(profile: Profile, quiz: Quiz, player: string, picks: number[], keep: boolean): Promise<QuizScore> {
   const who = player.trim().slice(0, 24) || "anon";
   if (!keep || isLocal(profile)) {
-    const score = picks.filter((p, i) => quiz.answers[i] === p).length;
-    const result = { player: who, score, total: quiz.questions.length };
+    const marks = picks.map((p, i) => quiz.answers[i] === p);
+    const result = { player: who, score: marks.filter(Boolean).length, total: quiz.questions.length };
     if (keep) setItem(scoresKey(profile.username), JSON.stringify([...readScores(profile.username), result].slice(-50)));
-    return result;
+    return { ...result, marks, picks };
   }
-  const { data, error } = await supabase().rpc("take_quiz", { page: profile.id, player: who, picks });
-  const row = (data as { score: number; total: number }[] | null)?.[0];
+  const { data, error } = await supabase().rpc("take_quiz_marked", { page: profile.id, player: who, picks });
+  const row = (data as { score: number; total: number; marks: boolean[] }[] | null)?.[0];
   if (error || !row) throw new Error(/playing/.test(error?.message ?? "") ? "Lots of people are playing. Try again in an hour." : "That did not send. Try again.");
-  return { player: who, ...row };
+  return { player: who, ...row, picks };
 }
 
 export async function quizBoard(profile: Profile, start: QuizScore[]): Promise<QuizScore[]> {

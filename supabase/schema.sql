@@ -991,3 +991,27 @@ $$;
 revoke all on function public.log_visit(uuid, text, text, text), public.admin_people() from public, anon, authenticated;
 grant execute on function public.log_visit(uuid, text, text, text) to anon, authenticated;
 grant execute on function public.admin_people() to authenticated;
+
+-- ───────── Quiz results that show which questions were missed ─────────
+
+-- Same rules as take_quiz, which it calls, plus right or wrong for each question. Never the answers.
+create or replace function public.take_quiz_marked(page uuid, player text, picks int[])
+returns table (score int, total int, marks boolean[])
+language plpgsql security definer set search_path = public as $$
+declare
+  got record;
+  key jsonb;
+begin
+  select * into got from public.take_quiz(page, player, picks);
+  select q.answers into key from quizzes q where q.profile_id = page;
+  return query select got.score, got.total, array(
+    select (k.value #>> '{}')::int = picks[k.ordinality::int]
+      from jsonb_array_elements(key) with ordinality as k(value, ordinality)
+     order by k.ordinality);
+end;
+$$;
+revoke all on function public.take_quiz_marked(uuid, text, int[]) from public;
+grant execute on function public.take_quiz_marked(uuid, text, int[]) to anon, authenticated;
+
+-- /make is the quick quiz maker.
+insert into public.reserved_names (name, note) values ('make', 'the quiz maker') on conflict (name) do nothing;

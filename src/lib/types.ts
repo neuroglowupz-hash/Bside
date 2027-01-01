@@ -48,6 +48,9 @@ export interface QuizScore {
   player: string;
   score: number;
   total: number;
+  /** Which questions they got right, and what they tapped. Only on the player's own device. */
+  marks?: boolean[];
+  picks?: number[];
 }
 
 export interface Counts {
