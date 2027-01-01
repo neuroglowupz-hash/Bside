@@ -385,3 +385,4 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
 .modal h2 { font-family: var(--pixel); font-style: normal; font-weight: 600; }
 .modal .stamp-button { font: 600 17px/1 var(--pixel); color: #fff; background: var(--px-navy); border-radius: 999px; box-shadow: none; }
 .modal .paper-button { font-family: var(--sans); font-weight: 600; background: #fff; border: 1.5px solid #c2d8f4; border-radius: 999px; }
+.modal { background: rgba(15, 26, 48, 0.72); }
