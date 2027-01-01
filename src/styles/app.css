@@ -492,3 +492,6 @@ body:has(.land) .grain, body:has(.account-screen) .grain, body:has(.missing) .gr
   .choice, .progress i { transition: none; }
   .choice:active, .mk-go:active, .mk-plain:active, .pack:active { transform: none; }
 }
+/* No paper grain on the quiz screens. */
+body:has(.mk) .grain { display: none; }
+.mk .field { color: #0f1a30; }

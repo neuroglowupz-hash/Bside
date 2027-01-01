@@ -44,7 +44,7 @@ export function Quiz({ profile, quiz, scores, keep }: { profile: Profile; quiz: 
       try {
         const kept = JSON.parse(getItem(doneKey) ?? "null") as Kept | null;
         // A new set of questions is a new go.
-        setResult(kept && (!kept.asked || kept.asked === asked) ? kept : null);
+        setResult(kept?.asked === asked ? kept : null);
       } catch {
         setResult(null);
       }
