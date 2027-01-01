@@ -31,7 +31,7 @@
 .sheet.theme-y2k_daisy > .page { padding: 0; }
 body:has(.stage.theme-y2k_daisy) { background: #e6f3ff; }
 body:has(.stage.theme-y2k_daisy) > .grain { display: none; }
-.view-screen:has(.theme-y2k_daisy), .peek:has(.theme-y2k_daisy) { background: #e6f3ff; }
+.view-screen:has(.theme-y2k_daisy), .preview-pane:has(.theme-y2k_daisy) { background: #e6f3ff; }
 
 /* Named through the sheet so the wide-screen two-column rules never apply here. */
 .sheet.theme-y2k_daisy .profile.p-y2k_daisy { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 20px 24px 28px; }

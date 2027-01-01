@@ -283,10 +283,6 @@
 .dock-name { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dock-link { font-size: 13px; text-underline-offset: 3px; padding: 8px 0; }
 .quiet-link { color: var(--ink-soft); }
-.peek-wrap { position: relative; }
-.peek { height: clamp(190px, 36dvh, 360px); overflow: hidden; background: #d9ddc3; }
-.peek-full { position: absolute; right: 10px; bottom: 8px; font-size: 12.5px; min-height: 34px; padding: 4px 14px; background: var(--ink); color: var(--paper); border-radius: 17px; }
-
 /* The page at its true width, scaled to fit. */
 .view { width: 100%; height: 100%; min-height: 0; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
 .view-shell { position: relative; flex: none; box-sizing: content-box; overflow: hidden; }
@@ -295,9 +291,6 @@
 .view-page { min-height: 100%; display: flex; flex-direction: column; }
 .view-page > .sheet { flex: 1 0 auto; }
 .view-page .just-edited, .view-page .pointed { outline: 3px solid #5a8df0; outline-offset: 6px; border-radius: 6px; }
-.tabs { display: flex; gap: 2px; padding: 6px 8px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { position: relative; flex: 1 0 auto; min-height: 40px; padding: 4px 9px; font-size: 13.5px; border-radius: 20px; }
-.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .badge { display: inline-block; min-width: 18px; margin-left: 5px; padding: 0 5px; font-size: 11px; line-height: 18px; border-radius: 9px; background: #9d4a45; color: #fdf6e6; }
 .sheetbody { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 12px 20px; }
 .maker .panel { background: var(--paper-bright); padding: 14px; border-radius: 12px; box-shadow: 0 2px 8px rgba(60, 40, 15, 0.1); gap: 10px; }
@@ -335,13 +328,6 @@
 .maker:has(> .full-preview) { display: block; max-width: none; padding: 0; }
 .back-to-edit { position: fixed; z-index: 85; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0; }
 .full-preview .profile { text-align: left; padding-bottom: 90px; }
-
-/* While typing, give the keyboard room. */
-/* The preview grows back a moment after typing stops. Without the wait, tapping a
-   button below a text box moves the button away before the tap lands. It is a
-   delay and not motion, so it stays on with reduced motion. */
-.maker .peek { transition: height 0s linear 0.4s !important; }
-.maker:has(.sheetbody input:not([type="checkbox"], [type="radio"], [type="file"]):focus, .sheetbody textarea:focus) .peek { height: 130px; transition-delay: 0s !important; }
 
 @media (min-width: 900px) {
   .maker { display: grid; grid-template-columns: minmax(380px, 1fr) 430px; gap: 36px; max-width: 1100px; margin: 0 auto; padding: 0 36px; align-items: start; }

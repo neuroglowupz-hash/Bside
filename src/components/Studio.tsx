@@ -2,11 +2,12 @@
 
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ProfileView } from "./ProfileView";
-import { Ellipsis, Image as ImageIcon, Link2, MessageCircle, Music2, Sparkles, User } from "lucide-react";
+import { Check, ChevronDown, Ellipsis, Image as ImageIcon, Link2, MessageCircle, Music2, Sparkles, User } from "lucide-react";
 import { ShareModal } from "./ShareModal";
 import { PreviewFrame } from "./PreviewFrame";
 import { Sheet, Stage } from "./Sheet";
 import { BadgePanel } from "./BadgePanel";
+import { PixelIcon } from "./PixelIcon";
 import { Invites } from "./Invites";
 import { PageTools } from "./PageTools";
 import { AccountForm, type AccountMode } from "./AccountForm";
@@ -30,7 +31,7 @@ import { isLive, supabase } from "@/lib/supabase";
 import { pageLink } from "@/lib/site";
 import { cleanQuiz } from "@/lib/quiz";
 import { cleanUsername, usernameProblem } from "@/lib/username";
-import { GOLD_STAR_NOTES, MAX_PHOTOS, NOW_FIELDS, STICKERS, type Photo, type Profile, type ProfileBundle, type RollPhoto, type StickerId, type WallEntry } from "@/lib/types";
+import { GOLD_STAR_NOTES, MAX_PHOTOS, NOW_FIELDS, STICKERS, THEMES, type Photo, type Profile, type ProfileBundle, type RollPhoto, type StickerId, type WallEntry } from "@/lib/types";
 
 const DEMO_ID = "demo-owner";
 /** Before publishing, the page has no account yet. */
@@ -41,18 +42,18 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 type Tab = "links" | "photos" | "about" | "look" | "song" | "friends" | "more";
 const TABS: { id: Tab; name: string }[] = [
-  { id: "about", name: "About" },
+  { id: "about", name: "About you" },
   { id: "links", name: "Links" },
   { id: "photos", name: "Photos" },
   { id: "song", name: "Song" },
   { id: "look", name: "Look" },
   { id: "friends", name: "Friends" },
-  { id: "more", name: "More" },
+  { id: "more", name: "Account and sharing" },
 ];
 const ICONS = { about: User, links: Link2, photos: ImageIcon, song: Music2, look: Sparkles, friends: MessageCircle, more: Ellipsis };
 const TabIcon = ({ tab }: { tab: Tab }) => {
   const Icon = ICONS[tab];
-  return <Icon className="tab-icon" size={20} strokeWidth={1.9} aria-hidden="true" />;
+  return <Icon size={20} strokeWidth={1.9} aria-hidden="true" />;
 };
 /** Someone making their first page goes through these in order. */
 const NEXT: Partial<Record<Tab, Tab>> = { about: "links", links: "photos", photos: "song", song: "look" };
@@ -126,7 +127,13 @@ export function Studio() {
   const [form, setForm] = useState<AccountMode>("signup");
   const [existing, setExisting] = useState<ProfileBundle | null>(null);
   const [view, setView] = useState<"edit" | "preview">("edit");
-  const [tab, setTab] = useState<Tab>("about");
+  /* The one section that is open. A page that is already online starts with all of them shut. */
+  const [tab, setTab] = useState<Tab | null>("about");
+  const pager = useRef<HTMLDivElement>(null);
+  const editPane = useRef<HTMLDivElement>(null);
+  const ink = useRef<HTMLSpanElement>(null);
+  /* Set when someone opens a section, so it is scrolled to once it is on screen. */
+  const reveal = useRef<Tab | null>(null);
   const [adding, setAdding] = useState(false);
   const [device, setDevice] = useState<"phone" | "computer">("phone");
   const wide = useWide();
@@ -145,6 +152,7 @@ export function Studio() {
     setBundle(next);
     setPublished(isPublished);
     setDirty(false);
+    if (isPublished) setTab(null);
   };
 
   /** This browser has an account: show its page. */
@@ -275,7 +283,8 @@ export function Studio() {
       if (!published) {
         setJustPublished(true);
         // The good news and the next step are at the top.
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        show("edit");
+        toTop();
       }
       setPublished(true);
       setMessage(published ? "Saved. Your page is up to date." : "Published.");
@@ -289,15 +298,60 @@ export function Studio() {
     }
   }
 
-  function jump(next: Tab) {
-    setTab(next);
-    setView("edit");
-    window.scrollTo({ top: 0 });
+  /** Phones scroll inside the Edit side; wide screens scroll the window. */
+  function toTop() {
+    editPane.current?.scrollTo({ top: 0 });
+    window.scrollTo(0, 0);
   }
 
-  const show = (next: "edit" | "preview") => {
-    setView(next);
-    window.scrollTo(0, 0);
+  /** Slides to Edit or Preview. On a wide screen the preview takes the whole window. */
+  function show(next: "edit" | "preview") {
+    const box = pager.current;
+    if (box && box.scrollWidth > box.clientWidth + 1) {
+      box.scrollTo({ left: next === "preview" ? box.clientWidth : 0, behavior: "smooth" });
+    } else {
+      setView(next);
+      if (next === "preview") window.scrollTo(0, 0);
+    }
+  }
+
+  /** Follows a finger swiping between the two sides. */
+  const slid = () => {
+    const box = pager.current;
+    if (!box || !box.clientWidth) return;
+    const at = box.scrollLeft / box.clientWidth;
+    if (ink.current) ink.current.style.translate = `${at * 100}% 0`;
+    const now = at > 0.5 ? "preview" : "edit";
+    if (now !== view) {
+      setView(now);
+      // Put the keyboard away when leaving the form.
+      if (now === "preview") (document.activeElement as HTMLElement | null)?.blur?.();
+    }
+  };
+
+  function jump(next: Tab) {
+    reveal.current = next;
+    setTab(next);
+    show("edit");
+    // Already open: nothing re-renders, so go there now.
+    if (next === tab) bringUp(next);
+  }
+
+  function bringUp(id: Tab) {
+    reveal.current = null;
+    const section = document.getElementById(`sec-${id}`);
+    const pane = editPane.current;
+    if (!section) return;
+    if (pane && getComputedStyle(pane).overflowY === "auto") {
+      pane.scrollTo({ top: section.offsetTop - 8, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - 8, behavior: "smooth" });
+    }
+  }
+
+  const toggle = (id: Tab) => {
+    reveal.current = tab === id ? null : id;
+    setTab(tab === id ? null : id);
   };
 
   const locked = (email: string) => {
@@ -328,7 +382,11 @@ export function Studio() {
   }, [bundle]);
   const later = useDeferredValue(preview);
 
-  if (!bundle || !preview || !later) return <main className="studio-plain"><p className="loading" role="status">{message || "Opening your page"}</p></main>;
+  useEffect(() => {
+    if (reveal.current && reveal.current === tab) bringUp(tab);
+  }, [tab]);
+
+  if (!bundle || !preview || !later) return <main className="studio-plain maker-loading"><p className="loading" role="status">{message || "Opening your page"}</p></main>;
 
   const { profile, photos, entries, roll } = bundle;
   const change = (next: (b: ProfileBundle) => ProfileBundle) => {
@@ -456,9 +514,166 @@ export function Studio() {
     );
   };
 
+  const named = profile.display_name || (profile.username && `@${profile.username}`);
+  const linkCount = pageLinks(profile).length;
+  const look = THEMES.find((t) => t.id === profile.theme)?.name ?? "";
+  /** What each shut section holds, so nothing has to be opened to find out. */
+  const rows: Record<Tab, { says: string; done?: boolean }> = {
+    about: { says: named || "Add your name and username", done: !!profile.username && !!profile.display_name },
+    links: { says: linkCount ? `${linkCount} ${linkCount === 1 ? "link" : "links"}` : "No links yet", done: linkCount > 0 },
+    photos: { says: photos.length ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"}` : "No photos yet", done: photos.length > 0 },
+    song: { says: profile.pinned_song?.title || "No song yet", done: !!profile.pinned_song },
+    look: { says: look },
+    friends: { says: waiting ? `${waiting} waiting for your yes` : "Notes, quiz and question" },
+    more: { says: account?.secured ? "Signed in" : "Sign up so you keep your page" },
+  };
+
+  const inside = (id: Tab) => (
+    <>
+      {id === "links" && <LinksEditor profile={profile} taps={bundle.taps} live={published} set={set} />}
+
+      {id === "photos" && (
+        <PhotoEditor photos={photos} profile={profile} busy={adding} set={set} change={setPhotos} add={addPhotos} replace={replacePhoto} />
+      )}
+
+      {id === "about" && (
+        <>
+          <section className="panel">
+            <div className="avatar-row">
+              {profile.avatar_url && <img decoding="async" src={profile.avatar_url} alt="Your profile picture" />}
+              <label className="paper-button pick-many">
+                Profile picture: {profile.avatar_url ? "change" : "add"}
+                <input type="file" accept="image/*" onChange={(e) => { pick(e.target.files?.[0], (url) => set({ avatar_url: url })); e.target.value = ""; }} />
+              </label>
+              {profile.avatar_url && <button type="button" className="quiet" onClick={() => set({ avatar_url: null })}>Remove</button>}
+            </div>
+            <label className="field">Username
+              <span className="with-prefix">mybside.in/<input value={profile.username} autoCapitalize="none" spellCheck={false} onChange={(e) => set({ username: cleanUsername(e.target.value) })} /></span>
+            </label>
+            {!published && <p className={`name-check ${nameCheck.kind}`} role="status">{nameCheck.text}</p>}
+            <label className="field">Display name
+              <input value={profile.display_name} maxLength={40} autoComplete="name" onChange={(e) => set({ display_name: e.target.value })} />
+            </label>
+            <label className="field">Status line or lyric
+              <input value={profile.status_text} maxLength={80} onChange={(e) => set({ status_text: e.target.value })} />
+            </label>
+          </section>
+          <Fold title="Right now" note="Reading, watching">
+            {NOW_FIELDS.map((f) => (
+              <label key={f.key} className="field">{f.name}
+                <input value={profile.right_now?.[f.key] ?? ""} maxLength={60} onChange={(e) => set({ right_now: { ...profile.right_now, [f.key]: e.target.value } })} />
+              </label>
+            ))}
+          </Fold>
+          <Fold title="Birthday and time zone">
+            <div className="pair">
+              <label className="field">Birthday month
+                <select value={profile.birthday.slice(0, 2)} onChange={(e) => set({ birthday: e.target.value ? `${e.target.value}-${profile.birthday.slice(3) || "01"}` : "" })}>
+                  <option value="">Not shown</option>
+                  {MONTHS.map((m, i) => <option key={m} value={String(i + 1).padStart(2, "0")}>{m}</option>)}
+                </select>
+              </label>
+              <label className="field">Day
+                <select value={profile.birthday.slice(3)} disabled={!profile.birthday} onChange={(e) => set({ birthday: `${profile.birthday.slice(0, 2)}-${e.target.value}` })}>
+                  {!profile.birthday && <option value="">Pick a month</option>}
+                  {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
+                </select>
+              </label>
+            </div>
+            <label className="field">Your time zone
+              <select value={profile.timezone} onChange={(e) => set({ timezone: e.target.value })}>
+                {allZones(profile.timezone).map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
+              </select>
+            </label>
+          </Fold>
+        </>
+      )}
+
+      {id === "look" && (
+        <>
+          <section className="panel">
+            <ThemeSwitcher value={profile.theme} onChange={(theme) => set({ theme })} />
+          </section>
+          {profile.theme !== "y2k_daisy" && (
+            <section className="panel">
+              <h2>Stickers</h2>
+              <div className="chips">
+                {STICKERS.map((s) => (
+                  <button key={s.id} type="button" aria-pressed={profile.stickers.includes(s.id)} disabled={s.id === "gold_star" && notesForStar > 0 && !profile.stickers.includes(s.id)} onClick={() => toggleSticker(s.id)}>{s.name}</button>
+                ))}
+              </div>
+              <p className="hint">Up to three.{notesForStar > 0 && ` The gold star opens at ${GOLD_STAR_NOTES} wall notes.`}</p>
+            </section>
+          )}
+        </>
+      )}
+
+      {id === "song" && (
+        <section className="panel">
+          <SongPicker song={profile.pinned_song} onChange={(pinned_song) => set({ pinned_song })} />
+        </section>
+      )}
+
+      {id === "friends" && (
+        <FriendsTab bundle={bundle} set={set} setQuiz={(quiz) => change((b) => ({ ...b, quiz }))}
+          moderate={moderate} moderatePhoto={moderatePhoto} say={setMessage} poster={() => setPoster(true)} />
+      )}
+
+      {id === "more" && (
+        <>
+          {account?.secured ? (
+            <section className="panel">
+              <h2>Your account</h2>
+              <p className="locked">Signed in{account.email ? ` as ${account.email}` : ""}. You can edit your page from any phone.</p>
+              <a className="quiet" href="/signup">Password and account</a>
+              {isLive && <button type="button" className="quiet" onClick={signOut}>Sign out</button>}
+            </section>
+          ) : !profile.suspended && (
+            <section className="panel">
+              <AccountForm mode={form} demo={!isLive} onSwitch={setForm} onDone={locked} />
+            </section>
+          )}
+          {published && (
+            <section className="panel">
+              <h2>Invite friends</h2>
+              {stats()}
+              <div className="save-actions">
+                <button type="button" className="paper-button" onClick={() => copy(link(), "Link copied.")}>Copy link</button>
+                <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
+              </div>
+              <Invites link={link()} quiz={!!cleanQuiz(bundle.quiz)} onCopy={(text) => copy(text, "Message copied. Paste it to your friends.")} />
+            </section>
+          )}
+          {published && account?.secured && (
+            <Fold title="Verified badge">
+              <BadgePanel profile={profile} userId={account.id} />
+            </Fold>
+          )}
+          {published && uid && (
+            <Fold title="Your data">
+              <PageTools bundle={bundle} userId={uid} onDeleted={() => {
+                open(fresh(blankProfile(isLive ? uid : DEMO_ID, "", zone())), false);
+                setJustPublished(false);
+                setTab("about");
+                setMessage("Your page was deleted.");
+                toTop();
+              }} />
+            </Fold>
+          )}
+        </>
+      )}
+
+      {!published && NEXT[id] && (
+        <button type="button" className="paper-button next-step" onClick={() => jump(NEXT[id]!)}>
+          Next: {TABS.find((t) => t.id === NEXT[id])!.name.toLowerCase()}
+        </button>
+      )}
+    </>
+  );
+
   return (
-    <main className="maker">
-      {view === "preview" && (
+    <main className={`maker ${wide ? "wide" : "phone"}`}>
+      {wide && view === "preview" && (
         <div className="full-preview">
           <button type="button" className="stamp-button back-to-edit" onClick={() => show("edit")}>Back to editing</button>
           {/* The page exactly as visitors get it, to try out. */}
@@ -468,216 +683,76 @@ export function Studio() {
         </div>
       )}
 
-      <div className="maker-edit" hidden={view === "preview"}>
-        <div className="dock">
-          <header className="dock-bar">
-            <a className="wordmark" href="/">bside</a>
+      <div className="maker-edit" hidden={wide && view === "preview"}>
+        <header className="dock">
+          <div className="dock-bar">
+            <a className="wordmark" href="/"><PixelIcon name="logo" />bside</a>
             <span className="dock-name">{profile.username ? `@${profile.username}` : "your page"}</span>
             {published && !dirty
-              ? <a className="dock-link" href={`/${profile.username}`}>View page</a>
+              ? <a className="dock-link" href={`/${profile.username}`}>View live</a>
               : <span className="dock-link quiet-link">{published ? "Unsaved" : "Draft"}</span>}
-          </header>
+          </div>
           {!wide && (
-            <div className="peek-wrap">
-              <div className="peek">
-                <PreviewFrame mode="strip" focus={SHOWS[tab]} watch={shape} parts={PARTS} onPick={jump}>
-                  <Live bundle={later} />
-                </PreviewFrame>
-              </div>
-              <button type="button" className="peek-full" onClick={() => show("preview")}>Full view</button>
+            <div className="view-tabs" role="group" aria-label="Edit or preview">
+              <button type="button" aria-pressed={view === "edit"} onClick={() => show("edit")}>Edit</button>
+              <button type="button" aria-pressed={view === "preview"} onClick={() => show("preview")}>Preview</button>
+              <span ref={ink} className="view-ink" aria-hidden="true" />
             </div>
           )}
-          <nav className="tabs" aria-label="What to edit">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
-                <TabIcon tab={t.id} />
-                {t.name}
-                {t.id === "friends" && waiting > 0 && <span className="badge" aria-label={`${waiting} waiting`}>{waiting}</span>}
-              </button>
-            ))}
-          </nav>
-        </div>
+        </header>
 
-        <div className="sheetbody">
-          {profile.suspended && <p className="demo-note">The site has suspended this page, so visitors cannot see it.</p>}
-          {!isLive && <p className="hint">Demo mode: publishing is pretend, and nothing leaves this device.</p>}
+        <div className="pager" ref={pager} onScroll={slid}>
+          <div className="pane edit-pane" ref={editPane}>
+            <div className="sheetbody">
+              {profile.suspended && <p className="demo-note">The site has suspended this page, so visitors cannot see it.</p>}
+              {!isLive && <p className="hint">Demo mode: publishing is pretend, and nothing leaves this device.</p>}
 
-          {!published && (
-            <div className="ready" role="group" aria-label="What your page has so far">
-              {([
-                ["about", "Name", !!profile.username && !!profile.display_name],
-                ["links", "Link", pageLinks(profile).length > 0],
-                ["photos", "Photo", photos.length > 0],
-                ["song", "Song", !!profile.pinned_song],
-              ] as const).map(([to, name, done], i) => (
-                <button key={to} type="button" data-done={done || undefined} aria-label={`${name}: ${done ? "added" : "not added yet"}`} onClick={() => setTab(to)}>
-                  <b aria-hidden="true">{done ? "✓" : i + 1}</b>{name}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {existing && (
-            <div className="live-card">
-              <p><strong>mybside.in/{profile.username}</strong> is already online. A newer page is still waiting on this phone.</p>
-              <div className="save-actions">
-                <button type="button" className="stamp-button" onClick={() => publish({ ...existing, profile: { ...existing.profile, id: uid!, username: profile.username } }, uid)}>Publish the newer one</button>
-                <button type="button" className="paper-button" onClick={() => { removeItem(PUBLISH_PENDING); clearDraft(); setExisting(null); }}>Keep what is online</button>
-              </div>
-            </div>
-          )}
-
-          {justPublished && !dirty && (
-            <div className="live-card">
-              <p><strong>mybside.in/{profile.username}</strong> is live. Share it with your friends.</p>
-              <div className="save-actions">
-                <button type="button" className="stamp-button" onClick={() => copy(`Leave me a note on my page: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
-                <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
-                {!account?.secured && <button type="button" className="paper-button" onClick={() => jump("more")}>Sign up to keep it</button>}
-              </div>
-            </div>
-          )}
-
-          {tab === "links" && <LinksEditor profile={profile} taps={bundle.taps} live={published} set={set} />}
-
-          {tab === "photos" && (
-            <PhotoEditor photos={photos} profile={profile} busy={adding} set={set} change={setPhotos} add={addPhotos} replace={replacePhoto} />
-          )}
-
-          {tab === "about" && (
-            <>
-              <section className="panel">
-                <h2>About you</h2>
-                <div className="avatar-row">
-                  {profile.avatar_url && <img decoding="async" src={profile.avatar_url} alt="Your profile picture" />}
-                  <label className="paper-button pick-many">
-                    Profile picture: {profile.avatar_url ? "change" : "add"}
-                    <input type="file" accept="image/*" onChange={(e) => { pick(e.target.files?.[0], (url) => set({ avatar_url: url })); e.target.value = ""; }} />
-                  </label>
-                  {profile.avatar_url && <button type="button" className="quiet" onClick={() => set({ avatar_url: null })}>Remove</button>}
-                </div>
-                <label className="field">Username
-                  <span className="with-prefix">mybside.in/<input value={profile.username} autoCapitalize="none" spellCheck={false} onChange={(e) => set({ username: cleanUsername(e.target.value) })} /></span>
-                </label>
-                {!published && <p className={`name-check ${nameCheck.kind}`} role="status">{nameCheck.text}</p>}
-                <label className="field">Display name
-                  <input value={profile.display_name} maxLength={40} autoComplete="name" onChange={(e) => set({ display_name: e.target.value })} />
-                </label>
-                <label className="field">Status line or lyric
-                  <input value={profile.status_text} maxLength={80} onChange={(e) => set({ status_text: e.target.value })} />
-                </label>
-              </section>
-              <Fold title="Right now" note="Reading, watching">
-                {NOW_FIELDS.map((f) => (
-                  <label key={f.key} className="field">{f.name}
-                    <input value={profile.right_now?.[f.key] ?? ""} maxLength={60} onChange={(e) => set({ right_now: { ...profile.right_now, [f.key]: e.target.value } })} />
-                  </label>
-                ))}
-              </Fold>
-              <Fold title="Birthday and time zone">
-                <div className="pair">
-                  <label className="field">Birthday month
-                    <select value={profile.birthday.slice(0, 2)} onChange={(e) => set({ birthday: e.target.value ? `${e.target.value}-${profile.birthday.slice(3) || "01"}` : "" })}>
-                      <option value="">Not shown</option>
-                      {MONTHS.map((m, i) => <option key={m} value={String(i + 1).padStart(2, "0")}>{m}</option>)}
-                    </select>
-                  </label>
-                  <label className="field">Day
-                    <select value={profile.birthday.slice(3)} disabled={!profile.birthday} onChange={(e) => set({ birthday: `${profile.birthday.slice(0, 2)}-${e.target.value}` })}>
-                      {!profile.birthday && <option value="">Pick a month</option>}
-                      {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")).map((d) => <option key={d} value={d}>{Number(d)}</option>)}
-                    </select>
-                  </label>
-                </div>
-                <label className="field">Your time zone
-                  <select value={profile.timezone} onChange={(e) => set({ timezone: e.target.value })}>
-                    {allZones(profile.timezone).map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
-                  </select>
-                </label>
-              </Fold>
-            </>
-          )}
-
-          {tab === "look" && (
-            <>
-              <section className="panel">
-                <h2>Theme</h2>
-                <ThemeSwitcher value={profile.theme} onChange={(theme) => set({ theme })} />
-              </section>
-              {profile.theme !== "y2k_daisy" && (
-                <section className="panel">
-                  <h2>Stickers</h2>
-                  <div className="chips">
-                    {STICKERS.map((s) => (
-                      <button key={s.id} type="button" aria-pressed={profile.stickers.includes(s.id)} disabled={s.id === "gold_star" && notesForStar > 0 && !profile.stickers.includes(s.id)} onClick={() => toggleSticker(s.id)}>{s.name}</button>
-                    ))}
-                  </div>
-                  <p className="hint">Up to three.{notesForStar > 0 && ` The gold star opens at ${GOLD_STAR_NOTES} wall notes.`}</p>
-                </section>
-              )}
-            </>
-          )}
-
-          {tab === "song" && (
-            <section className="panel">
-              <h2>Pinned song</h2>
-              <SongPicker song={profile.pinned_song} onChange={(pinned_song) => set({ pinned_song })} />
-            </section>
-          )}
-
-          {tab === "friends" && (
-            <FriendsTab bundle={bundle} set={set} setQuiz={(quiz) => change((b) => ({ ...b, quiz }))}
-              moderate={moderate} moderatePhoto={moderatePhoto} say={setMessage} poster={() => setPoster(true)} />
-          )}
-
-          {tab === "more" && (
-            <>
-              {account?.secured ? (
-                <section className="panel">
-                  <h2>Your account</h2>
-                  <p className="locked">Signed in{account.email ? ` as ${account.email}` : ""}. You can edit your page from any phone.</p>
-                  <a className="quiet" href="/signup">Password and account</a>
-                  {isLive && <button type="button" className="quiet" onClick={signOut}>Sign out</button>}
-                </section>
-              ) : !profile.suspended && (
-                <section className="panel">
-                  <AccountForm mode={form} demo={!isLive} onSwitch={setForm} onDone={locked} />
-                </section>
-              )}
-              {published && (
-                <section className="panel">
-                  <h2>Invite friends</h2>
-                  {stats()}
+              {existing && (
+                <div className="live-card">
+                  <p><strong>mybside.in/{profile.username}</strong> is already online. A newer page is still waiting on this phone.</p>
                   <div className="save-actions">
-                    <button type="button" className="paper-button" onClick={() => copy(link(), "Link copied.")}>Copy link</button>
-                    <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
+                    <button type="button" className="stamp-button" onClick={() => publish({ ...existing, profile: { ...existing.profile, id: uid!, username: profile.username } }, uid)}>Publish the newer one</button>
+                    <button type="button" className="paper-button" onClick={() => { removeItem(PUBLISH_PENDING); clearDraft(); setExisting(null); }}>Keep what is online</button>
                   </div>
-                  <Invites link={link()} quiz={!!cleanQuiz(bundle.quiz)} onCopy={(text) => copy(text, "Message copied. Paste it to your friends.")} />
-                </section>
+                </div>
               )}
-              {published && account?.secured && (
-                <Fold title="Verified badge">
-                  <BadgePanel profile={profile} userId={account.id} />
-                </Fold>
-              )}
-              {published && uid && (
-                <Fold title="Your data">
-                  <PageTools bundle={bundle} userId={uid} onDeleted={() => {
-                    open(fresh(blankProfile(isLive ? uid : DEMO_ID, "", zone())), false);
-                    setJustPublished(false);
-                    setTab("about");
-                    setMessage("Your page was deleted.");
-                    window.scrollTo(0, 0);
-                  }} />
-                </Fold>
-              )}
-            </>
-          )}
 
-          {!published && NEXT[tab] && (
-            <button type="button" className="paper-button next-step" onClick={() => jump(NEXT[tab]!)}>
-              Next: {TABS.find((t) => t.id === NEXT[tab])!.name.toLowerCase()}
-            </button>
+              {justPublished && !dirty && (
+                <div className="live-card">
+                  <p><strong>mybside.in/{profile.username}</strong> is live. Share it with your friends.</p>
+                  <div className="save-actions">
+                    <button type="button" className="stamp-button" onClick={() => copy(`Leave me a note on my page: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
+                    <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
+                    {!account?.secured && <button type="button" className="paper-button" onClick={() => jump("more")}>Sign up to keep it</button>}
+                  </div>
+                </div>
+              )}
+
+              <div className="secs">
+                {TABS.map((t) => (
+                  <section key={t.id} id={`sec-${t.id}`} className="sec" data-open={tab === t.id || undefined}>
+                    <h2>
+                      <button type="button" className="sec-head" aria-expanded={tab === t.id} onClick={() => toggle(t.id)}>
+                        <span className="sec-icon"><TabIcon tab={t.id} /></span>
+                        <span className="sec-words"><strong>{t.name}</strong><span>{rows[t.id].says}</span></span>
+                        {t.id === "friends" && waiting > 0 && <span className="badge" aria-label={`${waiting} waiting`}>{waiting}</span>}
+                        {rows[t.id].done && <span className="sec-done" aria-label="Added"><Check size={14} strokeWidth={3} aria-hidden="true" /></span>}
+                        <ChevronDown className="sec-arrow" size={20} aria-hidden="true" />
+                      </button>
+                    </h2>
+                    {tab === t.id && <div className="sec-body" data-sec={t.id}>{inside(t.id)}</div>}
+                  </section>
+                ))}
+              </div>
+            </div>
+          </div>
+          {!wide && (
+            <div className="pane preview-pane" aria-label="Preview of your page">
+              {/* The page exactly as visitors get it, to try out. */}
+              <Stage as="div" theme={later.profile.theme}>
+                <ProfileView bundle={later} keep={false} folded />
+              </Stage>
+            </div>
           )}
         </div>
 
@@ -702,7 +777,7 @@ export function Studio() {
             <span className="view-hint">Click a part to edit it</span>
             <button type="button" className="view-try" onClick={() => show("preview")}>Try the page</button>
           </div>
-          <PreviewFrame key={device} mode={device} focus={SHOWS[tab]} watch={shape} parts={PARTS} onPick={jump}>
+          <PreviewFrame key={device} mode={device} focus={tab ? SHOWS[tab] : null} watch={shape} parts={PARTS} onPick={jump}>
             <Live bundle={later} />
           </PreviewFrame>
         </div>
