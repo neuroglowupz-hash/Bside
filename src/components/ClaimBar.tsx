@@ -16,7 +16,8 @@ const ideasFor = (name: string) =>
     .map(cleanUsername)
     .filter((n) => !usernameProblem(n));
 
-export function ClaimBar({ initial = "", onName }: { initial?: string; onName?: (name: string) => void }) {
+/** `want` is what they came to make, so the editor can open straight on it. */
+export function ClaimBar({ initial = "", onName, want, action = "Claim" }: { initial?: string; onName?: (name: string) => void; want?: "quiz"; action?: string }) {
   const field = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [name, setName] = useState(cleanUsername(initial));
@@ -53,6 +54,7 @@ export function ClaimBar({ initial = "", onName }: { initial?: string; onName?: 
       return;
     }
     setItem("bside:claim", name);
+    if (want) setItem("bside:want", want);
     router.push(`/edit?claim=${encodeURIComponent(name)}`);
   }
 
@@ -63,7 +65,7 @@ export function ClaimBar({ initial = "", onName }: { initial?: string; onName?: 
           <span className="pass-host">mybside.in/</span>
           <input ref={field} value={name} placeholder="yourname" spellCheck={false} autoCapitalize="none" autoComplete="off" enterKeyHint="go" aria-label="Choose a username" onChange={(e) => setName(cleanUsername(e.target.value))} />
         </label>
-        <button type="submit" className="px-button">Claim</button>
+        <button type="submit" className="px-button">{action}</button>
       </div>
       <p className={`claim-note ${status.kind}`} role="status">{status.text}</p>
       {!!status.ideas?.length && (

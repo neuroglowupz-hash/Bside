@@ -2,7 +2,7 @@
 
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ProfileView } from "./ProfileView";
-import { Check, ChevronDown, Ellipsis, Image as ImageIcon, Link2, MessageCircle, Music2, Sparkles, User } from "lucide-react";
+import { Check, ChevronDown, Ellipsis, Image as ImageIcon, CircleHelp, Link2, MessageCircle, Music2, Sparkles, User } from "lucide-react";
 import { ShareModal } from "./ShareModal";
 import { PreviewFrame } from "./PreviewFrame";
 import { Sheet, Stage } from "./Sheet";
@@ -12,6 +12,7 @@ import { Invites } from "./Invites";
 import { PageTools } from "./PageTools";
 import { AccountForm, type AccountMode } from "./AccountForm";
 import { SongPicker } from "./SongPicker";
+import { QuizEditor } from "./QuizEditor";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Fold, FriendsTab } from "./studio/FriendsTab";
 import { PhotoEditor } from "./studio/PhotoEditor";
@@ -26,9 +27,9 @@ import { isAhead, isoToDay } from "@/lib/dates";
 import { cannotKeep, getItem, ready, removeItem, setItem } from "@/lib/device";
 import { blobToDataUrl, compressPhoto } from "@/lib/image";
 import { readCounts, readScores, weekRecap } from "@/lib/extras";
-import { drawStoryCard, drawWallPoster } from "@/lib/storyCard";
+import { drawQuizCard, drawStoryCard, drawWallPoster } from "@/lib/storyCard";
 import { isLive, supabase } from "@/lib/supabase";
-import { pageLink } from "@/lib/site";
+import { pageLink, whatsapp } from "@/lib/site";
 import { cleanQuiz } from "@/lib/quiz";
 import { cleanUsername, usernameProblem } from "@/lib/username";
 import { GOLD_STAR_NOTES, MAX_PHOTOS, NOW_FIELDS, STICKERS, THEMES, type Photo, type Profile, type ProfileBundle, type RollPhoto, type StickerId, type WallEntry } from "@/lib/types";
@@ -40,17 +41,18 @@ const PUBLISH_PENDING = "bside:publish";
 const DEMO_SECURED = "bside:demo:secured";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-type Tab = "links" | "photos" | "about" | "look" | "song" | "friends" | "more";
+type Tab = "links" | "photos" | "about" | "look" | "song" | "quiz" | "friends" | "more";
 const TABS: { id: Tab; name: string }[] = [
   { id: "about", name: "About you" },
   { id: "links", name: "Links" },
   { id: "photos", name: "Photos" },
   { id: "song", name: "Song" },
   { id: "look", name: "Look" },
+  { id: "quiz", name: "Friend quiz" },
   { id: "friends", name: "Friends" },
   { id: "more", name: "Account and sharing" },
 ];
-const ICONS = { about: User, links: Link2, photos: ImageIcon, song: Music2, look: Sparkles, friends: MessageCircle, more: Ellipsis };
+const ICONS = { about: User, links: Link2, photos: ImageIcon, song: Music2, look: Sparkles, quiz: CircleHelp, friends: MessageCircle, more: Ellipsis };
 const TabIcon = ({ tab }: { tab: Tab }) => {
   const Icon = ICONS[tab];
   return <Icon size={20} strokeWidth={1.9} aria-hidden="true" />;
@@ -59,11 +61,11 @@ const TabIcon = ({ tab }: { tab: Tab }) => {
 const NEXT: Partial<Record<Tab, Tab>> = { about: "links", links: "photos", photos: "song", song: "look" };
 
 /** The part of the page each tab changes, so the preview can show it. */
-const SHOWS: Record<Tab, string | null> = { photos: ".collage", about: ".who", links: ".links-part", look: "", song: ".song-wrap", friends: ".question, .wall", more: null };
+const SHOWS: Record<Tab, string | null> = { photos: ".collage", about: ".who", links: ".links-part", look: "", song: ".song-wrap", quiz: ".quiz", friends: ".question, .wall", more: null };
 /** And the other way round: the tab that edits the part someone taps in the preview. */
 const PARTS: readonly (readonly [string, Tab])[] = [
   [".who", "about"], [".collage", "photos"], [".song-wrap", "song"], [".right-now", "about"], [".links-part", "links"],
-  [".question", "friends"], [".capsule", "friends"], [".quiz", "friends"], [".wall", "friends"], [".slot-part .roll", "friends"],
+  [".question", "friends"], [".capsule", "friends"], [".quiz", "quiz"], [".wall", "friends"], [".slot-part .roll", "friends"],
 ];
 
 /** The page as visitors will see it. Memoised so typing stays quick. */
@@ -142,6 +144,7 @@ export function Studio() {
   const [dirty, setDirty] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   const [story, setStory] = useState(false);
+  const [quizStory, setQuizStory] = useState(false);
   const [poster, setPoster] = useState(false);
   const [nameCheck, setNameCheck] = useState<{ kind: "" | "free" | "no"; text: string }>({ kind: "", text: "" });
   const wanted = published ? "" : (bundle?.profile.username ?? "");
@@ -153,6 +156,12 @@ export function Studio() {
     setPublished(isPublished);
     setDirty(false);
     if (isPublished) setTab(null);
+    // Someone who just played a friend's quiz came here to make their own.
+    if (getItem("bside:want") === "quiz") {
+      removeItem("bside:want");
+      reveal.current = "quiz";
+      setTab("quiz");
+    }
   };
 
   /** This browser has an account: show its page. */
@@ -514,6 +523,9 @@ export function Studio() {
     );
   };
 
+  const quizReady = cleanQuiz(bundle.quiz);
+  const quizLink = () => `${link()}/quiz`;
+  const quizMessage = () => `How well do you know me? Take my quiz: ${quizLink()}`;
   const named = profile.display_name || (profile.username && `@${profile.username}`);
   const linkCount = pageLinks(profile).length;
   const look = THEMES.find((t) => t.id === profile.theme)?.name ?? "";
@@ -524,7 +536,11 @@ export function Studio() {
     photos: { says: photos.length ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"}` : "No photos yet", done: photos.length > 0 },
     song: { says: profile.pinned_song?.title || "No song yet", done: !!profile.pinned_song },
     look: { says: look },
-    friends: { says: waiting ? `${waiting} waiting for your yes` : "Notes, quiz and question" },
+    quiz: {
+      says: quizReady ? `${quizReady.questions.length} ${quizReady.questions.length === 1 ? "question" : "questions"} ready` : bundle.quiz?.questions.length ? "Tap your answers to finish it" : "How well do friends know you?",
+      done: !!quizReady,
+    },
+    friends: { says: waiting ? `${waiting} waiting for your yes` : "Notes and your question" },
     more: { says: account?.secured ? "Signed in" : "Sign up so you keep your page" },
   };
 
@@ -614,8 +630,29 @@ export function Studio() {
         </section>
       )}
 
+      {id === "quiz" && (
+        <>
+          <section className="panel">
+            <QuizEditor quiz={bundle.quiz} onChange={(quiz) => change((b) => ({ ...b, quiz }))} />
+            {(bundle.scores?.length ?? 0) > 0 && <p className="hint">{bundle.scores!.length} {bundle.scores!.length === 1 ? "friend has" : "friends have"} played.</p>}
+          </section>
+          {quizReady && (published ? (
+            <section className="panel">
+              <h2>Send it to friends</h2>
+              <p className="hint">{dirty ? "Press Save changes first, then send it." : "Post the card in your Story with the link, or send it on WhatsApp."}</p>
+              {!dirty && (
+                <div className="save-actions">
+                  <button type="button" className="stamp-button" onClick={() => setQuizStory(true)}>Story card</button>
+                  <button type="button" className="paper-button" onClick={() => copy(quizLink(), "Quiz link copied.")}>Copy quiz link</button>
+                  <a className="paper-button" href={whatsapp(quizMessage())} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                </div>
+              )}
+            </section>
+          ) : <p className="hint">Publish your page to get your quiz link.</p>)}
+        </>
+      )}
       {id === "friends" && (
-        <FriendsTab bundle={bundle} set={set} setQuiz={(quiz) => change((b) => ({ ...b, quiz }))}
+        <FriendsTab bundle={bundle} set={set}
           moderate={moderate} moderatePhoto={moderatePhoto} say={setMessage} poster={() => setPoster(true)} />
       )}
 
@@ -721,7 +758,10 @@ export function Studio() {
                 <div className="live-card">
                   <p><strong>mybside.in/{profile.username}</strong> is live. Share it with your friends.</p>
                   <div className="save-actions">
-                    <button type="button" className="stamp-button" onClick={() => copy(`Leave me a note on my page: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
+                    {quizReady
+                      ? <button type="button" className="stamp-button" onClick={() => setQuizStory(true)}>Share my quiz</button>
+                      : <button type="button" className="stamp-button" onClick={() => jump("quiz")}>Add a friend quiz</button>}
+                    <button type="button" className="paper-button" onClick={() => copy(`Leave me a note on my page: ${link()}`, "Message copied. Paste it to your friends.")}>Copy an invite</button>
                     <button type="button" className="paper-button" onClick={() => setStory(true)}>Story card</button>
                     {!account?.secured && <button type="button" className="paper-button" onClick={() => jump("more")}>Sign up to keep it</button>}
                   </div>
@@ -750,7 +790,7 @@ export function Studio() {
             <div className="pane preview-pane" aria-label="Preview of your page">
               {/* The page exactly as visitors get it, to try out. */}
               <Stage as="div" theme={later.profile.theme}>
-                <ProfileView bundle={later} keep={false} folded />
+                <ProfileView bundle={later} keep={false} folded quizFirst={tab === "quiz"} />
               </Stage>
             </div>
           )}
@@ -785,6 +825,10 @@ export function Studio() {
 
       {poster && (
         <ShareModal title="Your wall as a picture" username={preview.profile.username} draw={(c) => drawWallPoster(c, preview.profile, approved)} onClose={() => setPoster(false)} />
+      )}
+
+      {quizStory && quizReady && (
+        <ShareModal title="Your quiz card" username={preview.profile.username} path="/quiz" draw={(c) => drawQuizCard(c, preview.profile, quizReady.questions[0].q, quizReady.questions.length)} onClose={() => setQuizStory(false)} />
       )}
 
       {story && (

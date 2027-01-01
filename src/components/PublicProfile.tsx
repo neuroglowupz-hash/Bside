@@ -13,7 +13,7 @@ import { THEMES, type ProfileBundle, type ThemeId } from "@/lib/types";
 
 const EditTab = () => <a className="edit-tab cut" href="/edit">Edit your page</a>;
 
-export function PublicProfile({ bundle }: { bundle: ProfileBundle }) {
+export function PublicProfile({ bundle, quizFirst = false }: { bundle: ProfileBundle; quizFirst?: boolean }) {
   const [shown, setShown] = useState(bundle);
   const [mine, setMine] = useState(false);
   // The sample page accepts ?theme=... so all four looks are easy to see.
@@ -34,13 +34,13 @@ export function PublicProfile({ bundle }: { bundle: ProfileBundle }) {
   return (
     <Stage theme={shown.profile.theme}>
       {mine && <EditTab />}
-      <ProfileView bundle={shown} />
+      <ProfileView bundle={shown} quizFirst={quizFirst} />
     </Stage>
   );
 }
 
 /** Demo mode only: a page you made lives in this browser, so it is read here. */
-export function DemoProfile({ username }: { username: string }) {
+export function DemoProfile({ username, quizFirst = false }: { username: string; quizFirst?: boolean }) {
   const [bundle, setBundle] = useState<ProfileBundle | null | undefined>(undefined);
   useEffect(() => {
     ready().then(() => {
@@ -59,6 +59,7 @@ export function DemoProfile({ username }: { username: string }) {
     <Stage theme={bundle.profile.theme}>
       <EditTab />
       <ProfileView
+        quizFirst={quizFirst}
         bundle={{
           ...bundle,
           entries: approved.filter((e) => !isAhead(e.opens_at)),

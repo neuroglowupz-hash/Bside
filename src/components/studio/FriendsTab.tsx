@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { QuizEditor } from "@/components/QuizEditor";
 import { WallNote } from "@/components/WallNote";
 import { dayToIso, isAhead, isoToDay, shortDate } from "@/lib/dates";
 import { hasProfanity } from "@/lib/safety";
-import type { Profile, ProfileBundle, Quiz, RollPhoto, WallEntry } from "@/lib/types";
+import type { Profile, ProfileBundle, RollPhoto, WallEntry } from "@/lib/types";
 
 const QUESTIONS = [
   "Which song reminds you of me?",
@@ -26,7 +25,6 @@ const QUESTIONS = [
 interface Props {
   bundle: ProfileBundle;
   set: (patch: Partial<Profile>) => void;
-  setQuiz: (quiz: Quiz) => void;
   moderate: (id: string, patch: Partial<WallEntry> | null) => Promise<boolean>;
   moderatePhoto: (photo: RollPhoto, approve: boolean) => void;
   say: (message: string) => void;
@@ -43,7 +41,7 @@ export function Fold({ title, note, open, children }: { title: string; note?: st
 }
 
 /** Everything friends can do, and everything waiting for your yes. */
-export function FriendsTab({ bundle, set, setQuiz, moderate, moderatePhoto, say, poster }: Props) {
+export function FriendsTab({ bundle, set, moderate, moderatePhoto, say, poster }: Props) {
   const { profile, entries, roll } = bundle;
   const [sure, setSure] = useState("");
   const [peeking, setPeeking] = useState<string[]>([]);
@@ -54,7 +52,6 @@ export function FriendsTab({ bundle, set, setQuiz, moderate, moderatePhoto, say,
   const shownPhotos = roll.filter((p) => p.is_approved);
   const stale = !!profile.question_set_at && Date.now() - Date.parse(profile.question_set_at) > 7 * 86_400_000;
   const ask = (question: string) => set({ question, question_set_at: question ? new Date().toISOString() : null });
-  const questions = bundle.quiz?.questions.length ?? 0;
 
   const note = (e: WallEntry) => {
     const shut = isAhead(e.opens_at);
@@ -125,11 +122,6 @@ export function FriendsTab({ bundle, set, setQuiz, moderate, moderatePhoto, say,
           }}>Surprise me</button>
         </div>
       </section>
-
-      <Fold title="Friendship quiz" note={questions ? `${questions} questions` : "Off"}>
-        <QuizEditor quiz={bundle.quiz} onChange={setQuiz} />
-        {(bundle.scores?.length ?? 0) > 0 && <p className="hint">{bundle.scores!.length} {bundle.scores!.length === 1 ? "friend has" : "friends have"} played.</p>}
-      </Fold>
 
       <Fold title="Time capsule" note={profile.capsule_opens_at ? "Set" : "Off"}>
         <p className="hint">Friends can seal a note that stays shut until the day you pick.</p>

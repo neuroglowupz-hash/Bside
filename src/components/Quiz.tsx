@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { ClaimBar } from "./ClaimBar";
 import { Confetti } from "./Confetti";
 import { ShareModal } from "./ShareModal";
 import { getItem, ready, setItem } from "@/lib/device";
 import { quizBoard, takeQuiz } from "@/lib/extras";
 import { cleanQuiz } from "@/lib/quiz";
+import { cleanUsername, usernameProblem } from "@/lib/username";
 import { hasProfanity } from "@/lib/safety";
 import { drawScoreCard } from "@/lib/storyCard";
 import type { Profile, Quiz as QuizData, QuizScore } from "@/lib/types";
@@ -73,6 +75,9 @@ export function Quiz({ profile, quiz, scores, keep }: { profile: Profile; quiz: 
   }
 
   const question = picks ? shown.questions[picks.length] : null;
+  // Their nickname from the quiz is offered as the name of their own page.
+  const named = cleanUsername(result && result.player !== "anon" ? result.player : "");
+  const guess = usernameProblem(named) ? "" : named;
 
   return (
     <section className="quiz" aria-label="Friendship quiz">
@@ -83,7 +88,12 @@ export function Quiz({ profile, quiz, scores, keep }: { profile: Profile; quiz: 
             <Confetti />
             <p className="quiz-score">{result.score} of {result.total}</p>
             <p>{verdict(result.score, result.total)}</p>
-            <button type="button" className="stamp-button" onClick={() => setSharing(true)}>Share my score</button>
+            <div className="quiz-turn">
+              <h3>Now see who knows you</h3>
+              <p>Make your own quiz in about a minute. Pick your name.</p>
+              <ClaimBar initial={guess} want="quiz" action="Make mine" />
+            </div>
+            <button type="button" className="paper-button" onClick={() => setSharing(true)}>Share my score</button>
           </>
         ) : question ? (
           <>
@@ -113,7 +123,7 @@ export function Quiz({ profile, quiz, scores, keep }: { profile: Profile; quiz: 
         </ol>
       )}
       {sharing && result && (
-        <ShareModal title="Your score card" username={profile.username} draw={(c) => drawScoreCard(c, profile, result)} onClose={() => setSharing(false)} />
+        <ShareModal title="Your score card" username={profile.username} path="/quiz" draw={(c) => drawScoreCard(c, profile, result)} onClose={() => setSharing(false)} />
       )}
     </section>
   );

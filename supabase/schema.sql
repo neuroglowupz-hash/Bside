@@ -826,7 +826,7 @@ begin
   if coalesce(array_length(picks, 1), 0) <> jsonb_array_length(key) then
     raise exception 'Answer every question.';
   end if;
-  if (select count(*) from quiz_scores s where s.profile_id = page and s.created_at > now() - interval '1 hour') >= 30 then
+  if (select count(*) from quiz_scores s where s.profile_id = page and s.created_at > now() - interval '1 hour') >= 300 then
     raise exception 'Lots of people are playing. Try again in an hour.';
   end if;
   for i in 1 .. jsonb_array_length(key) loop

@@ -7,6 +7,7 @@ import { Links } from "./Links";
 import { pageLinks } from "@/lib/links";
 import { PaperPlane, VisitorCounter } from "./Planes";
 import { Quiz } from "./Quiz";
+import { cleanQuiz } from "@/lib/quiz";
 import { RightNow } from "./RightNow";
 import { PhotoRoll } from "./PhotoRoll";
 import { CleanPhotos, Photos } from "./Photos";
@@ -44,9 +45,11 @@ function useToday(timeZone: string, options: Intl.DateTimeFormatOptions) {
   return today;
 }
 
-export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: ProfileBundle; keep?: boolean; folded?: boolean }) {
+export function ProfileView({ bundle, keep = true, folded = keep, quizFirst = false }: { bundle: ProfileBundle; keep?: boolean; folded?: boolean; quizFirst?: boolean }) {
   const { profile, photos, entries } = bundle;
   const { theme, stickers } = profile;
+  const quiz = cleanQuiz(bundle.quiz);
+  const first = quizFirst && !!quiz;
   const day = useToday(profile.timezone, { weekday: "long", day: "numeric", month: "long" });
   const month = useToday(profile.timezone, { month: "long", year: "numeric" });
   const [shared, setShared] = useState("");
@@ -137,7 +140,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
   };
 
   const place = (part: Part) => (
-    <div key={part} className="slot-part" style={{ order: 10 + ORDER[theme].indexOf(part) }}>{parts[part]}</div>
+    <div key={part} className="slot-part" style={{ order: first && part === "quiz" ? 1 : 10 + ORDER[theme].indexOf(part) }}>{parts[part]}</div>
   );
 
   const footer = (
@@ -158,7 +161,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
     const filter = profile.photo_filter ?? (profile.analog_filter ? "warm" : "none");
     const extra = [
       entries.length ? `${entries.length} ${entries.length === 1 ? "note" : "notes"}` : "",
-      bundle.quiz ? "a quiz" : "",
+      quiz && !first ? "a quiz" : "",
     ].filter(Boolean);
     const inside = extra.length > 1 ? `${extra.slice(0, -1).join(", ")} and ${extra[extra.length - 1]}` : extra[0] ?? "Notes and more";
     const name = (profile.display_name || profile.username).split(/\s+/)[0];
@@ -178,6 +181,8 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
         {shared && <p className="clean-shared" role="status">{shared}</p>}
         <ProfileHeader profile={profile} />
         <Birthday profile={profile} />
+        {/* Someone who followed a quiz link gets the quiz before anything else. */}
+        {first && <div className="quiz-first">{parts.quiz}</div>}
         {/* Links are what most people come for, so they sit right under the name. */}
         {parts.links}
         {parts.song}
@@ -190,7 +195,7 @@ export function ProfileView({ bundle, keep = true, folded = keep }: { bundle: Pr
         </div>
 
         <div className="clean-rest" hidden={!more}>
-          {(["now", "quiz", "wall", "roll"] as Part[]).map(rest)}
+          {(["now", "quiz", "wall", "roll"] as Part[]).filter((part) => !(first && part === "quiz")).map(rest)}
           <PaperPlane profile={profile} start={bundle.counts} keep={keep} />
           {keep && send && <a className="paper-button clean-send" href={send} target="_blank" rel="noopener noreferrer">Send this page on WhatsApp</a>}
         </div>

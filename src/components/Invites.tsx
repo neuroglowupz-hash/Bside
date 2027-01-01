@@ -6,7 +6,7 @@ import { whatsapp } from "@/lib/site";
 export function Invites({ link, quiz, onCopy }: { link: string; quiz: boolean; onCopy: (text: string) => void }) {
   const messages = [
     { name: "Sign my wall", text: `Leave me a note on my page: ${link}` },
-    ...(quiz ? [{ name: "Take my quiz", text: `How well do you know me? Take my quiz: ${link}` }] : []),
+    ...(quiz ? [{ name: "Take my quiz", text: `How well do you know me? Take my quiz: ${link}/quiz` }] : []),
     { name: "Fill my slam book", text: `Fill a page in my slam book: ${link}` },
   ];
   return (

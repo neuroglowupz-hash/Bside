@@ -233,7 +233,31 @@ export async function drawScoreCard(canvas: HTMLCanvasElement, profile: Profile,
   ctx.font = `64px ${hand}`;
   ctx.fillText(fit(ctx, result.player === "anon" ? "can you beat me?" : `${result.player} got this. can you?`, 740), CARD_W / 2, 1220);
   ctx.font = `40px ${mono}`;
-  ctx.fillText(`mybside.in/${profile.username}`, CARD_W / 2, 1340);
+  ctx.fillText(fit(ctx, `mybside.in/${profile.username}/quiz`, 760), CARD_W / 2, 1340);
+}
+
+/** The owner's own story: one of their questions, and where to answer it. */
+export async function drawQuizCard(canvas: HTMLCanvasElement, profile: Profile, question: string, total: number) {
+  canvas.width = CARD_W;
+  canvas.height = CARD_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser cannot draw the card.");
+  const { serif, hand, mono } = await fonts(profile.theme);
+  await background(ctx, profile.theme);
+  sheetOfPaper(ctx, 130, 420, 820, 1000, "#fbf8ef");
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#3b2a20";
+  ctx.font = `italic 72px ${serif}`;
+  ctx.fillText("How well do you", CARD_W / 2, 580);
+  ctx.fillText("know me?", CARD_W / 2, 670);
+  ctx.fillStyle = "#1b63c4";
+  ctx.font = `62px ${hand}`;
+  wrap(ctx, question, 700).slice(0, 4).forEach((line, i) => ctx.fillText(line, CARD_W / 2, 840 + i * 86));
+  ctx.fillStyle = "#3b2a20";
+  ctx.font = `48px ${hand}`;
+  ctx.fillText(`${total} ${total === 1 ? "question" : "questions"}. One go.`, CARD_W / 2, 1230);
+  ctx.font = `40px ${mono}`;
+  ctx.fillText(fit(ctx, `mybside.in/${profile.username}/quiz`, 760), CARD_W / 2, 1340);
 }
 
 /** Up to six notes from the wall as one keepsake picture. */

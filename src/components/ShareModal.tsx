@@ -5,9 +5,11 @@ import { Overlay } from "./Overlay";
 import { pageLink } from "@/lib/site";
 
 /** Shows a 1080x1920 card, ready to post as a story, with the page's link to copy. */
-export function ShareModal({ title, username, draw, onClose }: {
+export function ShareModal({ title, username, path = "", draw, onClose }: {
   title: string;
   username: string;
+  /** Where on their page the copied link should open, like "/quiz". */
+  path?: string;
   draw: (canvas: HTMLCanvasElement) => Promise<void>;
   onClose: () => void;
 }) {
@@ -58,7 +60,7 @@ export function ShareModal({ title, username, draw, onClose }: {
     });
 
   async function copy() {
-    const full = pageLink(username);
+    const full = pageLink(username) + path;
     try {
       await navigator.clipboard.writeText(full);
       setMessage("Link copied. Add it to your story as a link sticker.");
