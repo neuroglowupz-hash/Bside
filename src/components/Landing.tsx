@@ -103,7 +103,7 @@ export function Landing() {
             <p className="land-skip">No account needed. <a href="/make">Make a friend quiz</a> or <a href="/edit">start without a name</a></p>
           </div>
         </div>
-        <div className="hero-phone" aria-hidden="true" inert>
+        <div className="hero-phone" aria-hidden="true" inert data-nosnippet>
           <Sheet theme="y2k_daisy" className="embedded">
             <ProfileView bundle={hero} keep={false} folded />
           </Sheet>
@@ -134,7 +134,7 @@ export function Landing() {
         </div>
         <div className="land-phone">
           {/* A still picture here, so a thumb scrolling the page is never caught inside it. */}
-          <div className="land-screen" aria-hidden="true" inert>
+          <div className="land-screen" aria-hidden="true" inert data-nosnippet>
             <Sheet key={theme} theme={theme} className="embedded">
               <ProfileView bundle={sample} keep={false} folded />
             </Sheet>

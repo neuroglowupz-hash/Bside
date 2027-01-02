@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Courier_Prime, Geist, Instrument_Serif, Pixelify_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import "@/styles/textures.css";
 import "@/styles/base.css";
@@ -19,10 +20,17 @@ const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify", d
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mybside.in"),
-  title: "bside: more than a list of links",
-  description: "More than a list of links: a free, nostalgic page for your links, photos and a song, with a wall your friends can sign.",
-  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+  metadataBase: new URL(SITE_URL),
+  applicationName: "bside",
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icon-192.png",
+  },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#c9e6ff" };

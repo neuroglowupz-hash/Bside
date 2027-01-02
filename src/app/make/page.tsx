@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { QuizMaker } from "@/components/QuizMaker";
+import { pageMeta } from "@/lib/seo";
 
-const title = "How well do your friends know you?";
-const description = "Make your own friend quiz in under a minute. You only tap.";
-
-export const metadata: Metadata = {
-  title: `${title} | mybside.in`,
-  description,
-  openGraph: { title, description, url: "/make", type: "website" },
-};
+export const metadata: Metadata = pageMeta(
+  "/make",
+  "How well do your friends know you? Make a friend quiz | bside",
+  "Make your own friend quiz in under a minute, free. You only tap. Send the link and see who knows you best.",
+  { url: "/make/opengraph-image", alt: "How well do your friends know you?" },
+);
 
 export default function MakePage() {
   return <QuizMaker />;

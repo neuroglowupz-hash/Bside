@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: bundle ? { canonical: `/${username}/quiz` } : undefined,
     openGraph: { title, description, url: `/${username}/quiz`, type: "profile" },
     twitter: { card: "summary_large_image", title, description },
   };
